@@ -1,0 +1,1 @@
+Weather(temp_c=28.6, wind_kmh=3.8, description='clear') | rainy: False

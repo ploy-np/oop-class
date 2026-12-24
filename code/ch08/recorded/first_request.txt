@@ -1,0 +1,6 @@
+GET https://pokeapi.co/api/v2/pokemon/pikachu
+200 OK
+application/json; charset=utf-8
+dict 21 keys: ['id', 'name', 'base_experience', 'height'] ...
+pikachu 4 60
+['electric']

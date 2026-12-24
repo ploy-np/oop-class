@@ -1,0 +1,309 @@
+{
+ "recorded": "2026-12-13",
+ "exchanges": [
+  {
+   "key": "one",
+   "label": "GET one Pokémon",
+   "note": "A <b>resource</b> by its name: <code>/pokemon/pikachu</code>. 200 OK, and the body is JSON: a dict of 21 keys, trimmed here.",
+   "method": "GET",
+   "url": "https://pokeapi.co/api/v2/pokemon/pikachu",
+   "host": "pokeapi.co",
+   "path": "/api/v2/pokemon/pikachu",
+   "query": [],
+   "reqHeaders": [
+    [
+     "Host",
+     "pokeapi.co"
+    ],
+    [
+     "User-Agent",
+     "2147330-course-demo"
+    ],
+    [
+     "Accept",
+     "application/json"
+    ]
+   ],
+   "status": 200,
+   "reason": "OK",
+   "ms": 70,
+   "resHeaders": [
+    [
+     "Content-Type",
+     "application/json; charset=utf-8"
+    ],
+    [
+     "Content-Length",
+     "8777"
+    ],
+    [
+     "Cache-Control",
+     "public, max-age=86400, s-maxage=86400"
+    ]
+   ],
+   "body": "{\n  \"id\": 25,\n  \"name\": \"pikachu\",\n  \"height\": 4,\n  \"weight\": 60,\n  \"types\": [\n    {\n      \"slot\": 1,\n      \"type\": { \"name\": \"electric\", \"url\": \"https://pokeapi.co/api/v2/type/13/\" }\n    }\n  ],\n  \"…\": \"16 more keys\"\n}"
+  },
+  {
+   "key": "missing",
+   "label": "GET a typo",
+   "note": "No such resource: <b>404 Not Found</b>. The server still answered; it is the request that was wrong (4xx = your fault).",
+   "method": "GET",
+   "url": "https://pokeapi.co/api/v2/pokemon/pikachuu",
+   "host": "pokeapi.co",
+   "path": "/api/v2/pokemon/pikachuu",
+   "query": [],
+   "reqHeaders": [
+    [
+     "Host",
+     "pokeapi.co"
+    ],
+    [
+     "User-Agent",
+     "2147330-course-demo"
+    ],
+    [
+     "Accept",
+     "application/json"
+    ]
+   ],
+   "status": 404,
+   "reason": "Not Found",
+   "ms": 47,
+   "resHeaders": [
+    [
+     "Content-Type",
+     "application/json; charset=utf-8"
+    ],
+    [
+     "Content-Length",
+     "36"
+    ],
+    [
+     "Cache-Control",
+     "public, max-age=432000, s-maxage=432000"
+    ]
+   ],
+   "body": "{ \"status\": 404, \"message\": \"Not Found\" }"
+  },
+  {
+   "key": "page1",
+   "label": "GET a list, page 1",
+   "note": "A collection. <b>Query parameters</b> after <code>?</code> choose the page; the body says how many there are and gives the <code>next</code> URL.",
+   "method": "GET",
+   "url": "https://pokeapi.co/api/v2/pokemon?limit=3&offset=0",
+   "host": "pokeapi.co",
+   "path": "/api/v2/pokemon",
+   "query": [
+    [
+     "limit",
+     "3"
+    ],
+    [
+     "offset",
+     "0"
+    ]
+   ],
+   "reqHeaders": [
+    [
+     "Host",
+     "pokeapi.co"
+    ],
+    [
+     "User-Agent",
+     "2147330-course-demo"
+    ],
+    [
+     "Accept",
+     "application/json"
+    ]
+   ],
+   "status": 200,
+   "reason": "OK",
+   "ms": 52,
+   "resHeaders": [
+    [
+     "Content-Type",
+     "application/json; charset=utf-8"
+    ],
+    [
+     "Content-Length",
+     "157"
+    ],
+    [
+     "Cache-Control",
+     "public, max-age=86400, s-maxage=86400"
+    ]
+   ],
+   "body": "{\n  \"count\": 1351,\n  \"next\": \"https://pokeapi.co/api/v2/pokemon?offset=3&limit=3\",\n  \"previous\": null,\n  \"results\": [\n    { \"name\": \"bulbasaur\", \"url\": \"https://pokeapi.co/api/v2/pokemon/1/\" },\n    { \"name\": \"ivysaur\", \"url\": \"https://pokeapi.co/api/v2/pokemon/2/\" },\n    { \"name\": \"venusaur\", \"url\": \"https://pokeapi.co/api/v2/pokemon/3/\" }\n  ]\n}"
+  },
+  {
+   "key": "page2",
+   "label": "GET the next page",
+   "note": "Exactly the <code>next</code> URL from page 1. <code>previous</code> is no longer <code>null</code>.",
+   "method": "GET",
+   "url": "https://pokeapi.co/api/v2/pokemon?offset=3&limit=3",
+   "host": "pokeapi.co",
+   "path": "/api/v2/pokemon",
+   "query": [
+    [
+     "offset",
+     "3"
+    ],
+    [
+     "limit",
+     "3"
+    ]
+   ],
+   "reqHeaders": [
+    [
+     "Host",
+     "pokeapi.co"
+    ],
+    [
+     "User-Agent",
+     "2147330-course-demo"
+    ],
+    [
+     "Accept",
+     "application/json"
+    ]
+   ],
+   "status": 200,
+   "reason": "OK",
+   "ms": 52,
+   "resHeaders": [
+    [
+     "Content-Type",
+     "application/json; charset=utf-8"
+    ],
+    [
+     "Cache-Control",
+     "public, max-age=86400, s-maxage=86400"
+    ]
+   ],
+   "body": "{\n  \"count\": 1351,\n  \"next\": \"https://pokeapi.co/api/v2/pokemon?offset=6&limit=3\",\n  \"previous\": \"https://pokeapi.co/api/v2/pokemon?offset=0&limit=3\",\n  \"results\": [\n    { \"name\": \"charmander\", \"url\": \"https://pokeapi.co/api/v2/pokemon/4/\" },\n    { \"name\": \"charmeleon\", \"url\": \"https://pokeapi.co/api/v2/pokemon/5/\" },\n    { \"name\": \"charizard\", \"url\": \"https://pokeapi.co/api/v2/pokemon/6/\" }\n  ]\n}"
+  },
+  {
+   "key": "weather",
+   "label": "GET weather (params)",
+   "note": "Another API, the same shape. Open-Meteo also sends its <b>rate limit</b> in headers: 600 calls a minute.",
+   "method": "GET",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=13.74&longitude=100.53&current=temperature_2m%2Cwind_speed_10m",
+   "host": "api.open-meteo.com",
+   "path": "/v1/forecast",
+   "query": [
+    [
+     "latitude",
+     "13.74"
+    ],
+    [
+     "longitude",
+     "100.53"
+    ],
+    [
+     "current",
+     "temperature_2m,wind_speed_10m"
+    ]
+   ],
+   "reqHeaders": [
+    [
+     "Host",
+     "api.open-meteo.com"
+    ],
+    [
+     "User-Agent",
+     "2147330-course-demo"
+    ],
+    [
+     "Accept",
+     "application/json"
+    ]
+   ],
+   "status": 200,
+   "reason": "OK",
+   "ms": 955,
+   "resHeaders": [
+    [
+     "Content-Type",
+     "application/json; charset=utf-8"
+    ],
+    [
+     "X-RateLimit-Limit",
+     "600.0"
+    ],
+    [
+     "X-RateLimit-Remaining",
+     "594.0"
+    ],
+    [
+     "X-RateLimit-Window",
+     "60"
+    ]
+   ],
+   "body": "{\n  \"latitude\": 13.743409,\n  \"longitude\": 100.495865,\n  \"current_units\": {\n    \"time\": \"iso8601\",\n    \"interval\": \"seconds\",\n    \"temperature_2m\": \"°C\",\n    \"wind_speed_10m\": \"km/h\"\n  },\n  \"current\": {\n    \"time\": \"2026-12-12T17:00\",\n    \"interval\": 900,\n    \"temperature_2m\": 28.6,\n    \"wind_speed_10m\": 3.8\n  },\n  \"…\": \"5 more keys\"\n}"
+  },
+  {
+   "key": "bad",
+   "label": "GET weather, latitude 200",
+   "note": "<b>400 Bad Request</b>: the parameters are invalid. A good API explains why, in JSON.",
+   "method": "GET",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=200&longitude=100.53&current=temperature_2m",
+   "host": "api.open-meteo.com",
+   "path": "/v1/forecast",
+   "query": [
+    [
+     "latitude",
+     "200"
+    ],
+    [
+     "longitude",
+     "100.53"
+    ],
+    [
+     "current",
+     "temperature_2m"
+    ]
+   ],
+   "reqHeaders": [
+    [
+     "Host",
+     "api.open-meteo.com"
+    ],
+    [
+     "User-Agent",
+     "2147330-course-demo"
+    ],
+    [
+     "Accept",
+     "application/json"
+    ]
+   ],
+   "status": 400,
+   "reason": "Bad Request",
+   "ms": 835,
+   "resHeaders": [
+    [
+     "Content-Type",
+     "application/json; charset=utf-8"
+    ],
+    [
+     "Content-Length",
+     "87"
+    ],
+    [
+     "X-RateLimit-Limit",
+     "600.0"
+    ],
+    [
+     "X-RateLimit-Remaining",
+     "593.0"
+    ],
+    [
+     "X-RateLimit-Window",
+     "60"
+    ]
+   ],
+   "body": "{\n  \"error\": true,\n  \"reason\": \"Latitude must be in range of -90 to 90°. Given: 200.0.\"\n}"
+  }
+ ]
+}

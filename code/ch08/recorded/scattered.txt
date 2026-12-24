@@ -1,0 +1,3 @@
+{'name': 'pikachu', 'hp': 112}
+pikachu: 4 m tall
+['bulbasaur', 'ivysaur', 'venusaur']

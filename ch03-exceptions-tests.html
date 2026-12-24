@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 3 · Errors, Exceptions &amp; Unit Tests · 2147330</title>
+<link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body class="deck"
+      data-author="Asst Prof Dr Ploy N. Pratanwanich"
+      data-footer="2147330 · Programming Methodology · Ch 3"
+      data-pdf="pdf/ch03-exceptions-tests.pdf"
+      data-home="index.html">
+<div class="stage">
+
+<!-- ============================== TITLE ============================== -->
+<section class="slide title-slide">
+  <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
+  <div class="title-block">
+    <div class="kicker">2147330 Programming Methodology · Chapter 3 · Week 3</div>
+    <h1>Errors, Exceptions &amp; Unit Tests</h1>
+    <div class="subtitle">Fail loudly, fail early, and let a test catch it before a customer does</div>
+    <div class="rule"></div>
+    <div class="author">Asst Prof Dr Ploy N. Pratanwanich</div>
+    <div class="institute">Department of Mathematics and Computer Science, Faculty of Science, Chulalongkorn University</div>
+  </div>
+</section>
+
+<!-- ============================== HOOK ============================== -->
+<section class="slide">
+  <h2>The transfer that "failed" <span class="sub">CU Bank's transfer code, in production for a week. Read it, then look at the output.</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xxs"><span class="k">class</span> Account:
+    <span class="k">def</span> <span class="f">__init__</span>(self, owner, balance=<span class="n">0</span>):
+        self.owner = owner
+        self.balance = balance
+
+    <span class="k">def</span> <span class="f">withdraw</span>(self, amount):
+        <span class="k">if</span> amount &gt; self.balance:
+            <span class="k">return</span> <span class="k">False</span>
+        self.balance -= amount
+        <span class="k">return</span> <span class="k">True</span>
+
+    <span class="k">def</span> <span class="f">deposit</span>(self, amount):
+        self.balance += amount
+
+<span class="k">def</span> <span class="f">transfer</span>(src, dst, amount):
+    <span class="k">try</span>:
+        <span class="k">if</span> src.<span class="f">withdraw</span>(amount):
+            dst.<span class="f">deposite</span>(amount)
+            <span class="k">return</span> <span class="k">True</span>
+        <span class="k">return</span> <span class="k">False</span>
+    <span class="k">except</span>:
+        <span class="k">return</span> <span class="k">False</span>
+
+ann, ben = <span class="f">Account</span>(<span class="s">&quot;Ann&quot;</span>, <span class="n">1000</span>), <span class="f">Account</span>(<span class="s">&quot;Ben&quot;</span>, <span class="n">200</span>)
+<span class="k">for</span> amount <span class="k">in</span> [<span class="n">300</span>, <span class="n">5000</span>, <span class="n">100</span>]:
+    ok = <span class="f">transfer</span>(ann, ben, amount)
+    <span class="f">print</span>(<span class="s">f&quot;transfer {amount:&gt;4}: {&#x27;ok&#x27; if ok else &#x27;failed&#x27;}&quot;</span>)
+<span class="f">print</span>(<span class="s">f&quot;Ann {ann.balance}, Ben {ben.balance}, total {ann.balance + ben.balance}&quot;</span>)</pre><div class="code-cap">code/ch03/bank_silent.py</div></div>
+      <div>
+        <div class="code-title">Output</div><pre class="run-out" style="max-height:none">transfer  300: failed
+transfer 5000: failed
+transfer  100: failed
+Ann 600, Ben 200, total 800</pre>
+        <div class="think mt fragment">
+          <div class="label"><i data-icon="chat"></i> THINK · 2 MIN</div>
+          <p style="font-size:22px">Ann and Ben start with 1000 + 200 = 1200. Three transfers all "failed". So where did 400 baht go?</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The same code, without the <code>try</code> <span class="sub">The bug announces itself on the very first run</span></h2>
+  <div class="content top">
+    <pre class="tb"><span class="m">Traceback (most recent call last):</span>
+<span class="f">  File &quot;bank_loud.py&quot;, line 26, in &lt;module&gt;</span>
+    ok = transfer(ann, ben, amount)
+<span class="f">  File &quot;bank_loud.py&quot;, line 19, in transfer</span>
+    dst.deposite(amount)
+<span class="x">AttributeError: &#x27;Account&#x27; object has no attribute &#x27;deposite&#x27;. Did you mean: &#x27;deposit&#x27;?</span></pre>
+    <div class="cols c3 mt stretch">
+      <div class="card fragment"><h3>Silent: one week</h3><p>The bare <code>except:</code> turned an <b>AttributeError</b> (a bug in our code) into <code>False</code> (a normal "not enough money"). Nobody could tell them apart.</p></div>
+      <div class="card fragment"><h3>Loud: one second</h3><p>The traceback names the file, the line, the error and even the fix: <i>Did you mean: 'deposit'?</i></p></div>
+      <div class="card yellow fragment"><h3>A tool saw it too</h3><pre class="run-out" style="max-height:none;font-size:13px">$ ruff check bank_silent.py
+E722 Do not use bare `except`
+  --&gt; bank_silent.py:23:5</pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>By the end of today you can…</h2>
+  <div class="content">
+    <ol class="steps">
+      <li><span>read a traceback and trace how an exception travels up the call stack through <code>try</code>/<code>except</code>/<code>else</code>/<code>finally</code>;</span></li>
+      <li><span>raise the right exception, and design a small <b>custom exception hierarchy</b> for your own classes;</span></li>
+      <li><span>choose between EAFP and LBYL, and use (and write) a <b>context manager</b>;</span></li>
+      <li><span>argue for "fail loudly" with a Code Review Card;</span></li>
+      <li><span>write <b>pytest</b> tests with fixtures, parametrize and <code>pytest.raises</code>, try a red–green TDD cycle, and use the debugger.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== PART 1 ============================== -->
+<section class="slide divider" data-title="Exception flow">
+  <p class="tagline">What Python does between <code>raise</code> and <code>except</code></p>
+</section>
+
+<section class="slide">
+  <h2>Reading a traceback <span class="sub">Read it from the bottom up: what went wrong, then where, then how we got there</span></h2>
+  <div class="content">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="tb"><span class="m">Traceback (most recent call last):</span>
+<span class="f">  File &quot;bank_loud.py&quot;, line 26, in &lt;module&gt;</span>
+    ok = transfer(ann, ben, amount)
+<span class="f">  File &quot;bank_loud.py&quot;, line 19, in transfer</span>
+    dst.deposite(amount)
+<span class="x">AttributeError: &#x27;Account&#x27; object has no attribute &#x27;deposite&#x27;. Did you mean: &#x27;deposit&#x27;?</span></pre></div>
+      <ol class="steps">
+        <li class="fragment"><span><b>Last line:</b> the exception's <b>type</b> and <b>message</b>. Start here.</span></li>
+        <li class="fragment"><span><b>Frame just above it:</b> the line that raised, and in which function.</span></li>
+        <li class="fragment"><span><b>Frames above that:</b> who called whom, <b>oldest first</b>. The bug is often in a caller, not where it crashed.</span></li>
+      </ol>
+    </div>
+    <table class="dt full compare mt fragment">
+      <tr><th>You will meet</th><th>Typical cause</th></tr>
+      <tr><td><code>NameError</code>, <code>AttributeError</code></td><td>a typo in a name or attribute (often a bug in <b>your</b> code)</td></tr>
+      <tr><td><code>TypeError</code>, <code>ValueError</code></td><td>wrong kind of value: <code>"5" + 1</code>, <code>int("5OO")</code></td></tr>
+      <tr><td><code>KeyError</code>, <code>IndexError</code></td><td>a missing dict key, a list index past the end</td></tr>
+      <tr><td><code>ZeroDivisionError</code>, <code>FileNotFoundError</code></td><td>bad data or a missing file at run time</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><code>try</code> · <code>except</code> · <code>else</code> · <code>finally</code> <span class="sub">Predict the eight lines of output, then press ▶ Run</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs" data-run><span class="k">def</span> <span class="f">parse_amount</span>(text):
+    <span class="k">try</span>:
+        amount = <span class="f">int</span>(text)
+    <span class="k">except</span> ValueError:
+        <span class="f">print</span>(<span class="s">&quot;  except: not a whole number&quot;</span>)
+        <span class="k">return</span> <span class="k">None</span>
+    <span class="k">else</span>:
+        <span class="f">print</span>(<span class="s">&quot;  else: parsed fine&quot;</span>)
+        <span class="k">return</span> amount
+    <span class="k">finally</span>:
+        <span class="f">print</span>(<span class="s">&quot;  finally: always&quot;</span>)
+
+
+<span class="k">for</span> text <span class="k">in</span> [<span class="s">&quot;500&quot;</span>, <span class="s">&quot;5OO&quot;</span>]:
+    <span class="f">print</span>(text, <span class="s">&quot;-&gt;&quot;</span>)
+    <span class="f">print</span>(<span class="s">&quot;  result:&quot;</span>, <span class="f">parse_amount</span>(text))</pre></div>
+      <div>
+        <table class="dt full">
+          <tr><th>Block</th><th>Runs when…</th></tr>
+          <tr><td><code>try</code></td><td>always first: the code that might fail</td></tr>
+          <tr><td><code>except E</code></td><td>the <code>try</code> raised an <code>E</code> (or a subclass)</td></tr>
+          <tr><td><code>else</code></td><td>the <code>try</code> raised <b>nothing</b></td></tr>
+          <tr><td><code>finally</code></td><td><b>always</b>, last: even after <code>return</code> or an uncaught error</td></tr>
+        </table>
+        <div class="block info mt fragment"><div class="block-title">Keep the try small</div><div class="block-body small">Only <code>int(text)</code> is inside the <code>try</code>. Code that should not be protected goes in <code>else</code>, so a bug there is not mistaken for bad input.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: an exception travels up the call stack <span class="sub">Each step is one thing Python does</span></h2>
+  <div class="content top">
+    <div class="demo" data-demo="raise" data-preset="bills"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Catch narrowly <span class="sub">Name the exceptions you expect and can handle; let every other one through</span></h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <div>
+        <div class="xline"><code>except:</code> catches <b>everything</b>, including your typos, <code>KeyboardInterrupt</code> (Ctrl-C) and <code>SystemExit</code>.</div>
+        <div class="xline mt"><code>except Exception: pass</code> is almost as bad: the bug is hidden instead of fixed.</div>
+        <div class="cline mt"><code>except ValueError:</code> around <b>one</b> line you expect to fail on bad input.</div>
+        <div class="cline mt"><code>except Exception:</code> only at the very top (the main loop of an app or game) to <b>log</b> the error and show a friendly message.</div>
+      </div>
+      <div class="card blue"><h3>Part of the built-in hierarchy</h3>
+        <pre class="code xs" style="margin-top:8px">BaseException
+├── KeyboardInterrupt, SystemExit
+└── Exception
+    ├── ArithmeticError
+    │   └── ZeroDivisionError
+    ├── LookupError
+    │   ├── KeyError
+    │   └── IndexError
+    ├── TypeError
+    ├── ValueError
+    └── OSError
+        └── FileNotFoundError</pre>
+        <p class="small mt">An <code>except</code> clause catches its class <b>and every subclass</b>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check: what does this print?</h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <div><pre class="code sm"><span class="k">def</span> <span class="f">pay</span>():
+    <span class="k">try</span>:
+        <span class="k">return</span> <span class="s">&quot;paid&quot;</span>
+    <span class="k">finally</span>:
+        <span class="f">print</span>(<span class="s">&quot;log&quot;</span>)
+
+<span class="f">print</span>(<span class="f">pay</span>())</pre></div>
+      <div class="poll">
+        <ol class="options">
+          <li><b>A</b><code>paid</code></li>
+          <li class="correct fragment"><b>B</b><code>log</code>, then <code>paid</code></li>
+          <li><b>C</b><code>paid</code>, then <code>log</code></li>
+          <li><b>D</b><code>log</code> only: <code>finally</code> cancels the return</li>
+        </ol>
+        <p class="small muted mt fragment"><code>return "paid"</code> computes the value, then <code>finally</code> runs (printing <code>log</code>), then the function returns and <code>print</code> shows <code>paid</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 2 ============================== -->
+<section class="slide divider" data-title="Raising &amp; custom exceptions">
+  <p class="tagline">Your classes should complain clearly, in their own words</p>
+</section>
+
+<section class="slide">
+  <h2>Raising well <span class="sub">The right type, a message with the actual values, and the cause kept</span></h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <div>
+        <div class="code-title">Translate a low-level error</div><pre class="code xs"><span class="k">def</span> <span class="f">parse_amount</span>(text: str) -&gt; int:
+    <span class="k">try</span>:
+        <span class="k">return</span> <span class="f">int</span>(text)
+    <span class="k">except</span> ValueError <span class="k">as</span> err:
+        <span class="k">raise</span> <span class="f">InvalidAmount</span>(<span class="s">f&quot;not a whole number: {text!r}&quot;</span>) <span class="k">from</span> err</pre>
+        <p class="small muted mt"><code>from err</code> keeps the original as the <b>cause</b>: the traceback shows both, joined by "The above exception was the direct cause of…".</p>
+      </div>
+      <div>
+        <div class="code-title">Log it, then pass it on</div><pre class="code xs"><span class="k">try</span>:
+    <span class="f">transfer</span>(ann, ben, amount)
+<span class="k">except</span> BankError:
+    log.<span class="f">warning</span>(<span class="s">&quot;transfer failed&quot;</span>)
+    <span class="k">raise</span>          <span class="c"># the same exception, traceback intact</span></pre>
+        <ul class="clean small mt">
+          <li class="fragment">A message says <b>what</b> and shows the <b>values</b>: <code>"cannot withdraw 1001: balance is 1000"</code>, not <code>"error"</code>.</li>
+          <li class="fragment">Raise built-ins when they fit: <code>ValueError</code> for a bad value, <code>TypeError</code> for a wrong type.</li>
+          <li class="fragment">Bare <code>raise</code> inside <code>except</code> re-raises the same exception, traceback intact.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>A custom exception hierarchy for CU Bank <span class="sub">One base class for the module, one subclass per thing a caller might handle differently</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs"><span class="k">class</span> <span class="f">BankError</span>(Exception):
+    <span class="s">&quot;&quot;</span><span class="s">&quot;Base class for every error this module raises.&quot;</span><span class="s">&quot;&quot;</span>
+
+
+<span class="k">class</span> <span class="f">InvalidAmount</span>(BankError, ValueError):
+    <span class="s">&quot;&quot;</span><span class="s">&quot;The amount is not a positive number.&quot;</span><span class="s">&quot;&quot;</span>
+
+
+<span class="k">class</span> <span class="f">InsufficientFunds</span>(BankError):
+    <span class="s">&quot;&quot;</span><span class="s">&quot;The account does not hold enough money.&quot;</span><span class="s">&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="f">__init__</span>(self, balance, amount):
+        <span class="f">super</span>().<span class="f">__init__</span>(<span class="s">f&quot;cannot withdraw {amount}: balance is {balance}&quot;</span>)
+        self.balance = balance
+        self.amount = amount
+
+
+<span class="k">class</span> <span class="f">AccountFrozen</span>(BankError):
+    <span class="s">&quot;&quot;</span><span class="s">&quot;The account is frozen: no deposits or withdrawals.&quot;</span><span class="s">&quot;&quot;</span></pre><div class="code-cap">code/ch03/account.py</div></div>
+      <div>
+        <div class="flow vertical" style="gap:6px">
+          <div class="node white">Exception</div><div class="arrow"></div>
+          <div class="node hero">BankError<small>catch-all for this module</small></div><div class="arrow"></div>
+          <div style="display:flex;gap:8px"><div class="node blue" style="padding:8px 10px">InvalidAmount<small>also a ValueError</small></div><div class="node blue" style="padding:8px 10px">InsufficientFunds<small>carries balance, amount</small></div><div class="node blue" style="padding:8px 10px">AccountFrozen</div></div>
+        </div>
+        <ul class="clean small mt">
+          <li class="fragment">Callers choose how specific to be: <code>except InsufficientFunds</code> or <code>except BankError</code>.</li>
+          <li class="fragment">Exceptions are objects: give them <b>attributes</b> the handler can use.</li>
+          <li class="fragment">Name them for the <b>problem</b>, not the place. Python's convention ends in <code>Error</code>; domain names like these read well too.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Catching at the right level <span class="sub">Run it, then swap the two <code>except</code> clauses and run again</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xxs" data-run><span class="k">class</span> <span class="f">BankError</span>(Exception):
+    <span class="k">pass</span>
+
+<span class="k">class</span> <span class="f">InvalidAmount</span>(BankError, ValueError):
+    <span class="k">pass</span>
+
+<span class="k">class</span> <span class="f">InsufficientFunds</span>(BankError):
+    <span class="k">def</span> <span class="f">__init__</span>(self, balance, amount):
+        <span class="f">super</span>().<span class="f">__init__</span>(<span class="s">f&quot;cannot withdraw {amount}: balance is {balance}&quot;</span>)
+        self.balance, self.amount = balance, amount
+
+<span class="k">def</span> <span class="f">withdraw</span>(balance, amount):
+    <span class="k">if</span> amount &lt;= <span class="n">0</span>:
+        <span class="k">raise</span> <span class="f">InvalidAmount</span>(<span class="s">f&quot;amount must be positive, got {amount}&quot;</span>)
+    <span class="k">if</span> amount &gt; balance:
+        <span class="k">raise</span> <span class="f">InsufficientFunds</span>(balance, amount)
+    <span class="k">return</span> balance - amount
+
+<span class="k">for</span> amount <span class="k">in</span> [<span class="n">300</span>, -<span class="n">5</span>, <span class="n">5000</span>]:
+    <span class="k">try</span>:
+        <span class="f">print</span>(<span class="s">&quot;left:&quot;</span>, <span class="f">withdraw</span>(<span class="n">1000</span>, amount))
+    <span class="k">except</span> InsufficientFunds <span class="k">as</span> e:
+        <span class="f">print</span>(<span class="s">&quot;short by&quot;</span>, e.amount - e.balance)
+    <span class="k">except</span> BankError <span class="k">as</span> e:
+        <span class="f">print</span>(<span class="s">&quot;bank says:&quot;</span>, e)</pre></div>
+      <div>
+        <div class="card"><h3>Specific first</h3><p>Python tries the <code>except</code> clauses <b>top to bottom</b> and runs the first that matches.</p></div>
+        <div class="card yellow mt fragment"><h3>After the swap</h3><p><code>except BankError</code> also matches <code>InsufficientFunds</code>, so it wins and the "short by" clause can never run. ruff warns about some of these (B025, B014).</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 3 ============================== -->
+<section class="slide divider" data-title="EAFP, LBYL &amp; context managers">
+  <p class="tagline">Ask forgiveness or permission? And let <code>with</code> clean up</p>
+</section>
+
+<section class="slide">
+  <h2>Look before you leap, or ask forgiveness? <span class="sub">LBYL checks first; EAFP tries, and handles the exception</span></h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <div><div class="code-title"><span class="pill yellow">LBYL</span> look before you leap</div><pre class="code sm"><span class="k">if</span> account_id <span class="k">in</span> accounts:
+    acct = accounts[account_id]
+
+<span class="k">if</span> text.<span class="f">isdigit</span>():
+    amount = <span class="f">int</span>(text)        <span class="c"># &quot;²&quot;.isdigit() is True!</span>
+
+<span class="k">if</span> os.path.<span class="f">exists</span>(path):
+    f = <span class="f">open</span>(path)            <span class="c"># deleted in between?</span></pre></div>
+      <div><div class="code-title"><span class="pill blue">EAFP</span> easier to ask forgiveness than permission</div><pre class="code xs"><span class="k">try</span>:
+    acct = accounts[account_id]
+<span class="k">except</span> KeyError:
+    ...
+
+<span class="k">try</span>:
+    amount = <span class="f">int</span>(text)
+<span class="k">except</span> ValueError:
+    ...
+
+<span class="k">try</span>:
+    f = <span class="f">open</span>(path)
+<span class="k">except</span> FileNotFoundError:
+    ...</pre></div>
+    </div>
+    <div class="cols c3 mt stretch">
+      <div class="card fragment"><h3>The check can be wrong</h3><p><code>"²".isdigit()</code> is <b>True</b>, yet <code>int("²")</code> raises. The real test is the operation itself.</p></div>
+      <div class="card fragment"><h3>The world can change</h3><p>A file can be deleted between <code>exists</code> and <code>open</code>. In Ch9 threads make this race common.</p></div>
+      <div class="card green fragment"><h3>LBYL still fits</h3><p>When the check is cheap and exact (<code>if amount &lt;= 0</code>), or failing halfway is costly. Use it for <b>your rules</b>; EAFP for <b>the outside world</b>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><code>with</code>: cleanup that cannot be forgotten <span class="sub">A context manager runs setup on the way in and cleanup on the way out, error or not</span></h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <div><div class="code-title">You write</div><pre class="code sm"><span class="k">with</span> <span class="f">open</span>(<span class="s">&quot;log.txt&quot;</span>, <span class="s">&quot;a&quot;</span>) <span class="k">as</span> f:
+    f.<span class="f">write</span>(<span class="s">&quot;transfer 300\n&quot;</span>)</pre></div>
+      <div><div class="code-title">Python does, roughly</div><pre class="code sm">f = <span class="f">open</span>(<span class="s">&quot;log.txt&quot;</span>, <span class="s">&quot;a&quot;</span>)      <span class="c"># __enter__</span>
+<span class="k">try</span>:
+    f.<span class="f">write</span>(<span class="s">&quot;transfer 300\n&quot;</span>)
+<span class="k">finally</span>:
+    f.<span class="f">close</span>()                  <span class="c"># __exit__, even after an error</span></pre></div>
+    </div>
+    <div class="cols c3 mt stretch">
+      <div class="card fragment"><h3>Files</h3><p><code>with open(...)</code> closes the file (Ch1).</p></div>
+      <div class="card fragment"><h3>Locks</h3><p><code>with lock:</code> always releases the lock (Ch9).</p></div>
+      <div class="card fragment"><h3>Clients</h3><p><code>with httpx.Client() as c:</code> closes connections (Ch8, Ch10).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Your own context manager: all or nothing <span class="sub">Fixes the hook's real problem: half a transfer</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs"><span class="k">class</span> Transaction:
+    <span class="s">&quot;&quot;</span><span class="s">&quot;Context manager: if the block raises, put every balance back.&quot;</span><span class="s">&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="f">__init__</span>(self, *accounts: Account):
+        self.accounts = accounts
+
+    <span class="k">def</span> <span class="f">__enter__</span>(self):
+        self.saved = [a.balance <span class="k">for</span> a <span class="k">in</span> self.accounts]
+        <span class="k">return</span> self
+
+    <span class="k">def</span> <span class="f">__exit__</span>(self, exc_type, exc, tb):
+        <span class="k">if</span> exc_type <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
+            <span class="k">for</span> account, balance <span class="k">in</span> <span class="f">zip</span>(self.accounts, self.saved, strict=<span class="k">True</span>):
+                account.balance = balance
+        <span class="k">return</span> <span class="k">False</span>  <span class="c"># never swallow: let the exception carry on</span></pre><div class="code-cap">code/ch03/account.py · shortcut: <code>@contextlib.contextmanager</code> (in the notes)</div></div>
+      <div>
+        <div class="code-title">Used like this</div><pre class="code xxs"><span class="k">try</span>:
+    <span class="k">with</span> <span class="f">Transaction</span>(ann, ben):
+        ann.<span class="f">withdraw</span>(<span class="n">300</span>)
+        <span class="f">print</span>(<span class="s">&quot;inside the with: Ann&quot;</span>, ann.balance)
+        ben.<span class="f">deposit</span>(<span class="n">300</span>)
+<span class="k">except</span> AccountFrozen <span class="k">as</span> e:
+    <span class="f">print</span>(<span class="s">&quot;refused:&quot;</span>, e)
+<span class="f">print</span>(<span class="s">&quot;after: Ann&quot;</span>, ann.balance, <span class="s">&quot;Ben&quot;</span>, ben.balance)</pre>
+        <pre class="run-out" style="max-height:none;font-size:13px">inside the with: Ann 700
+refused: Ben&#x27;s account is frozen
+after: Ann 1000 Ben 200</pre>
+        <div class="block alert mt fragment"><div class="block-title"><code>return False</code></div><div class="block-body small">means "I did not handle it": the exception carries on to the caller. Returning <code>True</code> would <b>swallow</b> it, and we would be back to the hook.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 4 ============================== -->
+<section class="slide divider" data-title="Case study: three error strategies">
+  <p class="tagline">Return a code, print a message, or raise? Fail loudly or fail silently?</p>
+</section>
+
+<section class="slide">
+  <h2>Three ways for <code>withdraw</code> to say "not enough money" <span class="sub">All three appear in real code, including past student projects</span></h2>
+  <div class="content top">
+    <div class="cols c3" style="align-items:start;grid-template-columns:1fr 1fr 1.35fr;gap:16px">
+      <div><div class="code-title"><span class="pill yellow">1</span> Return a code</div><pre class="code xs"><span class="k">def</span> <span class="f">withdraw</span>(self, amount):
+    <span class="k">if</span> amount &gt; self.balance:
+        <span class="k">return</span> -<span class="n">1</span>  <span class="c"># error code</span>
+    self.balance -= amount
+    <span class="k">return</span> self.balance</pre></div>
+      <div><div class="code-title"><span class="pill yellow">2</span> Print a message</div><pre class="code xs"><span class="k">def</span> <span class="f">withdraw</span>(self, amount):
+    <span class="k">if</span> amount &gt; self.balance:
+        <span class="f">print</span>(<span class="s">&quot;Error: insufficient funds&quot;</span>)
+        <span class="k">return</span> <span class="k">None</span>
+    self.balance -= amount
+    <span class="k">return</span> self.balance</pre></div>
+      <div><div class="code-title"><span class="pill yellow">3</span> Raise</div><pre class="code xs"><span class="k">class</span> <span class="f">InsufficientFunds</span>(Exception):
+    <span class="k">pass</span>
+
+<span class="k">def</span> <span class="f">withdraw</span>(self, amount):
+    <span class="k">if</span> amount &gt; self.balance:
+        <span class="k">raise</span> <span class="f">InsufficientFunds</span>(<span class="s">f&quot;only {self.balance} left&quot;</span>)
+    self.balance -= amount
+    <span class="k">return</span> self.balance</pre></div>
+    </div>
+    <div class="think mt fragment">
+      <div class="label"><i data-icon="chat"></i> PAIRS · 3 MIN</div>
+      <p style="font-size:22px">Each <code>withdraw</code> is a method of an account class. An ATM calls <code>left = acct.withdraw(500)</code> on an account holding 100 and <b>forgets to check</b>. What happens with each version?</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>What the forgetful caller does <span class="sub">The same ATM code with each account (code/ch03/withdraw_strategies.py)</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div><pre class="code xs"><span class="k">for</span> cls <span class="k">in</span> (ReturnCodeAccount, PrintingAccount, RaisingAccount):
+    <span class="f">print</span>(<span class="s">f&quot;--- {cls.__name__}&quot;</span>)
+    acct = <span class="f">cls</span>(<span class="n">100</span>)
+    <span class="k">try</span>:
+        left = acct.<span class="f">withdraw</span>(<span class="n">500</span>)  <span class="c"># forgot to check</span>
+        <span class="f">print</span>(<span class="s">f&quot;ATM: dispense 500, {left} left&quot;</span>)
+    <span class="k">except</span> InsufficientFunds <span class="k">as</span> e:
+        <span class="f">print</span>(<span class="s">f&quot;ATM: refused ({e})&quot;</span>)</pre><pre class="run-out" style="max-height:none">--- ReturnCodeAccount
+ATM: dispense 500, -1 left
+--- PrintingAccount
+Error: insufficient funds
+ATM: dispense 500, None left
+--- RaisingAccount
+ATM: refused (only 100 left)</pre></div>
+      <table class="dt full">
+        <tr><th></th><th>Code</th><th>Print</th><th>Raise</th></tr>
+        <tr><td>Caller forgets to check</td><td class="bad">−1 becomes "money left"</td><td class="bad">dispenses anyway</td><td class="good">stopped</td></tr>
+        <tr class="fragment"><td>Who decides what to do?</td><td>every caller</td><td class="bad">the account</td><td>whoever catches</td></tr>
+        <tr class="fragment"><td>Works in a GUI, web app, test</td><td>yes</td><td class="bad">nobody sees stdout</td><td>yes</td></tr>
+        <tr class="fragment"><td>Carries details</td><td class="bad">one number</td><td>text only</td><td class="good">type + attributes</td></tr>
+        <tr class="fragment"><td>Easy to test</td><td>check the value</td><td class="bad">capture stdout</td><td class="good"><code>pytest.raises</code></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The case study on one card</h2>
+  <div class="content">
+    <div class="review-card">
+      <div><h4>Smell</h4>Errors reported by a special return value (<code>-1</code>, <code>None</code>, <code>False</code>) or a <code>print</code>; a bare <code>except:</code> that turns errors into "failed".</div>
+      <div class="fragment"><h4>Why it hurts</h4>A caller that forgets to check carries on with nonsense. The hook lost 400 baht and nobody knew for a week.</div>
+      <div class="fragment"><h4>Principle</h4><b>Fail loudly, fail early.</b> Report errors with exceptions; handle them only where you can do something useful.</div>
+      <div class="fragment"><h4>Refactor</h4>Raise a specific exception with values in the message; catch it narrowly near the user; make multi-step changes all-or-nothing.</div>
+      <div class="fragment"><h4>Trade-off</h4>Unhandled exceptions crash the program, so the top level needs one handler. Exceptions are for the <b>unusual</b> case, not normal control flow.</div>
+    </div>
+    <div class="cols mt fragment">
+      <div class="card yellow"><h3>When failing quietly is OK</h3><p>Optional extras: a missing thumbnail, a high-score server that is down (your game in W12). Fall back, but <b>log</b> it.</p></div>
+      <div class="card green"><h3>When it never is</h3><p>Money, grades, data you save: anything someone will trust later.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check: which <code>print</code> runs? <span class="sub">With the hierarchy from Part 2</span></h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <div><pre class="code sm"><span class="k">try</span>:
+    <span class="f">withdraw</span>(<span class="n">1000</span>, <span class="n">5000</span>)
+<span class="k">except</span> BankError:
+    <span class="f">print</span>(<span class="s">&quot;A&quot;</span>)
+<span class="k">except</span> InsufficientFunds:
+    <span class="f">print</span>(<span class="s">&quot;B&quot;</span>)</pre></div>
+      <div class="poll">
+        <ol class="options">
+          <li class="correct fragment"><b>A</b><code>A</code></li>
+          <li><b>B</b><code>B</code></li>
+          <li><b>C</b>both</li>
+          <li><b>D</b>neither: the program crashes</li>
+        </ol>
+        <p class="small muted mt fragment"><code>InsufficientFunds</code> <b>is a</b> <code>BankError</code>, so the first clause matches. The second can never run: put specific clauses first.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide plain" style="display:flex;align-items:center;justify-content:center">
+  <div style="text-align:center">
+    <div class="kicker" style="font-size:22px;letter-spacing:.15em;color:var(--muted)">BREAK</div>
+    <h2 style="font-size:56px;margin:10px 0">10 minutes</h2>
+    <p class="muted">After the break: pytest. Open VS Code and run <code>pip install pytest</code>.</p>
+    <div class="mt"><span class="timer" data-minutes="10"></span></div>
+  </div>
+</section>
+
+<!-- ============================== PART 5 ============================== -->
+<section class="slide divider" data-title="Unit tests with pytest">
+  <p class="tagline">Ch1's asserts, grown up: saved, named and run in one command</p>
+</section>
+
+<section class="slide">
+  <h2>From <code>assert</code> to pytest <span class="sub">A test is a function that calls your code and asserts what should be true</span></h2>
+  <div class="content">
+    <div class="cols wide-right" style="align-items:start">
+      <div>
+        <ul class="clean small">
+          <li><code>pip install pytest</code>, then run <code>pytest</code> in the folder.</li>
+          <li class="fragment">It finds files named <code>test_*.py</code> and runs every function named <code>test_*</code>.</li>
+          <li class="fragment">Plain <code>assert</code>: on failure pytest shows the values, e.g. <code>assert 700 == 1000</code>.</li>
+          <li class="fragment">Each test is independent: one failure doesn't stop the others.</li>
+          <li class="fragment">VS Code: the <b>Testing</b> panel (flask icon) runs one test or all with a click.</li>
+        </ul>
+        <div class="card blue mt"><h3>The project</h3><p><code>account.py</code> is the code; <code>test_account.py</code> sits next to it and imports from it.</p></div>
+      </div>
+      <div><pre class="run-out" style="max-height:none;font-size:12px">$ pytest -v
+test_account.py::test_deposit_adds_to_balance PASSED                    [ 11%]
+test_account.py::test_withdraw_whole_balance_is_allowed PASSED          [ 22%]
+test_account.py::test_withdraw_too_much_raises_and_keeps_balance PASSED [ 33%]
+test_account.py::test_invalid_amounts_are_rejected[0] PASSED            [ 44%]
+test_account.py::test_invalid_amounts_are_rejected[-50] PASSED          [ 55%]
+test_account.py::test_invalid_amounts_are_rejected[100] PASSED          [ 66%]
+test_account.py::test_invalid_amounts_are_rejected[None] PASSED         [ 77%]
+test_account.py::test_transfer_moves_money PASSED                       [ 88%]
+test_account.py::test_transfer_to_frozen_account_changes_nothing PASSED [100%]
+============================== 9 passed in 0.01s ===============================</pre><div class="code-cap">real output for code/ch03/test_account.py (paths shortened)</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Arrange · Act · Assert <span class="sub">Every test has the same three steps; fixtures do most of the arranging</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div><pre class="code xs">@pytest.fixture
+<span class="k">def</span> <span class="f">ann</span>():
+    <span class="k">return</span> <span class="f">Account</span>(<span class="s">&quot;Ann&quot;</span>, <span class="n">1000</span>)
+
+
+@pytest.fixture
+<span class="k">def</span> <span class="f">ben</span>():
+    <span class="k">return</span> <span class="f">Account</span>(<span class="s">&quot;Ben&quot;</span>, <span class="n">200</span>)
+
+
+<span class="k">def</span> <span class="f">test_deposit_adds_to_balance</span>(ann):
+    <span class="c"># Arrange: the fixture gives a fresh account with 1000</span>
+    <span class="c"># Act</span>
+    ann.<span class="f">deposit</span>(<span class="n">500</span>)
+    <span class="c"># Assert</span>
+    <span class="k">assert</span> ann.balance == <span class="n">1500</span></pre></div>
+      <div>
+        <div class="card"><h3>Arrange</h3><p>Build the objects the test needs. A <b>fixture</b> does it once for many tests: pytest sees the parameter <code>ann</code> and calls the fixture <code>ann()</code>.</p></div>
+        <div class="card mt fragment"><h3>Act</h3><p>Call the <b>one</b> thing being tested.</p></div>
+        <div class="card mt fragment"><h3>Assert</h3><p>Check the result or the new state. One behaviour per test, so the name says what broke.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Testing that it fails correctly <span class="sub">The error paths are part of the contract: test them too</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div><pre class="code sm"><span class="k">def</span> <span class="f">test_withdraw_too_much_raises_and_keeps_balance</span>(ann):
+    <span class="k">with</span> pytest.<span class="f">raises</span>(InsufficientFunds) <span class="k">as</span> excinfo:
+        ann.<span class="f">withdraw</span>(<span class="n">1001</span>)
+    <span class="k">assert</span> excinfo.value.amount == <span class="n">1001</span>
+    <span class="k">assert</span> ann.balance == <span class="n">1000</span></pre></div>
+      <div>
+        <ul class="clean small">
+          <li><code>pytest.raises(E)</code>: the test <b>passes only if</b> the block raises <code>E</code> (or a subclass).</li>
+          <li class="fragment">No exception? It fails with <code>DID NOT RAISE</code>.</li>
+          <li class="fragment"><code>excinfo.value</code> is the exception object: check its attributes, or use <code>match=</code> on the message.</li>
+          <li class="fragment">After it: assert the state is <b>unchanged</b>. A failed withdraw must not take any money.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>One test, many inputs: <code>parametrize</code> <span class="sub">Boundaries and bad values are where bugs live</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div><pre class="code sm">@pytest.mark.<span class="f">parametrize</span>(<span class="s">&quot;amount&quot;</span>, [<span class="n">0</span>, -<span class="n">50</span>, <span class="s">&quot;100&quot;</span>, <span class="k">None</span>])
+<span class="k">def</span> <span class="f">test_invalid_amounts_are_rejected</span>(ann, amount):
+    <span class="k">with</span> pytest.<span class="f">raises</span>(InvalidAmount):
+        ann.<span class="f">deposit</span>(amount)</pre><pre class="code sm"><span class="k">def</span> <span class="f">test_withdraw_whole_balance_is_allowed</span>(ann):
+    ann.<span class="f">withdraw</span>(<span class="n">1000</span>)
+    <span class="k">assert</span> ann.balance == <span class="n">0</span></pre></div>
+      <div>
+        <div class="card"><h3>Four tests from one</h3><p>Shown as <code>test_invalid_amounts_are_rejected[0]</code>, <code>[-50]</code>, <code>[100]</code>, <code>[None]</code>. A failure names the input.</p></div>
+        <div class="card yellow mt fragment"><h3>Pick inputs on purpose</h3><p>The edge (<b>exactly</b> the balance, 0), just past it (1001, −50), and the wrong type (<code>"100"</code>, <code>None</code>).</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Reading a red test <span class="sub">Someone changed <code>&gt;</code> to <code>&gt;=</code> in <code>withdraw</code>. pytest points at the exact line.</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="run-out" style="max-height:none;font-size:11.5px;line-height:1.35">$ pytest
+.F.......                                                               [100%]
+=================================== FAILURES ===================================
+____________________ test_withdraw_whole_balance_is_allowed ____________________
+
+ann = &lt;account.Account object at 0x10a70c890&gt;
+
+    def test_withdraw_whole_balance_is_allowed(ann):
+&gt;       ann.withdraw(1000)
+
+test_account.py:26:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+self = &lt;account.Account object at 0x10a70c890&gt;, amount = 1000
+
+    def withdraw(self, amount) -&gt; int:
+        self._check(amount)
+        if amount &gt;= self.balance:
+&gt;           raise InsufficientFunds(self.balance, amount)
+E           account.InsufficientFunds: cannot withdraw 1000: balance is 1000
+
+account.py:45: InsufficientFunds
+=========================== short test summary info ============================
+FAILED test_account.py::test_withdraw_whole_balance_is_allowed - account.Insu...
+1 failed, 8 passed in 0.02s</pre></div>
+      <div>
+        <ol class="steps">
+          <li class="fragment"><span><b>Which test:</b> the name says "withdraw whole balance is allowed".</span></li>
+          <li class="fragment"><span><b>Where:</b> <code>&gt;</code> marks the line; <code>E</code> lines give the error.</span></li>
+          <li class="fragment"><span><b>Values:</b> <code>amount = 1000</code>, balance 1000. A <b>boundary</b> bug.</span></li>
+        </ol>
+        <div class="block info mt fragment"><div class="block-title">Same as a traceback</div><div class="block-body small">Test → <code>withdraw</code>: frames oldest first, the failing line last.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: red → green <span class="sub">The fee rule: free up to 10,000 baht; above that 0.1%, at most 50. The draft has two bugs.</span></h2>
+  <div class="content top">
+    <div class="demo" data-demo="pytest" data-module="fees">
+      <pre class="code xs" data-role="impl">FREE_UP_TO = 10_000
+RATE = <span class="n">0.001</span>
+MAX_FEE = <span class="n">50</span>
+
+
+<span class="k">def</span> <span class="f">transfer_fee</span>(amount: float) -&gt; float:
+    <span class="k">if</span> amount &lt; FREE_UP_TO:
+        <span class="k">return</span> <span class="n">0</span>
+    <span class="k">return</span> <span class="f">min</span>(amount * RATE, MAX_FEE)</pre>
+      <pre class="code xs" data-role="tests"><span class="k">import</span> pytest
+
+<span class="k">from</span> fees <span class="k">import</span> transfer_fee
+
+
+@pytest.mark.<span class="f">parametrize</span>(
+    <span class="s">&quot;amount, fee&quot;</span>,
+    [(<span class="n">500</span>, <span class="n">0</span>), (10_000, <span class="n">0</span>), (20_000, <span class="n">20</span>), (100_000, <span class="n">50</span>)],
+)
+<span class="k">def</span> <span class="f">test_fee_table</span>(amount, fee):
+    <span class="k">assert</span> <span class="f">transfer_fee</span>(amount) == fee
+
+
+<span class="k">def</span> <span class="f">test_negative_amount_is_rejected</span>():
+    <span class="k">with</span> pytest.<span class="f">raises</span>(ValueError):
+        <span class="f">transfer_fee</span>(-<span class="n">1</span>)</pre>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>What to test, and what not <span class="sub">A checklist for Lab 3 and the project</span></h2>
+  <div class="content">
+    <div class="cols c4 stretch">
+      <div class="card"><h3>Normal</h3><p>The everyday case works: deposit 500, transfer 300.</p></div>
+      <div class="card"><h3>Boundaries</h3><p>Exactly the limit, one past it, zero, empty.</p></div>
+      <div class="card"><h3>Errors</h3><p>The right exception, and the state unchanged afterwards.</p></div>
+      <div class="card"><h3>Independence</h3><p>Two objects don't share state; tests pass in any order.</p></div>
+    </div>
+    <div class="cols mt">
+      <div class="xline fragment">Don't test Python itself (that a list appends), private helpers one by one, or <code>print</code> output when a return value would do.</div>
+      <div class="cline fragment">Do test through the <b>public methods</b>: the tests then survive a refactoring, which is what lets you refactor without fear.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 6 ============================== -->
+<section class="slide divider" data-title="A taste of TDD">
+  <p class="tagline">Write the test first, watch it fail, then make it pass</p>
+</section>
+
+<section class="slide">
+  <h2>Red · Green · Refactor <span class="sub">Test-driven development in three small steps, repeated</span></h2>
+  <div class="content">
+    <div class="flow">
+      <div class="node red">1 · Red<small>write a test for the next behaviour; run it; see it fail</small></div><div class="arrow"></div>
+      <div class="node green">2 · Green<small>write the simplest code that passes</small></div><div class="arrow"></div>
+      <div class="node blue">3 · Refactor<small>clean up while every test stays green</small></div>
+    </div>
+    <div class="cols mt-lg">
+      <div class="card"><h3>Why see it fail first?</h3><p>A test that has never failed might not test anything (the learning check has one). Red proves it can catch the bug.</p></div>
+      <div class="card"><h3>Our next behaviour</h3><p>"A transfer to a frozen account changes nothing." That is the hook's bug, written as a test.</p><pre class="tb"><span class="x">$ pytest -q --tb=short</span>
+<span class="x">........F                                                               [100%]</span>
+<span class="x">_______________ test_transfer_to_frozen_account_changes_nothing ________________</span>
+<span class="x">test_account.py:52: in test_transfer_to_frozen_account_changes_nothing</span>
+    assert (ann.balance, ben.balance) == (1000, 200)
+<span class="x">E   assert (700, 200) == (1000, 200)</span>
+<span class="x">E     At index 0 diff: 700 != 1000</span>
+<span class="x">1 failed, 8 passed in 0.02s</span></pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: TDD on <code>transfer</code> <span class="sub">Run the tests (red), make them pass with Part 3's <code>Transaction</code> (green)</span></h2>
+  <div class="content top">
+    <div class="demo" data-demo="pytest" data-module="account">
+      <script type="text/plain" data-role="setup">
+"""CU Bank accounts with exceptions: the module tested by test_account.py."""
+
+
+class BankError(Exception):
+    """Base class for every error this module raises."""
+
+
+class InvalidAmount(BankError, ValueError):
+    """The amount is not a positive number."""
+
+
+class InsufficientFunds(BankError):
+    """The account does not hold enough money."""
+
+    def __init__(self, balance, amount):
+        super().__init__(f"cannot withdraw {amount}: balance is {balance}")
+        self.balance = balance
+        self.amount = amount
+
+
+class AccountFrozen(BankError):
+    """The account is frozen: no deposits or withdrawals."""
+
+
+class Account:
+    def __init__(self, owner: str, balance: int = 0):
+        self.owner = owner
+        self.balance = balance
+        self.frozen = False
+
+    def _check(self, amount) -> None:
+        if self.frozen:
+            raise AccountFrozen(f"{self.owner}'s account is frozen")
+        if not isinstance(amount, (int, float)) or amount <= 0:
+            raise InvalidAmount(f"amount must be a positive number, got {amount!r}")
+
+    def deposit(self, amount) -> int:
+        self._check(amount)
+        self.balance += amount
+        return self.balance
+
+    def withdraw(self, amount) -> int:
+        self._check(amount)
+        if amount > self.balance:
+            raise InsufficientFunds(self.balance, amount)
+        self.balance -= amount
+        return self.balance
+
+
+class Transaction:
+    """Context manager: if the block raises, put every balance back."""
+
+    def __init__(self, *accounts: Account):
+        self.accounts = accounts
+
+    def __enter__(self):
+        self.saved = [a.balance for a in self.accounts]
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        if exc_type is not None:
+            for account, balance in zip(self.accounts, self.saved, strict=True):
+                account.balance = balance
+        return False  # never swallow: let the exception carry on
+
+
+</script>
+      <pre class="code xs" data-role="impl"><span class="k">def</span> <span class="f">transfer</span>(src, dst, amount):
+    <span class="s">&quot;&quot;</span><span class="s">&quot;Move amount from src to dst: all of it, or nothing.&quot;</span><span class="s">&quot;&quot;</span>
+    src.<span class="f">withdraw</span>(amount)
+    dst.<span class="f">deposit</span>(amount)</pre>
+      <pre class="code xs" data-role="tests"><span class="k">import</span> pytest
+
+<span class="k">from</span> account <span class="k">import</span> Account, AccountFrozen, transfer
+
+@pytest.fixture
+<span class="k">def</span> <span class="f">ann</span>():
+    <span class="k">return</span> <span class="f">Account</span>(<span class="s">&quot;Ann&quot;</span>, <span class="n">1000</span>)
+
+@pytest.fixture
+<span class="k">def</span> <span class="f">ben</span>():
+    <span class="k">return</span> <span class="f">Account</span>(<span class="s">&quot;Ben&quot;</span>, <span class="n">200</span>)
+
+<span class="k">def</span> <span class="f">test_transfer_moves_money</span>(ann, ben):
+    <span class="f">transfer</span>(ann, ben, <span class="n">300</span>)
+    <span class="k">assert</span> (ann.balance, ben.balance) == (<span class="n">700</span>, <span class="n">500</span>)
+
+<span class="k">def</span> <span class="f">test_transfer_to_frozen_account_changes_nothing</span>(ann, ben):
+    ben.frozen = <span class="k">True</span>
+    <span class="k">with</span> pytest.<span class="f">raises</span>(AccountFrozen):
+        <span class="f">transfer</span>(ann, ben, <span class="n">300</span>)
+    <span class="k">assert</span> (ann.balance, ben.balance) == (<span class="n">1000</span>, <span class="n">200</span>)</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 7 ============================== -->
+<section class="slide divider" data-title="The debugger">
+  <p class="tagline">Stop the program, look around, walk up the call stack</p>
+</section>
+
+<section class="slide">
+  <h2>It crashes here, but the bug is there <span class="sub">code/ch03/debug_me.py: three active accounts, yet "division by zero"</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div><pre class="code xs"><span class="k">from</span> account <span class="k">import</span> Account
+
+
+<span class="k">def</span> <span class="f">active</span>(accounts):
+    <span class="k">return</span> [a <span class="k">for</span> a <span class="k">in</span> accounts <span class="k">if</span> a.frozen]
+
+
+<span class="k">def</span> <span class="f">average_balance</span>(accounts):
+    <span class="k">return</span> <span class="f">sum</span>(a.balance <span class="k">for</span> a <span class="k">in</span> accounts) / <span class="f">len</span>(accounts)
+
+
+<span class="k">def</span> <span class="f">report</span>(accounts):
+    current = <span class="f">active</span>(accounts)
+    <span class="f">print</span>(<span class="s">f&quot;{len(current)} active accounts, average {average_balance(current):.2f}&quot;</span>)
+
+
+<span class="f">report</span>([<span class="f">Account</span>(<span class="s">&quot;Ann&quot;</span>, <span class="n">1000</span>), <span class="f">Account</span>(<span class="s">&quot;Ben&quot;</span>, <span class="n">200</span>), <span class="f">Account</span>(<span class="s">&quot;Chai&quot;</span>, <span class="n">50</span>)])</pre></div>
+      <div><pre class="tb"><span class="m">Traceback (most recent call last):</span>
+<span class="f">  File &quot;debug_me.py&quot;, line 19, in &lt;module&gt;</span>
+    report([Account(&quot;Ann&quot;, 1000), Account(&quot;Ben&quot;, 200), Account(&quot;Chai&quot;, 50)])
+<span class="f">  File &quot;debug_me.py&quot;, line 16, in report</span>
+    print(f&quot;{len(current)} active accounts, average {average_balance(current):.2f}&quot;)
+<span class="f">  File &quot;debug_me.py&quot;, line 11, in average_balance</span>
+    return sum(a.balance for a in accounts) / len(accounts)
+<span class="x">ZeroDivisionError: division by zero</span></pre>
+        <div class="block info mt fragment"><div class="block-title">The traceback is the call stack</div><div class="block-body small">The debugger's <b>CALL STACK</b> panel lists the same three frames, newest on top. Click <code>report</code> to see <b>its</b> variables: <code>current = []</code>. Then ask why.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The VS Code debugger in five keys <span class="sub">Open the file, press F5, choose "Python File"</span></h2>
+  <div class="content">
+    <div class="cols wide-right" style="align-items:start">
+      <table class="dt full">
+        <tr><th>Key</th><th>Does</th></tr>
+        <tr><td><b>F9</b></td><td>toggle a breakpoint on this line (red dot)</td></tr>
+        <tr><td><b>F5</b></td><td>start / continue to the next breakpoint</td></tr>
+        <tr><td><b>F10</b></td><td>step <b>over</b>: run this line, stop at the next</td></tr>
+        <tr><td><b>F11</b></td><td>step <b>into</b> the function called on this line</td></tr>
+        <tr><td><b>⇧F11</b></td><td>step <b>out</b>: finish this function, stop in the caller</td></tr>
+      </table>
+      <div>
+        <ol class="steps">
+          <li class="fragment"><span>In <b>BREAKPOINTS</b>, tick <b>Raised Exceptions</b>; F5 stops on the crashing line.</span></li>
+          <li class="fragment"><span>In <b>CALL STACK</b>, click <code>report</code>; <b>VARIABLES</b> shows <code>current = []</code>.</span></li>
+          <li class="fragment"><span>Set a breakpoint in <code>active</code>, restart, step with F10 and watch <code>a.frozen</code>.</span></li>
+          <li class="fragment"><span>Try fixes live in the <b>DEBUG CONSOLE</b>: <code>[a.owner for a in accounts if not a.frozen]</code>.</span></li>
+        </ol>
+        <div class="block example mt fragment"><div class="block-title">Then write the test</div><div class="block-body small">Before fixing, add <code>test_active_skips_frozen_accounts</code>. It goes red, the fix turns it green, and the bug can never come back unnoticed.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CLOSE ============================== -->
+<section class="slide">
+  <h2>Learning check</h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card"><h3>(a)</h3><p><code>withdraw</code> raises inside a <code>try … finally</code> in <code>pay_bill</code>, and <code>main</code> has the <code>except</code>. Which runs first: the <code>finally</code> or the <code>except</code>?</p>
+        <p class="answer fragment" data-step="2">The <code>finally</code> in <code>pay_bill</code>: cleanup runs frame by frame as the exception travels up, before an outer <code>except</code> catches it.</p></div>
+      <div class="card"><h3>(b)</h3><p>This test passes even when <code>withdraw</code> never raises. Why? How do you fix it?</p><pre class="code xxs"><span class="k">def</span> <span class="f">test_withdraw_too_much</span>(ann):
+    <span class="k">try</span>:
+        ann.<span class="f">withdraw</span>(<span class="n">5000</span>)
+    <span class="k">except</span> InsufficientFunds:
+        <span class="k">pass</span></pre>
+        <p class="answer fragment" data-step="2">If nothing is raised, nothing fails. Use <code>with pytest.raises(InsufficientFunds):</code>, and assert the balance is unchanged.</p></div>
+      <div class="card"><h3>(c)</h3><p>A <code>load_high_scores()</code> for your game returns <code>[]</code> when the file is missing. Fail loudly or quietly?</p>
+        <p class="answer fragment" data-step="2">Quietly is defensible (an optional extra): catch only <code>FileNotFoundError</code> and log it. A corrupt file is different: let that one be loud.</p></div>
+    </div>
+    <div class="mt fragment" data-step="1"><span class="timer" data-minutes="4"></span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Key takeaways</h2>
+  <div class="content">
+    <ol class="steps done">
+      <li class="fragment"><span>An error you can see is cheap; an error you hide is expensive. Never write a bare <code>except:</code>.</span></li>
+      <li class="fragment"><span>Exceptions travel up the call stack until a matching <code>except</code>; <code>finally</code> and <code>with</code> clean up on the way.</span></li>
+      <li class="fragment"><span>Raise specific exceptions with useful messages; give your module a small hierarchy.</span></li>
+      <li class="fragment"><span>Test normal cases, boundaries and errors with pytest. See a test fail before you trust it.</span></li>
+      <li class="fragment"><span>Read the traceback bottom up; use the debugger's call stack to find the caller that caused it.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Next week: composition &amp; encapsulation</h2>
+  <div class="content">
+    <div class="cols">
+      <div class="think"><div class="label"><i data-icon="chat"></i> TAKE HOME</div>
+        <p>Anyone can write <code>ann.balance = -999</code> and skip every check in <code>withdraw</code>. How could the class protect itself?</p>
+        <div class="hint">Next week: <code>@property</code>, invariants, and a Bank that owns its Accounts. Lab 3 grades composition <b>and</b> today's custom exceptions.</div></div>
+      <div class="card"><h3><i data-icon="code"></i> Code from today</h3><p><code>code/ch03/</code>: <code>bank_silent.py</code>, <code>bank_loud.py</code>, <code>flow.py</code>, <code>hierarchy.py</code>, <code>account.py</code>, <code>transaction_demo.py</code>, <code>withdraw_strategies.py</code>, <code>test_account.py</code>, <code>fees.py</code>, <code>fees_buggy.py</code>, <code>test_fees.py</code>, <code>debug_me.py</code>. Run <code>pytest -v</code> in the folder.</p></div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/demos-oop.js"></script>
+<script src="assets/js/slides.js"></script>
+</body>
+</html>

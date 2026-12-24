@@ -1,0 +1,8 @@
+.DS_Store
+__pycache__/
+.ipynb_checkpoints/
+# Lab source notebooks contain solutions and hidden tests: never publish them
+labs/source/
+.venv*/
+.ruff_cache/
+_shot_tmp.html

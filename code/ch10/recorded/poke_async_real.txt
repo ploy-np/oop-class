@@ -1,0 +1,6 @@
+# python poke_async.py pikachu eevee 150   (real PokéAPI, 2026-12-13)
+Pokemon(id=25, name='pikachu', types=('electric',), height_m=0.4, weight_kg=6.0)
+Pokemon(id=133, name='eevee', types=('normal',), height_m=0.3, weight_kg=6.5)
+Pokemon(id=150, name='mewtwo', types=('psychic',), height_m=2.0, weight_kg=122.0)
+# python poke_async.py agumon
+PokemonNotFound: agumon

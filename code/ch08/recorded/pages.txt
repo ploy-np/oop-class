@@ -1,0 +1,6 @@
+page 1 of 1351: ['bulbasaur', 'ivysaur', 'venusaur', 'charmander']
+   next -> https://pokeapi.co/api/v2/pokemon?offset=4&limit=4
+page 2 of 1351: ['charmeleon', 'charizard', 'squirtle', 'wartortle']
+   next -> https://pokeapi.co/api/v2/pokemon?offset=8&limit=4
+page 3 of 1351: ['blastoise', 'caterpie', 'metapod', 'butterfree']
+   next -> https://pokeapi.co/api/v2/pokemon?offset=12&limit=4

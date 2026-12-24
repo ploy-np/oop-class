@@ -1,0 +1,3 @@
+https://api.open-meteo.com/v1/forecast?latitude=13.74&longitude=100.53&current=temperature_2m%2Cwind_speed_10m&timezone=Asia%2FBangkok
+2026-12-13T00:00 28.6 °C 3.8 km/h
+{'X-RateLimit-Cost': '1.0', 'X-RateLimit-Limit': '600.0', 'X-RateLimit-Remaining': '592.0', 'X-RateLimit-Reset': '1797095600', 'X-RateLimit-Window': '60'}

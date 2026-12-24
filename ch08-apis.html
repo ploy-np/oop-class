@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 8 · APIs: Design, Consume, Wrap · 2147330</title>
+<link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body class="deck"
+      data-author="Asst Prof Dr Ploy N. Pratanwanich"
+      data-footer="2147330 · Programming Methodology · Ch 8"
+      data-pdf="pdf/ch08-apis.pdf"
+      data-home="index.html">
+<div class="stage">
+
+<!-- ============================== TITLE ============================== -->
+<section class="slide title-slide">
+  <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
+  <div class="title-block">
+    <div class="kicker">2147330 Programming Methodology · Chapter 8 · Week 10</div>
+    <h1>APIs: Design, Consume, Wrap</h1>
+    <div class="subtitle">Design an interface people enjoy calling, call other people's web APIs safely, and hide them behind your own classes</div>
+    <div class="rule"></div>
+    <div class="author">Asst Prof Dr Ploy N. Pratanwanich</div>
+    <div class="institute">Department of Mathematics and Computer Science, Faculty of Science, Chulalongkorn University</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>By the end of today you can…</h2>
+  <div class="content">
+    <ol class="steps">
+      <li><span>say what an <b>API</b> is, and why its design matters as much as the code behind it;</span></li>
+      <li><span>design a class or function people can call without the docs: consistent names, keyword arguments, clear errors, <b>magic methods</b>;</span></li>
+      <li><span>read an <b>HTTP</b> request and response: method, URL, query, status code, headers, JSON;</span></li>
+      <li><span>call a web API with <code>requests</code> <b>safely</b>: timeouts, status checks, retries with backoff, rate limits, keys out of git;</span></li>
+      <li><span><b>wrap</b> a web API in your own client class (Adapter) that returns dataclasses and can be tested without the network.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== HOOK ============================== -->
+<section class="slide">
+  <h2>Two ways to put text on the screen <span class="sub">Both work. Which call can you read without the docs?</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
+      <div>
+        <div class="code-title"><span class="pill red">A</span></div><pre class="code xs"><span class="c"># ---- API A: everything positional, short names</span>
+<span class="k">def</span> <span class="f">draw_text_a</span>(s, t, x, y, f, sz, c, bg, w, a):
+    <span class="f">print</span>(<span class="s">f&quot;A: {t!r} at ({x}, {y}) size {sz} width {w} align {a}&quot;</span>)</pre>
+        <div class="code-title mt"><span class="pill green">B</span></div><pre class="code xs"><span class="c"># ---- API B: what you always give, then named options</span>
+<span class="k">def</span> <span class="f">draw_text_b</span>(screen, text, pos, *, size=<span class="n">24</span>, color=BLACK, background=<span class="k">None</span>,
+                width=<span class="k">None</span>, align=<span class="s">&quot;left&quot;</span>):
+    <span class="f">print</span>(<span class="s">f&quot;B: {text!r} at {pos} size {size} width {width} align {align!r}&quot;</span>)</pre>
+        <div class="code-title mt">The calls</div><pre class="code xs"><span class="f">draw_text_a</span>(<span class="k">None</span>, <span class="s">&quot;Score: 120&quot;</span>, <span class="n">10</span>, <span class="n">10</span>, <span class="k">None</span>, <span class="n">24</span>, PINK, <span class="k">None</span>, <span class="n">200</span>, <span class="n">1</span>)
+<span class="f">draw_text_b</span>(<span class="k">None</span>, <span class="s">&quot;Score: 120&quot;</span>, (<span class="n">10</span>, <span class="n">10</span>), color=PINK, width=<span class="n">200</span>,
+            align=<span class="s">&quot;center&quot;</span>)</pre><div class="code-cap">code/ch08/hook_api.py</div>
+      </div>
+      <div>
+        <div class="think"><div class="label"><i data-icon="chat"></i> THINK · 1 MIN</div>
+          <p class="small">In call A, what do <code>None</code>, <code>200</code> and <code>1</code> mean? In which call could you swap two numbers by mistake and get no error?</p></div>
+        <p class="answer fragment small">A: you need the docs to know; 10 positional slots, and swapping <code>24</code> and <code>200</code> runs fine. B: three things you always give, then <b>named</b> options with defaults.</p>
+        <p class="small fragment mt">The code <i>behind</i> both is the same. What differs is the <b>interface</b>: the part other people see and call. That is today's topic.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>What is an API? <span class="sub"><b>A</b>pplication <b>P</b>rogramming <b>I</b>nterface: what a piece of software promises to the code that uses it</span></h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card"><h3><i data-icon="code"></i> A library</h3><p><code>math.hypot(3, 4)</code>, <code>random.choice(deck)</code>, pygwidgets' <code>TextButton</code>, your own <code>Vector</code>.</p><p class="small muted">A function call inside your program.</p></div>
+      <div class="card fragment"><h3>The operating system</h3><p><code>open("scores.txt")</code>, <code>time.sleep(1)</code>, <code>os.listdir()</code>: Python asks the OS through <b>system calls</b>.</p><p class="small muted">You never see the disk driver.</p></div>
+      <div class="card fragment"><h3>The web</h3><p><code>GET https://pokeapi.co/api/v2/pokemon/pikachu</code> → JSON from a computer in another country.</p><p class="small muted">A message over the network.</p></div>
+    </div>
+    <div class="block info mt fragment"><div class="block-title">The contract, in every case</div><div class="block-body"><b>Names</b> you can call · the <b>inputs</b> they take · what they <b>return</b> · the <b>errors</b> they raise · what stays the same in the <b>next version</b>. Everything else is hidden: Ch4's encapsulation, at the size of a whole library or service.</div></div>
+  </div>
+</section>
+
+<!-- ============================== PART 1 ============================== -->
+<section class="slide divider" data-title="Designing a library API">
+  <p class="tagline">Code is read more often than it is written, and an API is called more often than it is changed</p>
+</section>
+
+<section class="slide">
+  <h2>Consistency: learn one widget, know them all <span class="sub">pygwidgets 1.1.2, checked on the installed library</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)">
+      <div>
+        <table class="dt full">
+          <tr><th></th><th><code>handleEvent</code></th><th><code>draw</code></th><th><code>getValue / setValue</code></th><th><code>enable / disable</code></th><th><code>show / hide</code></th><th><code>setLoc / getRect</code></th></tr>
+          <tr><td><code>TextButton</code></td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr"><span class="muted">–</span></td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr">✓</td></tr><tr><td><code>CustomButton</code></td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr"><span class="muted">–</span></td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr">✓</td></tr><tr><td><code>TextCheckBox</code></td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr">✓</td></tr><tr><td><code>InputText</code></td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr">✓</td></tr><tr><td><code>DisplayText</code></td><td class="ctr"><span class="muted">–</span></td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr">✓</td></tr><tr><td><code>Image</code></td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr"><span class="muted">–</span></td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr">✓</td></tr><tr><td><code>Dragger</code></td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr"><span class="muted">–</span></td><td class="ctr">✓</td><td class="ctr">✓</td><td class="ctr">✓</td></tr>
+        </table>
+        <div class="code-title mt">Every constructor starts the same way</div>
+        <pre class="code xxs">TextButton(window, loc, text, width=None, height=40, textColor=(0, 0, 0),
+           …colours…, fontName=None, fontSize=20,
+           soundOnClick=None, enterToActivate=False,
+           callBack=None, nickname=None, activationKeysList=None)</pre>
+      </div>
+      <div>
+        <ul class="clean small">
+          <li class="fragment">Same verbs everywhere: every widget has <code>handleEvent</code>, <code>draw</code>, <code>show</code>/<code>hide</code>. Values are always <code>getValue</code>/<code>setValue</code>.</li>
+          <li class="fragment">Same argument order: <code>window, loc</code> first; options by name, with defaults.</li>
+          <li class="fragment">How? They all inherit from one base class, <code>PygWidget</code> (Ch5).</li>
+          <li class="fragment">The gaps make sense: <code>DisplayText</code> takes no events, and a button has no value.</li>
+        </ul>
+        <div class="card blue mt fragment"><h3>Least surprise</h3><p>If one thing works one way, users guess that the next thing works the same way. Make the guess right.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Arguments: few required, the rest named <span class="sub">The <code>*</code> makes every parameter after it keyword-only</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)">
+      <div><pre class="code xs" data-run><span class="k">def</span> <span class="f">connect</span>(host, port=<span class="n">443</span>, *, timeout=<span class="n">5.0</span>, retries=<span class="n">3</span>, verify=<span class="k">True</span>):
+    <span class="s">&quot;&quot;</span><span class="s">&quot;Pretend to connect; describe what would happen.&quot;</span><span class="s">&quot;&quot;</span>
+    <span class="k">return</span> <span class="s">f&quot;{host}:{port} timeout={timeout} retries={retries} verify={verify}&quot;</span>
+
+
+<span class="f">print</span>(<span class="f">connect</span>(<span class="s">&quot;pokeapi.co&quot;</span>))                  <span class="c"># the common case</span>
+<span class="f">print</span>(<span class="f">connect</span>(<span class="s">&quot;localhost&quot;</span>, <span class="n">8000</span>, timeout=<span class="n">1</span>))  <span class="c"># change what you need</span>
+<span class="f">print</span>(<span class="f">connect</span>(<span class="s">&quot;pokeapi.co&quot;</span>, retries=<span class="n">0</span>, verify=<span class="k">False</span>))
+
+<span class="k">try</span>:
+    <span class="f">connect</span>(<span class="s">&quot;pokeapi.co&quot;</span>, <span class="n">443</span>, <span class="n">1.0</span>, <span class="n">5</span>)        <span class="c"># 1.0? 5?</span>
+<span class="k">except</span> TypeError <span class="k">as</span> e:
+    <span class="f">print</span>(<span class="s">&quot;TypeError:&quot;</span>, e)</pre><div class="code-cap">code/ch08/options.py</div></div>
+      <div>
+        <ul class="clean small">
+          <li><b>Required</b>: only what every call needs (<code>host</code>).</li>
+          <li class="fragment"><b>Defaults</b> for the common case, so one argument is enough.</li>
+          <li class="fragment"><b>Keyword-only</b> for options: the call says what each value means, and you can add a new option later without breaking anyone.</li>
+          <li class="fragment">Avoid <b>boolean traps</b>: <code>load(path, True, False)</code>. Write <code>load(path, cache=True)</code>.</li>
+          <li class="fragment">Never a mutable default (<code>def add(x, items=[])</code>): Ch1.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Names <span class="sub">A name is the documentation people read at the moment they call it</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)">
+      <table class="dt full">
+        <tr><th>Instead of</th><th>Write</th><th>Rule</th></tr>
+        <tr><td><code>data()</code>, <code>process()</code></td><td><code>pokemon(name)</code>, <code>fetch_scores()</code></td><td>say <b>what</b>, not "something"</td></tr>
+        <tr class="fragment"><td><code>score.getValue()</code></td><td><code>score.value</code></td><td>things are <b>nouns</b></td></tr>
+        <tr class="fragment"><td><code>player.jumping()</code></td><td><code>player.jump()</code></td><td>actions are <b>verbs</b></td></tr>
+        <tr class="fragment"><td><code>game.over</code>, <code>flag</code></td><td><code>game.is_over</code>, <code>has_key</code></td><td>a bool reads as a <b>question</b></td></tr>
+        <tr class="fragment"><td><code>remove</code>, <code>delete</code>, <code>discard</code></td><td>pick one, use it everywhere</td><td>one word, one idea</td></tr>
+        <tr class="fragment"><td><code>calc_dist_2pts(p, q)</code></td><td><code>p.distance_to(q)</code></td><td>no abbreviations</td></tr>
+      </table>
+      <div class="poll">
+        <p class="small"><b>A method on <code>Game</code> that tells you whether the game has ended.</b> Best name?</p>
+        <ol class="options">
+          <li><b>A</b><code>check()</code></li>
+          <li><b>B</b><code>game_over_flag()</code></li>
+          <li class="correct fragment" data-step="7"><b>C</b><code>is_over</code>&nbsp;(property)</li>
+        </ol>
+        <p class="small muted mt fragment" data-step="7"><code>if game.is_over:</code> reads as English. A: check what? B: the type (flag) is in the name, and it's a call that looks like a thing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Errors are part of the contract <span class="sub">Three ways to say "no such account". Only one is honest</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><pre class="code xxs"><span class="k">class</span> <span class="f">BankError</span>(Exception):
+    <span class="s">&quot;&quot;</span><span class="s">&quot;Catch this to catch every error of this library.&quot;</span><span class="s">&quot;&quot;</span>
+
+<span class="k">class</span> <span class="f">AccountNotFound</span>(BankError, KeyError):
+    <span class="k">def</span> <span class="f">__init__</span>(self, number):
+        <span class="f">super</span>().<span class="f">__init__</span>(number)
+        self.number = number
+
+    <span class="k">def</span> <span class="f">__str__</span>(self):
+        <span class="k">return</span> <span class="s">f&quot;no account {self.number!r}&quot;</span>
+
+<span class="k">def</span> <span class="f">find_v3</span>(number):
+    <span class="s">&quot;&quot;</span>&quot;Return the balance of account `number`.
+
+    Raises:
+        AccountNotFound: <span class="k">if</span> there <span class="k">is</span> no such account.
+    <span class="s">&quot;&quot;</span>&quot;
+    <span class="k">try</span>:
+        <span class="k">return</span> ACCOUNTS[number]
+    <span class="k">except</span> KeyError:
+        <span class="k">raise</span> <span class="f">AccountNotFound</span>(number) <span class="k">from</span> <span class="k">None</span></pre><div class="code-cap">code/ch08/errors_contract.py</div></div>
+      <div><pre class="code xxs"><span class="k">def</span> <span class="f">find_v1</span>(number):
+    <span class="k">return</span> ACCOUNTS.<span class="f">get</span>(number)
+
+<span class="k">def</span> <span class="f">find_v2</span>(number):
+    <span class="k">return</span> ACCOUNTS.<span class="f">get</span>(number, -<span class="n">1</span>)</pre>
+        <script type="text/plain" id="err-setup">class BankError(Exception):
+    &quot;&quot;&quot;Catch this to catch every error of this library.&quot;&quot;&quot;
+
+
+class AccountNotFound(BankError, KeyError):
+    def __init__(self, number):
+        super().__init__(number)
+        self.number = number
+
+    def __str__(self):
+        return f&quot;no account {self.number!r}&quot;
+
+
+ACCOUNTS = {&quot;001&quot;: 500, &quot;002&quot;: 120}
+
+
+def find_v1(number):
+    return ACCOUNTS.get(number)              # None if missing
+
+
+def find_v2(number):
+    return ACCOUNTS.get(number, -1)          # -1 if missing
+
+
+def find_v3(number):
+    &quot;&quot;&quot;Return the balance of account `number`.
+
+    Raises:
+        AccountNotFound: if there is no such account.
+    &quot;&quot;&quot;
+    try:
+        return ACCOUNTS[number]
+    except KeyError:
+        raise AccountNotFound(number) from None</script>
+        <pre class="code xxs" data-run data-setup="err-setup"><span class="k">try</span>:
+    <span class="f">print</span>(<span class="s">&quot;v1:&quot;</span>, <span class="f">find_v1</span>(<span class="s">&quot;009&quot;</span>) + <span class="n">100</span>)
+<span class="k">except</span> TypeError <span class="k">as</span> e:
+    <span class="f">print</span>(<span class="s">&quot;v1: TypeError:&quot;</span>, e)
+<span class="f">print</span>(<span class="s">&quot;v2:&quot;</span>, <span class="f">find_v2</span>(<span class="s">&quot;009&quot;</span>) + <span class="n">100</span>, <span class="s">&quot;&lt;- no error, a wrong balance&quot;</span>)
+<span class="k">try</span>:
+    <span class="f">find_v3</span>(<span class="s">&quot;009&quot;</span>)
+<span class="k">except</span> AccountNotFound <span class="k">as</span> e:
+    <span class="f">print</span>(<span class="s">&quot;v3:&quot;</span>, <span class="f">type</span>(e).__name__ + <span class="s">&quot;:&quot;</span>, e)
+    <span class="f">print</span>(<span class="s">&quot;    a BankError too:&quot;</span>, <span class="f">isinstance</span>(e, BankError))</pre>
+        <ul class="clean small mt">
+          <li class="fragment"><code>None</code> crashes later, far away; <code>-1</code> never crashes at all.</li>
+          <li class="fragment">A <b>library base class</b> (<code>BankError</code>): callers catch one name. Also a <code>KeyError</code>, so old code that caught that still works.</li>
+          <li class="fragment">Say it in the docstring: <b>Raises:</b>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Versions and deprecation <span class="sub">Change the inside freely; change the outside slowly, and warn first</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xxs" data-run><span class="k">import</span> warnings
+
+
+<span class="k">class</span> Score:
+    <span class="s">&quot;&quot;</span><span class="s">&quot;Version 2.0: `value` is a property. `getValue()` is deprecated.&quot;</span><span class="s">&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="f">__init__</span>(self):
+        self._value = <span class="n">0</span>
+
+    @property
+    <span class="k">def</span> <span class="f">value</span>(self):
+        <span class="k">return</span> self._value
+
+    <span class="k">def</span> <span class="f">add</span>(self, points):
+        self._value += points
+
+    <span class="k">def</span> <span class="f">getValue</span>(self):
+        <span class="s">&quot;&quot;</span><span class="s">&quot;Deprecated since 2.0; will be removed in 3.0. Use `.value`.&quot;</span><span class="s">&quot;&quot;</span>
+        warnings.<span class="f">warn</span>(<span class="s">&quot;Score.getValue() is deprecated; use Score.value&quot;</span>,
+                      DeprecationWarning, stacklevel=<span class="n">2</span>)
+        <span class="k">return</span> self.value
+
+
+warnings.<span class="f">simplefilter</span>(<span class="s">&quot;always&quot;</span>)   <span class="c"># show every warning</span>
+s = <span class="f">Score</span>()
+s.<span class="f">add</span>(<span class="n">10</span>)
+<span class="f">print</span>(s.value)                    <span class="c"># the new way</span>
+<span class="f">print</span>(s.<span class="f">getValue</span>())               <span class="c"># still works, but warns</span></pre><div class="code-cap">code/ch08/deprecation.py</div></div>
+      <div>
+        <div class="code-title">Semantic versioning: MAJOR.MINOR.PATCH</div>
+        <table class="dt full">
+          <tr><td><code>1.4.2 → 1.4.3</code></td><td>bug fix; nothing else changes</td></tr>
+          <tr class="fragment"><td><code>1.4.3 → 1.5.0</code></td><td>new features; old code still works (a warning, at most)</td></tr>
+          <tr class="fragment"><td><code>1.5.0 → 2.0.0</code></td><td>something <b>breaks</b>: a removed or renamed name</td></tr>
+        </table>
+        <ul class="clean small mt">
+          <li class="fragment">Deprecate in a minor version, remove in the next major. Write it in the changelog.</li>
+          <li class="fragment">Users pin a range: <code>requests&gt;=2.31,&lt;3</code> in <code>requirements.txt</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>A Pythonic API: magic methods <span class="sub">Python turns syntax into method calls; define the method, and your class joins in</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <table class="dt full">
+        <tr><th>You write</th><th>Python calls</th></tr>
+        <tr><td><code>repr(v)</code>, the REPL, a list of them</td><td><code>v.__repr__()</code></td></tr>
+        <tr><td><code>print(v)</code>, <code>str(v)</code>, <code>f"{v}"</code></td><td><code>v.__str__()</code>, else <code>__repr__</code></td></tr>
+        <tr><td><code>v == w</code></td><td><code>v.__eq__(w)</code></td></tr>
+        <tr><td><code>v + w</code></td><td><code>v.__add__(w)</code>, else <code>w.__radd__(v)</code></td></tr>
+        <tr><td><code>v &lt; w</code>, <code>sorted</code>, <code>max</code></td><td><code>v.__lt__(w)</code></td></tr>
+        <tr><td><code>abs(v)</code>, <code>len(v)</code>, <code>float(v)</code></td><td><code>__abs__</code>, <code>__len__</code>, <code>__float__</code></td></tr>
+        <tr><td><code>for c in v</code>, <code>x, y = v</code></td><td><code>v.__iter__()</code></td></tr>
+        <tr><td><code>{v}</code>, a dict key</td><td><code>v.__hash__()</code></td></tr>
+        <tr><td><code>with v:</code> (Ch3)</td><td><code>__enter__</code>, <code>__exit__</code></td></tr>
+      </table>
+      <div>
+        <div class="card"><h3>Why bother?</h3><p><code>pos + vel * dt</code> instead of <code>pos.add(vel.scale(dt))</code>. Your objects work with <code>sum</code>, <code>sorted</code>, <code>max</code>, <code>in</code>, unpacking… for free.</p></div>
+        <div class="card mt fragment"><h3><code>NotImplemented</code></h3><p>"I don't know this type." Python then tries the other operand's reflected method (<code>__radd__</code>), and raises <code>TypeError</code> if neither knows.</p></div>
+        <div class="card blue mt fragment"><h3>Only when it's obvious</h3><p><code>+</code> on vectors: yes. <code>player + sword</code>? Write <code>player.equip(sword)</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Vector: arithmetic that reads like maths <span class="sub">The type of <code>pygame.Vector2</code>, written by us</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><pre class="code xxs"><span class="k">class</span> Vector:
+    <span class="k">def</span> <span class="f">__init__</span>(self, x=<span class="n">0.0</span>, y=<span class="n">0.0</span>):
+        self.x, self.y = x, y
+
+    <span class="k">def</span> <span class="f">__repr__</span>(self):                       <span class="c"># repr(v), the REPL</span>
+        <span class="k">return</span> <span class="s">f&quot;Vector({self.x!r}, {self.y!r})&quot;</span>
+
+    <span class="k">def</span> <span class="f">__eq__</span>(self, other):                  <span class="c"># v == w</span>
+        <span class="k">if</span> <span class="k">not</span> <span class="f">isinstance</span>(other, Vector):
+            <span class="k">return</span> NotImplemented
+        <span class="k">return</span> (self.x, self.y) == (other.x, other.y)
+
+    <span class="k">def</span> <span class="f">__add__</span>(self, other):                 <span class="c"># v + w</span>
+        <span class="k">if</span> <span class="k">not</span> <span class="f">isinstance</span>(other, Vector):
+            <span class="k">return</span> NotImplemented
+        <span class="k">return</span> <span class="f">Vector</span>(self.x + other.x, self.y + other.y)</pre></div>
+      <div><pre class="code xxs">    <span class="k">def</span> <span class="f">__mul__</span>(self, k):                     <span class="c"># v * 3</span>
+        <span class="k">if</span> <span class="k">not</span> <span class="f">isinstance</span>(k, (int, float)):
+            <span class="k">return</span> NotImplemented
+        <span class="k">return</span> <span class="f">Vector</span>(self.x * k, self.y * k)
+
+    __rmul__ = __mul__                        <span class="c"># 3 * v</span>
+
+    <span class="k">def</span> <span class="f">__abs__</span>(self):                        <span class="c"># abs(v): the length</span>
+        <span class="k">return</span> math.<span class="f">hypot</span>(self.x, self.y)
+
+    <span class="k">def</span> <span class="f">__len__</span>(self):                        <span class="c"># len(v): 2 numbers</span>
+        <span class="k">return</span> <span class="n">2</span>
+
+    <span class="k">def</span> <span class="f">__iter__</span>(self):                       <span class="c"># for c in v; x, y = v</span>
+        <span class="k">yield</span> self.x
+        <span class="k">yield</span> self.y</pre><div class="code-cap">code/ch08/vector.py</div>
+        <script type="text/plain" id="vec-class">import math
+
+
+class Vector:
+    def __init__(self, x=0.0, y=0.0):
+        self.x, self.y = x, y
+
+    def __repr__(self):                       # repr(v), the REPL
+        return f&quot;Vector({self.x!r}, {self.y!r})&quot;
+
+    def __eq__(self, other):                  # v == w
+        if not isinstance(other, Vector):
+            return NotImplemented
+        return (self.x, self.y) == (other.x, other.y)
+
+    def __add__(self, other):                 # v + w
+        if not isinstance(other, Vector):
+            return NotImplemented
+        return Vector(self.x + other.x, self.y + other.y)
+
+    def __sub__(self, other):                 # v - w
+        if not isinstance(other, Vector):
+            return NotImplemented
+        return Vector(self.x - other.x, self.y - other.y)
+
+    def __mul__(self, k):                     # v * 3
+        if not isinstance(k, (int, float)):
+            return NotImplemented
+        return Vector(self.x * k, self.y * k)
+
+    __rmul__ = __mul__                        # 3 * v
+
+    def __abs__(self):                        # abs(v): the length
+        return math.hypot(self.x, self.y)
+
+    def __len__(self):                        # len(v): 2 numbers
+        return 2
+
+    def __iter__(self):                       # for c in v; x, y = v
+        yield self.x
+        yield self.y</script>
+        <pre class="code xxs" data-run data-setup="vec-class">pos, vel = <span class="f">Vector</span>(<span class="n">3</span>, <span class="n">4</span>), <span class="f">Vector</span>(<span class="n">1</span>, -<span class="n">2</span>)
+<span class="f">print</span>(pos + vel * <span class="n">2</span>)
+<span class="f">print</span>(<span class="f">abs</span>(pos), <span class="f">len</span>(pos), pos == <span class="f">Vector</span>(<span class="n">3</span>, <span class="n">4</span>))
+x, y = pos
+<span class="f">print</span>(x, y, <span class="f">list</span>(<span class="n">2</span> * vel))
+<span class="f">print</span>([<span class="f">Vector</span>(), pos])
+<span class="k">try</span>:
+    pos + <span class="n">5</span>
+<span class="k">except</span> TypeError <span class="k">as</span> e:
+    <span class="f">print</span>(<span class="s">&quot;TypeError:&quot;</span>, e)</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Fraction: an exact number <span class="sub">Always in lowest terms, so <code>==</code> and <code>hash</code> are easy</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><pre class="code xxs">@total_ordering                      <span class="c"># writes &lt;= &gt; &gt;= from == and &lt;</span>
+<span class="k">class</span> Fraction:
+    <span class="k">def</span> <span class="f">__init__</span>(self, num, den=<span class="n">1</span>):
+        <span class="k">if</span> den == <span class="n">0</span>:
+            <span class="k">raise</span> <span class="f">ZeroDivisionError</span>(<span class="s">&quot;denominator is 0&quot;</span>)
+        <span class="k">if</span> den &lt; <span class="n">0</span>:
+            num, den = -num, -den
+        g = <span class="f">gcd</span>(num, den)
+        self._num, self._den = num // g, den // g    <span class="c"># lowest terms</span>
+
+    @staticmethod
+    <span class="k">def</span> <span class="f">_of</span>(x):                      <span class="c"># an int is a fraction too</span>
+        <span class="k">if</span> <span class="f">isinstance</span>(x, Fraction):
+            <span class="k">return</span> x
+        <span class="k">if</span> <span class="f">isinstance</span>(x, int):
+            <span class="k">return</span> <span class="f">Fraction</span>(x)
+        <span class="k">return</span> <span class="k">None</span>
+
+    <span class="k">def</span> <span class="f">__repr__</span>(self):
+        <span class="k">return</span> <span class="s">f&quot;Fraction({self._num}, {self._den})&quot;</span>
+
+    <span class="k">def</span> <span class="f">__str__</span>(self):               <span class="c"># str(f) and print(f)</span>
+        <span class="k">if</span> self._den == <span class="n">1</span>:
+            <span class="k">return</span> <span class="f">str</span>(self._num)
+        <span class="k">return</span> <span class="s">f&quot;{self._num}/{self._den}&quot;</span></pre><div class="code-cap">code/ch08/fraction.py</div></div>
+      <div><pre class="code xxs">    <span class="k">def</span> <span class="f">__eq__</span>(self, other):
+        o = Fraction.<span class="f">_of</span>(other)
+        <span class="k">if</span> o <span class="k">is</span> <span class="k">None</span>:
+            <span class="k">return</span> NotImplemented
+        <span class="k">return</span> (self._num, self._den) == (o._num, o._den)
+
+    ...                              <span class="c"># __hash__, __lt__</span>
+
+    <span class="k">def</span> <span class="f">__add__</span>(self, other):
+        o = Fraction.<span class="f">_of</span>(other)
+        <span class="k">if</span> o <span class="k">is</span> <span class="k">None</span>:
+            <span class="k">return</span> NotImplemented
+        <span class="k">return</span> <span class="f">Fraction</span>(self._num * o._den + o._num * self._den,
+                        self._den * o._den)
+
+    __radd__ = __add__               <span class="c"># 1 + f, and sum([...])</span></pre>
+        <script type="text/plain" id="frac-class">from functools import total_ordering
+from math import gcd
+
+
+@total_ordering                      # writes &lt;= &gt; &gt;= from == and &lt;
+class Fraction:
+    def __init__(self, num, den=1):
+        if den == 0:
+            raise ZeroDivisionError(&quot;denominator is 0&quot;)
+        if den &lt; 0:
+            num, den = -num, -den
+        g = gcd(num, den)
+        self._num, self._den = num // g, den // g    # lowest terms
+
+    @staticmethod
+    def _of(x):                      # an int is a fraction too
+        if isinstance(x, Fraction):
+            return x
+        if isinstance(x, int):
+            return Fraction(x)
+        return None
+
+    def __repr__(self):
+        return f&quot;Fraction({self._num}, {self._den})&quot;
+
+    def __str__(self):               # str(f) and print(f)
+        if self._den == 1:
+            return str(self._num)
+        return f&quot;{self._num}/{self._den}&quot;
+
+    def __eq__(self, other):
+        o = Fraction._of(other)
+        if o is None:
+            return NotImplemented
+        return (self._num, self._den) == (o._num, o._den)
+
+    def __hash__(self):              # equal objects, equal hashes
+        return hash((self._num, self._den))
+
+    def __lt__(self, other):
+        o = Fraction._of(other)
+        if o is None:
+            return NotImplemented
+        return self._num * o._den &lt; o._num * self._den
+
+    def __add__(self, other):
+        o = Fraction._of(other)
+        if o is None:
+            return NotImplemented
+        return Fraction(self._num * o._den + o._num * self._den,
+                        self._den * o._den)
+
+    __radd__ = __add__               # 1 + f, and sum([...])
+
+    def __float__(self):
+        return self._num / self._den</script>
+        <pre class="code xxs" data-run data-setup="frac-class">half, third = <span class="f">Fraction</span>(<span class="n">1</span>, <span class="n">2</span>), <span class="f">Fraction</span>(<span class="n">2</span>, <span class="n">6</span>)
+<span class="f">print</span>(half + third, <span class="f">repr</span>(third), half == <span class="f">Fraction</span>(<span class="n">3</span>, <span class="n">6</span>))
+<span class="f">print</span>(<span class="f">sum</span>([half, third, <span class="f">Fraction</span>(<span class="n">1</span>, <span class="n">6</span>)]), <span class="n">1</span> + half, <span class="f">float</span>(third))
+<span class="f">print</span>(<span class="f">sorted</span>([half, <span class="f">Fraction</span>(<span class="n">1</span>, <span class="n">6</span>), third]), <span class="f">max</span>(half, third))
+<span class="f">print</span>(<span class="f">len</span>({<span class="f">Fraction</span>(<span class="n">1</span>, <span class="n">2</span>), <span class="f">Fraction</span>(<span class="n">2</span>, <span class="n">4</span>)}), <span class="s">&quot;distinct in a set&quot;</span>)</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Library design, on one card</h2>
+  <div class="content">
+    <div class="review-card">
+      <div><h4>Smell</h4>Ten positional arguments; <code>getData()</code>; <code>None</code> or <code>-1</code> for "not found"; <code>v.add(w.scale(2))</code>; a rename that breaks every caller.</div>
+      <div><h4>Why it hurts</h4>Callers need the docs for every call, swap arguments silently, and find errors far from their cause. Every change breaks someone.</div>
+      <div><h4>Principle</h4>Least surprise; consistency; explicit is better than implicit; errors are part of the contract.</div>
+      <div><h4>Refactor</h4>Few required arguments + keyword-only options; nouns, verbs and <code>is_</code>; a library exception hierarchy; magic methods where the meaning is obvious; deprecate before removing.</div>
+      <div><h4>Trade-off</h4>More thought up front, and some longer calls. Once others call your API, changing it costs far more than designing it did.</div>
+    </div>
+    <div class="block info mt fragment"><div class="block-title">For your project</div><div class="block-body">Your classes are an API for your teammates. The class diagram due this week is where you design it: names, arguments, what each method returns or raises.</div></div>
+  </div>
+</section>
+
+<!-- ============================== PART 2 ============================== -->
+<section class="slide divider" data-title="Web APIs">
+  <p class="tagline">A function call that travels over the network: HTTP, REST and JSON</p>
+</section>
+
+<section class="slide">
+  <h2>A request and its response <span class="sub">HTTP is text: a request goes out, a response comes back</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div>
+        <div class="code-title">Request: your program → the server</div>
+        <pre class="code xs"><span class="k">GET</span> /api/v2/pokemon<span class="s">?limit=3&amp;offset=0</span> HTTP/1.1
+Host: pokeapi.co
+Accept: application/json</pre>
+        <ul class="clean small mt">
+          <li><b>method</b>: what to do (<code>GET</code> = read)</li>
+          <li><b>path</b>: which resource</li>
+          <li><b>query</b>: options, after <code>?</code></li>
+          <li><b>headers</b>: extra facts (format, key, …)</li>
+          <li><b>body</b>: data to send (with <code>POST</code>/<code>PUT</code>)</li>
+        </ul>
+      </div>
+      <div class="fragment">
+        <div class="code-title">Response: the server → your program (52 ms)</div>
+        <pre class="code xs">HTTP/1.1 <span class="k">200 OK</span>
+Content-Type: application/json; charset=utf-8
+Content-Length: 157
+
+{
+  &quot;count&quot;: 1351,
+  &quot;next&quot;: &quot;https://pokeapi.co/api/v2/pokemon?offset=3&amp;limit=3&quot;,
+  &quot;previous&quot;: null,
+  &quot;results&quot;: [
+  …</pre>
+        <ul class="clean small mt">
+          <li><b>status code</b>: did it work?</li>
+          <li><b>headers</b>: what the body is, how long to cache it…</li>
+          <li><b>body</b>: the data, usually <b>JSON</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Methods and status codes</h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)">
+      <div><table class="dt full">
+        <tr><th>Method</th><th>Means</th><th>On <code>/scores</code></th></tr>
+        <tr><td><code>GET</code></td><td>read</td><td>the high-score list</td></tr>
+        <tr><td><code>POST</code></td><td>create</td><td>add a new score</td></tr>
+        <tr><td><code>PUT</code> / <code>PATCH</code></td><td>replace / change</td><td><code>/scores/17</code></td></tr>
+        <tr><td><code>DELETE</code></td><td>remove</td><td><code>/scores/17</code></td></tr>
+      </table>
+        <div class="think mt fragment" data-step="3"><div class="label"><i data-icon="chat"></i> THINK</div>
+          <p class="small">A server says <code>200 OK</code> with the body <code>{"error": "not found"}</code>. What is wrong with that API?</p></div>
+        <p class="answer fragment small" data-step="4">The status code lies: clients that check <code>status_code</code> or call <code>raise_for_status()</code> think it worked. Errors belong in the status code (the contract!), with details in the body.</p>
+      </div>
+      <table class="dt full">
+        <tr><th>Status</th><th>Means</th><th>Retry?</th></tr>
+        <tr><td><span class="pill green">200</span> <span class="pill green">201</span></td><td>OK · Created</td><td>–</td></tr>
+        <tr><td><span class="pill yellow">301</span> <span class="pill yellow">304</span></td><td>moved · not modified (use your cache)</td><td>–</td></tr>
+        <tr class="fragment" data-step="1"><td><span class="pill red">400</span> <span class="pill red">401</span> <span class="pill red">403</span> <span class="pill red">404</span></td><td><b>your</b> request is wrong: bad, no key, not allowed, not found</td><td><b>no</b>: fix the request</td></tr>
+        <tr class="fragment" data-step="1"><td><span class="pill red">429</span></td><td>too many requests: slow down</td><td>yes, later</td></tr>
+        <tr class="fragment" data-step="2"><td><span class="pill pink">500</span> <span class="pill pink">502</span> <span class="pill pink">503</span></td><td>the <b>server</b> has a problem</td><td>yes, with backoff</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>REST: resources with addresses <span class="sub">Nouns in the URL, verbs in the method; JSON in the body</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div>
+        <table class="dt full">
+          <tr><th>URL</th><th>Is</th></tr>
+          <tr><td><code>/pokemon</code></td><td>a <b>collection</b> (paged)</td></tr>
+          <tr><td><code>/pokemon/25</code>, <code>/pokemon/pikachu</code></td><td>one <b>resource</b></td></tr>
+          <tr><td><code>/pokemon?limit=3&amp;offset=6</code></td><td>the collection, with <b>query</b> options</td></tr>
+          <tr><td><code>/type/13</code></td><td>a <b>link</b> found inside another resource</td></tr>
+        </table>
+        <p class="small mt">Not <code>/getPokemon?id=25</code> or <code>/deleteScore/17</code>: the verb goes in the method.</p>
+      </div>
+      <div>
+        <table class="dt full">
+          <tr><th>JSON</th><th>Python, after <code>r.json()</code></th></tr>
+          <tr><td><code>{ "name": "pikachu" }</code></td><td><code>dict</code></td></tr>
+          <tr><td><code>[1, 2, 3]</code></td><td><code>list</code></td></tr>
+          <tr><td><code>"text"</code> · <code>4</code> · <code>0.4</code></td><td><code>str</code> · <code>int</code> · <code>float</code></td></tr>
+          <tr><td><code>true</code> / <code>false</code> · <code>null</code></td><td><code>True</code> / <code>False</code> · <code>None</code></td></tr>
+        </table>
+        <p class="small muted mt">JSON is text: no tuples, no dates, no objects. Turning dicts back into <i>your</i> objects is Part 4.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: request/response inspector</h2>
+  <div class="content top">
+    <div class="demo" data-demo="http" data-start="page1"><script type="application/json">{"recorded": "2026-12-13", "exchanges": [{"key": "one", "label": "GET one Pokémon", "note": "A <b>resource<\/b> by its name: <code>/pokemon/pikachu<\/code>. 200 OK, and the body is JSON: a dict of 21 keys, trimmed here.", "method": "GET", "url": "https://pokeapi.co/api/v2/pokemon/pikachu", "host": "pokeapi.co", "path": "/api/v2/pokemon/pikachu", "query": [], "reqHeaders": [["Host", "pokeapi.co"], ["User-Agent", "2147330-course-demo"], ["Accept", "application/json"]], "status": 200, "reason": "OK", "ms": 70, "resHeaders": [["Content-Type", "application/json; charset=utf-8"], ["Content-Length", "8777"], ["Cache-Control", "public, max-age=86400, s-maxage=86400"]], "body": "{\n  \"id\": 25,\n  \"name\": \"pikachu\",\n  \"height\": 4,\n  \"weight\": 60,\n  \"types\": [\n    {\n      \"slot\": 1,\n      \"type\": { \"name\": \"electric\", \"url\": \"https://pokeapi.co/api/v2/type/13/\" }\n    }\n  ],\n  \"…\": \"16 more keys\"\n}"}, {"key": "missing", "label": "GET a typo", "note": "No such resource: <b>404 Not Found<\/b>. The server still answered; it is the request that was wrong (4xx = your fault).", "method": "GET", "url": "https://pokeapi.co/api/v2/pokemon/pikachuu", "host": "pokeapi.co", "path": "/api/v2/pokemon/pikachuu", "query": [], "reqHeaders": [["Host", "pokeapi.co"], ["User-Agent", "2147330-course-demo"], ["Accept", "application/json"]], "status": 404, "reason": "Not Found", "ms": 47, "resHeaders": [["Content-Type", "application/json; charset=utf-8"], ["Content-Length", "36"], ["Cache-Control", "public, max-age=432000, s-maxage=432000"]], "body": "{ \"status\": 404, \"message\": \"Not Found\" }"}, {"key": "page1", "label": "GET a list, page 1", "note": "A collection. <b>Query parameters<\/b> after <code>?<\/code> choose the page; the body says how many there are and gives the <code>next<\/code> URL.", "method": "GET", "url": "https://pokeapi.co/api/v2/pokemon?limit=3&offset=0", "host": "pokeapi.co", "path": "/api/v2/pokemon", "query": [["limit", "3"], ["offset", "0"]], "reqHeaders": [["Host", "pokeapi.co"], ["User-Agent", "2147330-course-demo"], ["Accept", "application/json"]], "status": 200, "reason": "OK", "ms": 52, "resHeaders": [["Content-Type", "application/json; charset=utf-8"], ["Content-Length", "157"], ["Cache-Control", "public, max-age=86400, s-maxage=86400"]], "body": "{\n  \"count\": 1351,\n  \"next\": \"https://pokeapi.co/api/v2/pokemon?offset=3&limit=3\",\n  \"previous\": null,\n  \"results\": [\n    { \"name\": \"bulbasaur\", \"url\": \"https://pokeapi.co/api/v2/pokemon/1/\" },\n    { \"name\": \"ivysaur\", \"url\": \"https://pokeapi.co/api/v2/pokemon/2/\" },\n    { \"name\": \"venusaur\", \"url\": \"https://pokeapi.co/api/v2/pokemon/3/\" }\n  ]\n}"}, {"key": "page2", "label": "GET the next page", "note": "Exactly the <code>next<\/code> URL from page 1. <code>previous<\/code> is no longer <code>null<\/code>.", "method": "GET", "url": "https://pokeapi.co/api/v2/pokemon?offset=3&limit=3", "host": "pokeapi.co", "path": "/api/v2/pokemon", "query": [["offset", "3"], ["limit", "3"]], "reqHeaders": [["Host", "pokeapi.co"], ["User-Agent", "2147330-course-demo"], ["Accept", "application/json"]], "status": 200, "reason": "OK", "ms": 52, "resHeaders": [["Content-Type", "application/json; charset=utf-8"], ["Cache-Control", "public, max-age=86400, s-maxage=86400"]], "body": "{\n  \"count\": 1351,\n  \"next\": \"https://pokeapi.co/api/v2/pokemon?offset=6&limit=3\",\n  \"previous\": \"https://pokeapi.co/api/v2/pokemon?offset=0&limit=3\",\n  \"results\": [\n    { \"name\": \"charmander\", \"url\": \"https://pokeapi.co/api/v2/pokemon/4/\" },\n    { \"name\": \"charmeleon\", \"url\": \"https://pokeapi.co/api/v2/pokemon/5/\" },\n    { \"name\": \"charizard\", \"url\": \"https://pokeapi.co/api/v2/pokemon/6/\" }\n  ]\n}"}, {"key": "weather", "label": "GET weather (params)", "note": "Another API, the same shape. Open-Meteo also sends its <b>rate limit<\/b> in headers: 600 calls a minute.", "method": "GET", "url": "https://api.open-meteo.com/v1/forecast?latitude=13.74&longitude=100.53&current=temperature_2m%2Cwind_speed_10m", "host": "api.open-meteo.com", "path": "/v1/forecast", "query": [["latitude", "13.74"], ["longitude", "100.53"], ["current", "temperature_2m,wind_speed_10m"]], "reqHeaders": [["Host", "api.open-meteo.com"], ["User-Agent", "2147330-course-demo"], ["Accept", "application/json"]], "status": 200, "reason": "OK", "ms": 955, "resHeaders": [["Content-Type", "application/json; charset=utf-8"], ["X-RateLimit-Limit", "600.0"], ["X-RateLimit-Remaining", "594.0"], ["X-RateLimit-Window", "60"]], "body": "{\n  \"latitude\": 13.743409,\n  \"longitude\": 100.495865,\n  \"current_units\": {\n    \"time\": \"iso8601\",\n    \"interval\": \"seconds\",\n    \"temperature_2m\": \"°C\",\n    \"wind_speed_10m\": \"km/h\"\n  },\n  \"current\": {\n    \"time\": \"2026-12-12T17:00\",\n    \"interval\": 900,\n    \"temperature_2m\": 28.6,\n    \"wind_speed_10m\": 3.8\n  },\n  \"…\": \"5 more keys\"\n}"}, {"key": "bad", "label": "GET weather, latitude 200", "note": "<b>400 Bad Request<\/b>: the parameters are invalid. A good API explains why, in JSON.", "method": "GET", "url": "https://api.open-meteo.com/v1/forecast?latitude=200&longitude=100.53&current=temperature_2m", "host": "api.open-meteo.com", "path": "/v1/forecast", "query": [["latitude", "200"], ["longitude", "100.53"], ["current", "temperature_2m"]], "reqHeaders": [["Host", "api.open-meteo.com"], ["User-Agent", "2147330-course-demo"], ["Accept", "application/json"]], "status": 400, "reason": "Bad Request", "ms": 835, "resHeaders": [["Content-Type", "application/json; charset=utf-8"], ["Content-Length", "87"], ["X-RateLimit-Limit", "600.0"], ["X-RateLimit-Remaining", "593.0"], ["X-RateLimit-Window", "60"]], "body": "{\n  \"error\": true,\n  \"reason\": \"Latitude must be in range of -90 to 90°. Given: 200.0.\"\n}"}]}</script></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Pagination: one page at a time <span class="sub">PokéAPI has 1351 Pokémon. It won't send them in one response</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><pre class="code xs"><span class="k">import</span> requests
+
+url = <span class="s">&quot;https://pokeapi.co/api/v2/pokemon&quot;</span>
+params = {<span class="s">&quot;limit&quot;</span>: <span class="n">4</span>, <span class="s">&quot;offset&quot;</span>: <span class="n">0</span>}
+<span class="k">for</span> page <span class="k">in</span> <span class="f">range</span>(<span class="n">3</span>):
+    r = requests.<span class="f">get</span>(url, params=params, timeout=<span class="n">5</span>)
+    r.<span class="f">raise_for_status</span>()
+    data = r.<span class="f">json</span>()
+    names = [p[<span class="s">&quot;name&quot;</span>] <span class="k">for</span> p <span class="k">in</span> data[<span class="s">&quot;results&quot;</span>]]
+    <span class="f">print</span>(<span class="s">f&quot;page {page + 1} of {data[&#x27;count&#x27;]}: {names}&quot;</span>)
+    url, params = data[<span class="s">&quot;next&quot;</span>], <span class="k">None</span>     <span class="c"># next has the query in it</span>
+    <span class="f">print</span>(<span class="s">&quot;   next -&gt;&quot;</span>, url)</pre><div class="code-cap">code/ch08/pages.py</div></div>
+      <div><div class="code-title">output (a real run)</div><pre class="run-out" style="max-height:none;font-size:12px">page 1 of 1351: [&#x27;bulbasaur&#x27;, &#x27;ivysaur&#x27;, &#x27;venusaur&#x27;, &#x27;charmander&#x27;]
+   next -&gt; https://pokeapi.co/api/v2/pokemon?offset=4&amp;limit=4
+page 2 of 1351: [&#x27;charmeleon&#x27;, &#x27;charizard&#x27;, &#x27;squirtle&#x27;, &#x27;wartortle&#x27;]
+   next -&gt; https://pokeapi.co/api/v2/pokemon?offset=8&amp;limit=4
+page 3 of 1351: [&#x27;blastoise&#x27;, &#x27;caterpie&#x27;, &#x27;metapod&#x27;, &#x27;butterfree&#x27;]
+   next -&gt; https://pokeapi.co/api/v2/pokemon?offset=12&amp;limit=4</pre>
+        <ul class="clean small mt">
+          <li class="fragment"><b>limit/offset</b>: "4 items, starting at item 8".</li>
+          <li class="fragment">Follow <code>next</code> until it is <code>null</code>: don't build the URL yourself.</li>
+          <li class="fragment">Other APIs use <code>page=2</code>, or a <b>cursor</b> token. Same idea.</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 3 ============================== -->
+<section class="slide divider" data-title="Calling web APIs with requests">
+  <p class="tagline">The network is slow, sometimes down, and shared with everyone else</p>
+</section>
+
+<section class="slide">
+  <h2>Your first request <span class="sub"><code>pip install requests</code></span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xs"><span class="k">import</span> requests
+
+r = requests.<span class="f">get</span>(<span class="s">&quot;https://pokeapi.co/api/v2/pokemon/pikachu&quot;</span>, timeout=<span class="n">5</span>)
+
+<span class="f">print</span>(r.request.method, r.request.url)          <span class="c"># what we sent</span>
+<span class="f">print</span>(r.status_code, r.reason)                  <span class="c"># 200 OK</span>
+<span class="f">print</span>(r.headers[<span class="s">&quot;Content-Type&quot;</span>])                <span class="c"># what the body is</span>
+data = r.<span class="f">json</span>()                                 <span class="c"># JSON text -&gt; dict</span>
+<span class="f">print</span>(<span class="f">type</span>(data).__name__, <span class="f">len</span>(data), <span class="s">&quot;keys:&quot;</span>, <span class="f">list</span>(data)[:<span class="n">4</span>], <span class="s">&quot;...&quot;</span>)
+<span class="f">print</span>(data[<span class="s">&quot;name&quot;</span>], data[<span class="s">&quot;height&quot;</span>], data[<span class="s">&quot;weight&quot;</span>])
+<span class="f">print</span>([t[<span class="s">&quot;type&quot;</span>][<span class="s">&quot;name&quot;</span>] <span class="k">for</span> t <span class="k">in</span> data[<span class="s">&quot;types&quot;</span>]])</pre><div class="code-cap">code/ch08/first_request.py</div></div>
+      <div><div class="code-title">output (a real run)</div><pre class="run-out" style="max-height:none;font-size:12.5px">GET https://pokeapi.co/api/v2/pokemon/pikachu
+200 OK
+application/json; charset=utf-8
+dict 21 keys: [&#x27;id&#x27;, &#x27;name&#x27;, &#x27;base_experience&#x27;, &#x27;height&#x27;] ...
+pikachu 4 60
+[&#x27;electric&#x27;]</pre>
+        <ul class="clean small mt">
+          <li class="fragment"><code>requests.get</code> returns a <b>Response</b> object: <code>status_code</code>, <code>headers</code>, <code>json()</code>, <code>request</code>.</li>
+          <li class="fragment">Sizes are in decimetres and hectograms: a 4 m Pikachu? Read the API docs.</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Query parameters: let requests build the URL</h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xs"><span class="k">import</span> requests
+
+params = {
+    <span class="s">&quot;latitude&quot;</span>: <span class="n">13.74</span>, <span class="s">&quot;longitude&quot;</span>: <span class="n">100.53</span>,     <span class="c"># Bangkok</span>
+    <span class="s">&quot;current&quot;</span>: <span class="s">&quot;temperature_2m,wind_speed_10m&quot;</span>,
+    <span class="s">&quot;timezone&quot;</span>: <span class="s">&quot;Asia/Bangkok&quot;</span>,
+}
+URL = <span class="s">&quot;https://api.open-meteo.com/v1/forecast&quot;</span>
+r = requests.<span class="f">get</span>(URL, params=params, timeout=<span class="n">5</span>)
+r.<span class="f">raise_for_status</span>()
+<span class="f">print</span>(r.url)
+now = r.<span class="f">json</span>()[<span class="s">&quot;current&quot;</span>]
+t, wind = now[<span class="s">&quot;temperature_2m&quot;</span>], now[<span class="s">&quot;wind_speed_10m&quot;</span>]
+<span class="f">print</span>(now[<span class="s">&quot;time&quot;</span>], t, <span class="s">&quot;°C&quot;</span>, wind, <span class="s">&quot;km/h&quot;</span>)
+<span class="f">print</span>({k: v <span class="k">for</span> k, v <span class="k">in</span> r.headers.<span class="f">items</span>() <span class="k">if</span> <span class="s">&quot;RateLimit&quot;</span> <span class="k">in</span> k})</pre><div class="code-cap">code/ch08/weather.py</div></div>
+      <div><div class="code-title">output (a real run)</div><pre class="run-out" style="max-height:none;font-size:12px;word-break:break-all;white-space:pre-wrap">https://api.open-meteo.com/v1/forecast?latitude=13.74&amp;longitude=100.53&amp;current=temperature_2m%2Cwind_speed_10m&amp;timezone=Asia%2FBangkok
+2026-12-13T00:00 28.6 °C 3.8 km/h
+{&#x27;X-RateLimit-Cost&#x27;: &#x27;1.0&#x27;, &#x27;X-RateLimit-Limit&#x27;: &#x27;600.0&#x27;, &#x27;X-RateLimit-Remaining&#x27;: &#x27;592.0&#x27;, &#x27;X-RateLimit-Reset&#x27;: &#x27;1797095600&#x27;, &#x27;X-RateLimit-Window&#x27;: &#x27;60&#x27;}</pre>
+        <p class="small mt fragment">The comma became <code>%2C</code> and the slash <code>%2F</code>: <b>URL encoding</b>, done for you. Building <code>"?lat=" + str(lat) + …</code> by hand breaks on the first space or <code>&amp;</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>When the network fails <span class="sub">Three different failures, three different exceptions</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
+      <div><pre class="code xxs"><span class="k">import</span> requests
+
+URL = <span class="s">&quot;https://pokeapi.co/api/v2/pokemon/&quot;</span>
+
+<span class="c"># 1. The server answers, but with an error status. No exception yet!</span>
+r = requests.<span class="f">get</span>(URL + <span class="s">&quot;pikachuu&quot;</span>, timeout=<span class="n">5</span>)
+<span class="f">print</span>(<span class="s">&quot;1.&quot;</span>, r.status_code, r.reason, <span class="s">&quot;| r.ok =&quot;</span>, r.ok)
+<span class="k">try</span>:
+    r.<span class="f">raise_for_status</span>()               <span class="c"># 4xx/5xx -&gt; an exception</span>
+<span class="k">except</span> requests.HTTPError <span class="k">as</span> e:
+    <span class="f">print</span>(<span class="s">&quot;   HTTPError:&quot;</span>, e)
+
+<span class="c"># 2. The server is too slow for our timeout.</span>
+<span class="k">try</span>:
+    requests.<span class="f">get</span>(URL + <span class="s">&quot;pikachu&quot;</span>, timeout=<span class="n">0.001</span>)
+<span class="k">except</span> requests.Timeout <span class="k">as</span> e:
+    <span class="f">print</span>(<span class="s">&quot;2.&quot;</span>, <span class="f">type</span>(e).__name__)
+
+<span class="c"># 3. There is no server at all.</span>
+<span class="k">try</span>:
+    requests.<span class="f">get</span>(<span class="s">&quot;https://no-such-host.invalid/&quot;</span>, timeout=<span class="n">5</span>)
+<span class="k">except</span> requests.ConnectionError <span class="k">as</span> e:
+    <span class="f">print</span>(<span class="s">&quot;3.&quot;</span>, <span class="f">type</span>(e).__name__)
+
+kinds = (requests.HTTPError, requests.Timeout, requests.ConnectionError)
+<span class="f">print</span>(<span class="s">&quot;all are RequestException:&quot;</span>,
+      <span class="f">all</span>(<span class="f">issubclass</span>(k, requests.RequestException) <span class="k">for</span> k <span class="k">in</span> kinds))</pre><div class="code-cap">code/ch08/failures.py</div></div>
+      <div><div class="code-title">output (a real run)</div><pre class="run-out" style="max-height:none;font-size:12px;white-space:pre-wrap">1. 404 Not Found | r.ok = False
+   HTTPError: 404 Client Error: Not Found for url: https://pokeapi.co/api/v2/pokemon/pikachuu
+2. ConnectTimeout
+3. ConnectionError
+all are RequestException: True</pre>
+        <div class="block alert mt fragment"><div class="block-title">requests waits forever by default</div><div class="block-body">With no <code>timeout=</code>, one dead server freezes your program, and your game. <b>Always</b> pass a timeout.</div></div>
+        <p class="small mt fragment">A 404 is <b>not</b> an exception until you call <code>raise_for_status()</code>, or check <code>r.ok</code> / <code>r.status_code</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Retry, with exponential backoff <span class="sub">Wait 0.5 s, 1 s, 2 s… and only when trying again can help</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xxs"><span class="k">def</span> <span class="f">get_with_retry</span>(get, url, *, tries=<span class="n">4</span>, base=<span class="n">0.5</span>, sleep=<span class="k">None</span>):
+    <span class="s">&quot;&quot;</span>&quot;Call <span class="f">get</span>(url) until it gives a good response; <span class="k">return</span> it.
+
+    Retries on <span class="f">OSError</span> (requests&#x27; errors are OSErrors) <span class="k">and</span> on RETRY_STATUS.
+    Waits base * <span class="n">2</span>**attempt seconds, plus jitter, <span class="k">or</span> what Retry-After says.
+    <span class="s">&quot;&quot;</span>&quot;
+    <span class="k">import</span> time
+    sleep = sleep <span class="k">or</span> time.sleep
+    <span class="k">for</span> attempt <span class="k">in</span> <span class="f">range</span>(tries):
+        <span class="k">try</span>:
+            r = <span class="f">get</span>(url)
+        <span class="k">except</span> OSError <span class="k">as</span> e:
+            <span class="k">if</span> attempt == tries - <span class="n">1</span>:
+                <span class="k">raise</span>
+            why = <span class="f">type</span>(e).__name__
+        <span class="k">else</span>:
+            <span class="k">if</span> r.status_code <span class="k">not</span> <span class="k">in</span> RETRY_STATUS <span class="k">or</span> attempt == tries - <span class="n">1</span>:
+                <span class="k">return</span> r              <span class="c"># OK, a 404, or the last try</span>
+            why = <span class="s">f&quot;HTTP {r.status_code}&quot;</span>
+            <span class="k">if</span> <span class="s">&quot;Retry-After&quot;</span> <span class="k">in</span> r.headers:          <span class="c"># the server says when</span>
+                wait = <span class="f">float</span>(r.headers[<span class="s">&quot;Retry-After&quot;</span>])
+                <span class="f">print</span>(<span class="s">f&quot;  try {attempt + 1}: {why}, server says wait {wait:g} s&quot;</span>)
+                <span class="f">sleep</span>(wait)
+                <span class="k">continue</span>
+        wait = base * <span class="n">2</span> ** attempt + random.<span class="f">uniform</span>(<span class="n">0</span>, <span class="n">0.1</span>)
+        <span class="f">print</span>(<span class="s">f&quot;  try {attempt + 1}: {why}, waiting {wait:.2f} s&quot;</span>)
+        <span class="f">sleep</span>(wait)</pre><div class="code-cap">code/ch08/retry.py</div></div>
+      <div>
+        <script type="text/plain" id="retry-setup">import random
+
+RETRY_STATUS = {429, 500, 502, 503, 504}          # too many requests, server trouble
+
+
+def get_with_retry(get, url, *, tries=4, base=0.5, sleep=None):
+    &quot;&quot;&quot;Call get(url) until it gives a good response; return it.
+
+    Retries on OSError (requests&#x27; errors are OSErrors) and on RETRY_STATUS.
+    Waits base * 2**attempt seconds, plus jitter, or what Retry-After says.
+    &quot;&quot;&quot;
+    import time
+    sleep = sleep or time.sleep
+    for attempt in range(tries):
+        try:
+            r = get(url)
+        except OSError as e:
+            if attempt == tries - 1:
+                raise
+            why = type(e).__name__
+        else:
+            if r.status_code not in RETRY_STATUS or attempt == tries - 1:
+                return r              # OK, a 404, or the last try
+            why = f&quot;HTTP {r.status_code}&quot;
+            if &quot;Retry-After&quot; in r.headers:          # the server says when
+                wait = float(r.headers[&quot;Retry-After&quot;])
+                print(f&quot;  try {attempt + 1}: {why}, server says wait {wait:g} s&quot;)
+                sleep(wait)
+                continue
+        wait = base * 2 ** attempt + random.uniform(0, 0.1)
+        print(f&quot;  try {attempt + 1}: {why}, waiting {wait:.2f} s&quot;)
+        sleep(wait)
+
+
+# ---- a fake server that fails twice, then works: no network, no real waiting
+class Resp:
+    def __init__(self, status, headers=None):
+        self.status_code, self.headers = status, headers or {}
+
+
+def flaky(script):
+    answers = iter(script)
+
+    def get(url):
+        a = next(answers)
+        if isinstance(a, Exception):
+            raise a
+        return a
+    return get</script>
+        <pre class="code xxs" data-run data-setup="retry-setup">random.<span class="f">seed</span>(<span class="n">1</span>)
+waited = []
+nap = waited.append        <span class="c"># a fake sleep: no waiting</span>
+
+<span class="k">def</span> <span class="f">call</span>(script):
+    r = <span class="f">get_with_retry</span>(<span class="f">flaky</span>(script), <span class="s">&quot;/pokemon/1&quot;</span>, sleep=nap)
+    <span class="f">print</span>(<span class="s">&quot;final:&quot;</span>, r.status_code)
+
+<span class="f">call</span>([<span class="f">TimeoutError</span>(<span class="s">&quot;slow&quot;</span>), <span class="f">Resp</span>(<span class="n">503</span>), <span class="f">Resp</span>(<span class="n">200</span>)])
+<span class="f">call</span>([<span class="f">Resp</span>(<span class="n">429</span>, {<span class="s">&quot;Retry-After&quot;</span>: <span class="s">&quot;3&quot;</span>}), <span class="f">Resp</span>(<span class="n">200</span>)])
+<span class="f">call</span>([<span class="f">Resp</span>(<span class="n">404</span>)])                   <span class="c"># not retried</span>
+<span class="f">print</span>(<span class="s">&quot;total waiting:&quot;</span>, <span class="f">round</span>(<span class="f">sum</span>(waited), <span class="n">2</span>), <span class="s">&quot;s&quot;</span>)</pre>
+        <ul class="clean small mt">
+          <li class="fragment"><b>Backoff</b>: a struggling server gets fewer calls, not more. <b>Jitter</b>: 1000 clients don't retry at the same instant.</li>
+          <li class="fragment"><code>sleep</code> is <b>injected</b>: the test records the waits instead of waiting.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Rate limits and good manners</h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div>
+        <div class="code-title">Open-Meteo's answer included</div>
+        <pre class="code xs">X-RateLimit-Limit: 600.0
+X-RateLimit-Remaining: 594.0
+X-RateLimit-Window: 60</pre>
+        <p class="small mt">600 calls per 60-second window, for everyone sharing your address. Over that: <span class="pill red">429</span>, maybe with <code>Retry-After</code>.</p>
+      </div>
+      <ul class="clean small">
+        <li class="fragment"><b>Cache</b>: Pikachu won't change during a game. Keep what you fetched (a dict, or a file).</li>
+        <li class="fragment"><b>Ask once</b>: one page of 100, not 100 calls.</li>
+        <li class="fragment"><b>Respect</b> 429 and <code>Retry-After</code> (last slide).</li>
+        <li class="fragment"><b>Never</b> call an API inside the game loop's every frame: that's 60 calls a second.</li>
+        <li class="fragment">Read the API's terms. PokéAPI asks you to cache and to stay polite; Open-Meteo is free for non-commercial use.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Keep keys out of git <span class="sub">PokéAPI and Open-Meteo need no key; most APIs do</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xs"><span class="k">import</span> os
+
+<span class="k">try</span>:
+    <span class="k">from</span> dotenv <span class="k">import</span> load_dotenv    <span class="c"># pip install python-dotenv</span>
+    <span class="f">load_dotenv</span>()                     <span class="c"># .env lines -&gt; os.environ</span>
+<span class="k">except</span> ImportError:
+    <span class="k">pass</span>
+
+key = os.environ.<span class="f">get</span>(<span class="s">&quot;SCORES_API_KEY&quot;</span>)
+<span class="k">if</span> key <span class="k">is</span> <span class="k">None</span>:
+    <span class="k">raise</span> <span class="f">SystemExit</span>(<span class="s">&quot;Set SCORES_API_KEY (in .env)&quot;</span>)
+<span class="f">print</span>(<span class="s">&quot;key loaded:&quot;</span>, key[:<span class="n">4</span>] + <span class="s">&quot;…&quot;</span>, <span class="f">len</span>(key), <span class="s">&quot;characters&quot;</span>)</pre><div class="code-cap">code/ch08/keys.py</div>
+        <div class="cols mt" style="grid-template-columns:1fr 1fr;gap:12px">
+          <div><div class="code-title">.env (never committed)</div><pre class="code xs">SCORES_API_KEY=sk-demo-1234567890</pre></div>
+          <div><div class="code-title">.gitignore</div><pre class="code xs">.env
+__pycache__/</pre></div>
+        </div></div>
+      <div><div class="code-title">without, then with the key</div><pre class="run-out" style="max-height:none;font-size:12px;white-space:pre-wrap">Set SCORES_API_KEY (in .env)
+key loaded: sk-d… 18 characters</pre>
+        <ul class="clean small mt">
+          <li class="fragment">A key in your code is a key on GitHub; bots scan public repositories within minutes.</li>
+          <li class="fragment">Leaked one? <b>Revoke it</b> on the provider's site. Deleting the commit is not enough: it's in the history.</li>
+          <li class="fragment">Commit a <code>.env.example</code> with the names and no values.</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 4 ============================== -->
+<section class="slide divider" data-title="Wrapping: the Adapter">
+  <p class="tagline">Your game asks for a Pokémon, not for a URL</p>
+</section>
+
+<section class="slide">
+  <h2>Before wrapping: the API leaks everywhere <span class="sub">Three files of one game. Find the smells</span></h2>
+  <div class="content top">
+    <div class="demo smells" data-demo="smells"><pre class="code xxs"><span class="k">def</span> <span class="f">spawn_enemy</span>(name):                         <span class="c"># in enemies.py</span>
+<span class="sm" data-smell="No timeout, no status check">    data = requests.<span class="f">get</span>(<span class="s">&quot;https://pokeapi.co/api/v2/pokemon/&quot;</span> + name).<span class="f">json</span>()</span>
+<span class="sm" data-smell="The JSON layout, known here…">    <span class="k">return</span> {<span class="s">&quot;name&quot;</span>: data[<span class="s">&quot;name&quot;</span>], <span class="s">&quot;hp&quot;</span>: data[<span class="s">&quot;base_experience&quot;</span>]}</span>
+
+
+<span class="k">def</span> <span class="f">show_card</span>(name):                           <span class="c"># in ui.py</span>
+    r = requests.<span class="f">get</span>(<span class="s">f&quot;https://pokeapi.co/api/v2/pokemon/{name}&quot;</span>, timeout=<span class="n">5</span>)
+    d = r.<span class="f">json</span>()
+<span class="sm" data-smell="…and here: decimetres, not metres">    <span class="k">return</span> <span class="s">f&quot;{d[&#x27;name&#x27;]}: {d[&#x27;height&#x27;]} m tall&quot;</span></span>
+
+
+<span class="k">def</span> <span class="f">pokedex_page</span>(n):                           <span class="c"># in pokedex.py</span>
+<span class="sm" data-smell="The base URL, a third time">    r = requests.<span class="f">get</span>(<span class="s">&quot;https://pokeapi.co/api/v2/pokemon?limit=&quot;</span> + <span class="f">str</span>(n), timeout=<span class="n">5</span>)</span>
+    <span class="k">if</span> r.status_code != <span class="n">200</span>:
+<span class="sm" data-smell="Errors handled three different ways">        <span class="k">return</span> []</span>
+    <span class="k">return</span> [p[<span class="s">&quot;name&quot;</span>] <span class="k">for</span> p <span class="k">in</span> r.<span class="f">json</span>()[<span class="s">&quot;results&quot;</span>]]</pre></div>
+    <div class="cols mt" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><div class="code-title">output (a real run)</div><pre class="run-out" style="max-height:none;font-size:12px">{&#x27;name&#x27;: &#x27;pikachu&#x27;, &#x27;hp&#x27;: 112}
+pikachu: 4 m tall
+[&#x27;bulbasaur&#x27;, &#x27;ivysaur&#x27;, &#x27;venusaur&#x27;]</pre></div>
+      <p class="answer fragment small">Pikachu is 0.4 m tall. The bug is in one place, but the knowledge it needed (units, URL, JSON layout, error handling) is in three.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>PokeClient: what the game sees <span class="sub">A dataclass out, our own exceptions, an injected session</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)">
+      <div><pre class="code xxs">@<span class="f">dataclass</span>(frozen=<span class="k">True</span>)
+<span class="k">class</span> Pokemon:
+    id: int
+    name: str
+    types: tuple
+    height_m: float
+    weight_kg: float
+
+<span class="k">class</span> <span class="f">PokeError</span>(Exception):
+    <span class="s">&quot;&quot;</span><span class="s">&quot;Something went wrong talking to PokéAPI.&quot;</span><span class="s">&quot;&quot;</span>
+
+<span class="k">class</span> <span class="f">PokemonNotFound</span>(PokeError, LookupError):
+    <span class="k">pass</span></pre>
+        <ul class="clean small mt">
+          <li class="fragment"><b>Adapter</b>: turns an interface you don't control (URLs, JSON) into the one your program wants (<code>Pokemon</code>).</li>
+          <li class="fragment"><b>Frozen dataclass</b> (Ch4): typed fields, a free <code>__repr__</code> and <code>__eq__</code>, and no changes by accident.</li>
+          <li class="fragment"><b>Our</b> exceptions: the game catches <code>PokemonNotFound</code> and never imports <code>requests</code>.</li>
+        </ul></div>
+      <div><pre class="code xxs"><span class="k">class</span> PokeClient:
+    BASE_URL = <span class="s">&quot;https://pokeapi.co/api/v2&quot;</span>
+
+    <span class="k">def</span> <span class="f">__init__</span>(self, session=<span class="k">None</span>, *, base_url=BASE_URL, timeout=<span class="n">5.0</span>):
+        <span class="k">if</span> session <span class="k">is</span> <span class="k">None</span>:
+            <span class="k">import</span> requests             <span class="c"># only for the real network</span>
+            session = requests.<span class="f">Session</span>()
+        self._session = session         <span class="c"># injected: tests pass a fake</span>
+        self._base = base_url.<span class="f">rstrip</span>(<span class="s">&quot;/&quot;</span>)
+        self._timeout = timeout
+
+    <span class="k">def</span> <span class="f">pokemon</span>(self, name_or_id):
+        <span class="s">&quot;&quot;</span>&quot;Return the Pokemon called `name_or_id` (a name <span class="k">or</span> a number).
+
+        Raises PokemonNotFound <span class="k">if</span> there <span class="k">is</span> none, PokeError <span class="k">if</span> the API fails.
+        <span class="s">&quot;&quot;</span>&quot;
+        key = <span class="f">str</span>(name_or_id).<span class="f">strip</span>().<span class="f">lower</span>()
+        data = self.<span class="f">_get</span>(<span class="s">f&quot;/pokemon/{key}&quot;</span>, missing=key)
+        <span class="k">return</span> self.<span class="f">_to_pokemon</span>(data)</pre><div class="code-cap">code/ch08/pokeclient.py</div>
+        <p class="small mt fragment"><b>Injected</b> session (Ch5's dependency inversion): a test passes a fake one.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Inside: the one place that knows PokéAPI <span class="sub">URLs, status codes, JSON layout and units, all here</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
+      <div><pre class="code xxs">    <span class="k">def</span> <span class="f">_get</span>(self, path, missing=<span class="k">None</span>):
+        <span class="k">try</span>:
+            r = self._session.<span class="f">get</span>(self._base + path, timeout=self._timeout)
+        <span class="k">except</span> OSError <span class="k">as</span> e:            <span class="c"># any network error</span>
+            <span class="k">raise</span> <span class="f">PokeError</span>(<span class="s">f&quot;cannot reach PokéAPI: {type(e).__name__}&quot;</span>) <span class="k">from</span> e
+        <span class="k">if</span> r.status_code == <span class="n">404</span> <span class="k">and</span> missing <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
+            <span class="k">raise</span> <span class="f">PokemonNotFound</span>(missing)
+        <span class="k">if</span> r.status_code != <span class="n">200</span>:
+            <span class="k">raise</span> <span class="f">PokeError</span>(<span class="s">f&quot;PokéAPI answered {r.status_code} for {path}&quot;</span>)
+        <span class="k">return</span> r.<span class="f">json</span>()
+
+    @staticmethod
+    <span class="k">def</span> <span class="f">_to_pokemon</span>(d):                 <span class="c"># their JSON -&gt; our dataclass</span>
+        <span class="k">return</span> <span class="f">Pokemon</span>(
+            id=d[<span class="s">&quot;id&quot;</span>],
+            name=d[<span class="s">&quot;name&quot;</span>],
+            types=<span class="f">tuple</span>(t[<span class="s">&quot;type&quot;</span>][<span class="s">&quot;name&quot;</span>] <span class="k">for</span> t <span class="k">in</span> d[<span class="s">&quot;types&quot;</span>]),
+            height_m=d[<span class="s">&quot;height&quot;</span>] / <span class="n">10</span>,  <span class="c"># decimetres -&gt; m</span>
+            weight_kg=d[<span class="s">&quot;weight&quot;</span>] / <span class="n">10</span>, <span class="c"># hectograms -&gt; kg</span>
+        )</pre></div>
+      <div><div class="code-title">client_demo.py (a real run)</div><pre class="run-out" style="max-height:none;font-size:11.5px;white-space:pre-wrap">#25   pikachu    electric        0.4 m  6.0 kg
+#6    charizard  fire/flying     1.7 m  90.5 kg
+#1    bulbasaur  grass/poison    0.7 m  6.9 kg
+not found: pikachuu
+[&#x27;mew&#x27;, &#x27;chikorita&#x27;, &#x27;bayleef&#x27;, &#x27;meganium&#x27;, &#x27;cyndaquil&#x27;]
+PokeError: cannot reach PokéAPI: ConnectTimeout | caused by ConnectTimeout</pre>
+        <p class="small mt fragment"><code>raise … from e</code> keeps the original error as <code>__cause__</code>, for debugging, while the caller sees one kind of error.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The Adapter, as a class diagram</h2>
+  <div class="content">
+    <div class="cols" style="align-items:center;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)">
+      <div style="width:830px;max-width:100%"><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 824 517"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M170.0,68.0 L200.0,68.0 L200.0,51.8 L230.0,51.8" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="176.5" y="48.875" width="47.0" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="200.0" y="63.875" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">calls</text><path d="M530.0,51.8 L565.0,51.8 L565.0,47.0 L600.0,47.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-open)"/><rect x="534.1" y="38.375" width="61.800000000000004" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="565.0" y="53.375" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">returns</text><path d="M350.0,195.0 L350.0,242.5 L330.0,242.5 L330.0,290.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-dia)"/><text x="338.0" y="272.0" font-size="13" font-weight="700" fill="#1A2B4C">1</text><rect x="305.4" y="231.5" width="69.2" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="340.0" y="246.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">injected</text><path d="M140.0,420.0 L140.0,403.5 L280.0,403.5 L280.0,387.0" fill="none" stroke="#E0006C" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#u-tri-hot)"/><path d="M400.0,420.0 L400.0,403.5 L430.0,403.5 L430.0,387.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-tri)"/><path d="M500.0,455.0 L550.0,455.0 L550.0,438.0 L600.0,438.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-open)"/><rect x="530.2" y="435.5" width="39.6" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="550.0" y="450.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">HTTP</text><path d="M10,40 h146 l14,14 v42 h-160 z" fill="#FFFBEB" stroke="#C9B458" stroke-width="1.2"/><text x="19" y="61" font-size="13.5" fill="#1A2B4C">enemies.py, ui.py,</text><text x="19" y="80" font-size="13.5" fill="#1A2B4C">pokedex.py …</text><rect x="230" y="4" width="300" height="191" rx="6" fill="#FFFFFF"/><path d="M230,34 v-24 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v24 z" fill="#FCE4EC"/><rect x="230" y="4" width="300" height="191" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="380.0" y="24" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">PokeClient</text><line x1="230" y1="34" x2="530" y2="34" stroke="#E0006C" stroke-width="1"/><text x="239" y="54" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- _session</text><text x="239" y="73" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- _base: str</text><text x="239" y="92" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- _timeout: float</text><line x1="230" y1="105" x2="530" y2="105" stroke="#E0006C" stroke-width="1"/><text x="239" y="125" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ pokemon(name_or_id): Pokemon</text><text x="239" y="144" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ names(limit, offset): list</text><text x="239" y="163" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- _get(path): dict</text><text x="239" y="182" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- _to_pokemon(d): Pokemon</text><rect x="600" y="4" width="210" height="172" rx="6" fill="#FFFFFF"/><path d="M600,34 v-24 a6,6 0 0 1 6,-6 h198 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="600" y="4" width="210" height="172" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="705.0" y="24" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Pokemon</text><line x1="600" y1="34" x2="810" y2="34" stroke="#B8C2D3" stroke-width="1"/><text x="609" y="54" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ id: int</text><text x="609" y="73" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ name: str</text><text x="609" y="92" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ types: tuple</text><text x="609" y="111" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ height_m: float</text><text x="609" y="130" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ weight_kg: float</text><line x1="600" y1="143" x2="810" y2="143" stroke="#B8C2D3" stroke-width="1"/><text x="609" y="163" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">«dataclass, frozen»</text><rect x="230" y="290" width="250" height="97" rx="6" fill="#FFFFFF"/><path d="M230,334 v-38 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v38 z" fill="#FFF7D6"/><rect x="230" y="290" width="250" height="97" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="355.0" y="305" text-anchor="middle" font-size="11.5" fill="#5F6368">«protocol»</text><text x="355.0" y="323" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Session</text><line x1="230" y1="334" x2="480" y2="334" stroke="#B8C2D3" stroke-width="1"/><line x1="230" y1="354" x2="480" y2="354" stroke="#B8C2D3" stroke-width="1"/><text x="239" y="374" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ get(url, timeout)</text><rect x="40" y="420" width="200" height="83" rx="6" fill="#FFFFFF"/><path d="M40,450 v-24 a6,6 0 0 1 6,-6 h188 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="40" y="420" width="200" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="140.0" y="440" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">FakeSession</text><line x1="40" y1="450" x2="240" y2="450" stroke="#B8C2D3" stroke-width="1"/><line x1="40" y1="470" x2="240" y2="470" stroke="#B8C2D3" stroke-width="1"/><text x="49" y="490" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ get(url, timeout)</text><rect x="300" y="420" width="200" height="70" rx="6" fill="#FFFFFF"/><path d="M300,450 v-24 a6,6 0 0 1 6,-6 h188 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="300" y="420" width="200" height="70" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="400.0" y="440" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">requests.Session</text><line x1="300" y1="450" x2="500" y2="450" stroke="#B8C2D3" stroke-width="1"/><line x1="300" y1="470" x2="500" y2="470" stroke="#B8C2D3" stroke-width="1"/><path d="M600,410 h186 l14,14 v42 h-200 z" fill="#FFFBEB" stroke="#C9B458" stroke-width="1.2"/><text x="609" y="431" font-size="13.5" fill="#1A2B4C">https://pokeapi.co</text><text x="609" y="450" font-size="13.5" fill="#1A2B4C">JSON, decimetres, …</text></svg></div>
+      <div>
+        <div class="card"><h3>Change one box</h3><p>PokéAPI v3, another Pokémon service, a cache, a file of saved answers: only <code>PokeClient</code> changes.</p></div>
+        <div class="card mt fragment"><h3>Ch6 pattern zoo</h3><p>Adapter: "make an interface you have look like the interface you need." Like a travel plug.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Test it without the network <span class="sub">A fake session: fast, always the same, and it can fail on demand</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><pre class="code xxs"><span class="k">class</span> FakeResponse:
+    <span class="k">def</span> <span class="f">__init__</span>(self, status_code, data=<span class="k">None</span>):
+        self.status_code, self._data = status_code, data
+
+    <span class="k">def</span> <span class="f">json</span>(self):
+        <span class="k">return</span> self._data
+
+<span class="k">class</span> FakeSession:
+    <span class="s">&quot;&quot;</span><span class="s">&quot;Answers from {url: (status, data)}; remembers the URLs.&quot;</span><span class="s">&quot;&quot;</span>
+
+    <span class="k">def</span> <span class="f">__init__</span>(self, routes=<span class="k">None</span>, error=<span class="k">None</span>):
+        self.routes, self.error, self.calls = routes <span class="k">or</span> {}, error, []
+
+    <span class="k">def</span> <span class="f">get</span>(self, url, timeout):
+        self.calls.<span class="f">append</span>(url)
+        <span class="k">if</span> self.error:
+            <span class="k">raise</span> self.error
+        <span class="k">return</span> <span class="f">FakeResponse</span>(*self.routes.<span class="f">get</span>(url, (<span class="n">404</span>, <span class="k">None</span>)))</pre><div class="code-cap">code/ch08/test_pokeclient.py</div>
+        <div class="code-title mt">pytest -v</div><pre class="run-out" style="max-height:none;font-size:11.5px">test_converts_json_to_a_pokemon PASSED
+test_missing_pokemon_raises_not_found PASSED
+test_network_error_becomes_poke_error PASSED
+test_server_error_is_not_not_found PASSED
+4 passed</pre></div>
+      <div>
+        <script type="text/plain" id="fake-setup">from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Pokemon:
+    id: int
+    name: str
+    types: tuple
+    height_m: float
+    weight_kg: float
+
+
+class PokeError(Exception):
+    &quot;&quot;&quot;Something went wrong talking to PokéAPI.&quot;&quot;&quot;
+
+
+class PokemonNotFound(PokeError, LookupError):
+    pass
+
+
+class PokeClient:
+    BASE_URL = &quot;https://pokeapi.co/api/v2&quot;
+
+    def __init__(self, session=None, *, base_url=BASE_URL, timeout=5.0):
+        if session is None:
+            import requests             # only for the real network
+            session = requests.Session()
+        self._session = session         # injected: tests pass a fake
+        self._base = base_url.rstrip(&quot;/&quot;)
+        self._timeout = timeout
+
+    def pokemon(self, name_or_id):
+        &quot;&quot;&quot;Return the Pokemon called `name_or_id` (a name or a number).
+
+        Raises PokemonNotFound if there is none, PokeError if the API fails.
+        &quot;&quot;&quot;
+        key = str(name_or_id).strip().lower()
+        data = self._get(f&quot;/pokemon/{key}&quot;, missing=key)
+        return self._to_pokemon(data)
+
+    def names(self, limit=20, offset=0):
+        &quot;&quot;&quot;One page of Pokémon names.&quot;&quot;&quot;
+        data = self._get(f&quot;/pokemon?limit={limit}&amp;offset={offset}&quot;)
+        return [p[&quot;name&quot;] for p in data[&quot;results&quot;]]
+
+    def _get(self, path, missing=None):
+        try:
+            r = self._session.get(self._base + path, timeout=self._timeout)
+        except OSError as e:            # any network error
+            raise PokeError(f&quot;cannot reach PokéAPI: {type(e).__name__}&quot;) from e
+        if r.status_code == 404 and missing is not None:
+            raise PokemonNotFound(missing)
+        if r.status_code != 200:
+            raise PokeError(f&quot;PokéAPI answered {r.status_code} for {path}&quot;)
+        return r.json()
+
+    @staticmethod
+    def _to_pokemon(d):                 # their JSON -&gt; our dataclass
+        return Pokemon(
+            id=d[&quot;id&quot;],
+            name=d[&quot;name&quot;],
+            types=tuple(t[&quot;type&quot;][&quot;name&quot;] for t in d[&quot;types&quot;]),
+            height_m=d[&quot;height&quot;] / 10,  # decimetres -&gt; m
+            weight_kg=d[&quot;weight&quot;] / 10, # hectograms -&gt; kg
+        )
+
+
+PIKACHU = {&quot;id&quot;: 25, &quot;name&quot;: &quot;pikachu&quot;, &quot;height&quot;: 4, &quot;weight&quot;: 60,
+           &quot;types&quot;: [{&quot;slot&quot;: 1, &quot;type&quot;: {&quot;name&quot;: &quot;electric&quot;}}]}
+BASE = &quot;https://pokeapi.co/api/v2&quot;
+
+
+class FakeResponse:
+    def __init__(self, status_code, data=None):
+        self.status_code, self._data = status_code, data
+
+    def json(self):
+        return self._data
+
+class FakeSession:
+    &quot;&quot;&quot;Answers from {url: (status, data)}; remembers the URLs.&quot;&quot;&quot;
+
+    def __init__(self, routes=None, error=None):
+        self.routes, self.error, self.calls = routes or {}, error, []
+
+    def get(self, url, timeout):
+        self.calls.append(url)
+        if self.error:
+            raise self.error
+        return FakeResponse(*self.routes.get(url, (404, None)))</script>
+        <pre class="code xxs" data-run data-setup="fake-setup">session = <span class="f">FakeSession</span>({BASE + <span class="s">&quot;/pokemon/pikachu&quot;</span>: (<span class="n">200</span>, PIKACHU)})
+client = <span class="f">PokeClient</span>(session)          <span class="c"># a fake: no network</span>
+<span class="f">print</span>(client.<span class="f">pokemon</span>(<span class="s">&quot;Pikachu &quot;</span>))
+<span class="f">print</span>(session.calls)
+
+<span class="k">for</span> broken <span class="k">in</span> [<span class="f">FakeSession</span>(), <span class="f">FakeSession</span>(error=<span class="f">TimeoutError</span>(<span class="s">&quot;slow&quot;</span>))]:
+    <span class="k">try</span>:
+        <span class="f">PokeClient</span>(broken).<span class="f">pokemon</span>(<span class="s">&quot;mew&quot;</span>)
+    <span class="k">except</span> PokeError <span class="k">as</span> e:
+        <span class="f">print</span>(<span class="f">type</span>(e).__name__ + <span class="s">&quot;:&quot;</span>, e)</pre>
+        <p class="small muted mt">This box runs the real <code>PokeClient</code> in your browser, with the fake.</p>
+        <div class="block info mt fragment"><div class="block-title">Lab 5 (week 12)</div><div class="block-body">Lab 5 gives you a fake HTTP layer like this one and asks you to wrap it, then fetch many items at once.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 5 ============================== -->
+<section class="slide divider" data-title="Case study: requests vs urllib">
+  <p class="tagline">Same job, same answers. Why is one so much nicer to use?</p>
+</section>
+
+<section class="slide">
+  <h2>The same function, twice <span class="sub">Bangkok's temperature; a <code>ValueError</code> with the API's reason for bad coordinates</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.5fr) minmax(0,.5fr)">
+      <div><div class="code-title"><span class="pill">urllib</span> standard library · 13 lines + 4 imports · code/ch08/with_urllib.py</div><pre class="code xxs"><span class="k">def</span> <span class="f">temperature</span>(lat, lon):
+    params = {<span class="s">&quot;latitude&quot;</span>: lat, <span class="s">&quot;longitude&quot;</span>: lon, <span class="s">&quot;current&quot;</span>: <span class="s">&quot;temperature_2m&quot;</span>}
+    query = urllib.parse.<span class="f">urlencode</span>(params)
+    req = urllib.request.<span class="f">Request</span>(URL + <span class="s">&quot;?&quot;</span> + query)
+    <span class="k">try</span>:
+        <span class="k">with</span> urllib.request.<span class="f">urlopen</span>(req, timeout=<span class="n">5</span>) <span class="k">as</span> resp:
+            data = json.<span class="f">loads</span>(resp.<span class="f">read</span>().<span class="f">decode</span>(<span class="s">&quot;utf-8&quot;</span>))
+    <span class="k">except</span> urllib.error.HTTPError <span class="k">as</span> e:      <span class="c"># 4xx/5xx arrive as exceptions</span>
+        <span class="k">if</span> e.code == <span class="n">400</span>:
+            reason = json.<span class="f">loads</span>(e.<span class="f">read</span>().<span class="f">decode</span>(<span class="s">&quot;utf-8&quot;</span>))[<span class="s">&quot;reason&quot;</span>]
+            <span class="k">raise</span> <span class="f">ValueError</span>(reason) <span class="k">from</span> <span class="k">None</span>
+        <span class="k">raise</span>
+    <span class="k">return</span> data[<span class="s">&quot;current&quot;</span>][<span class="s">&quot;temperature_2m&quot;</span>]</pre>
+        <div class="code-title mt"><span class="pill">requests</span> pip install · 7 lines + 1 import · code/ch08/with_requests.py</div><pre class="code xxs"><span class="k">def</span> <span class="f">temperature</span>(lat, lon):
+    params = {<span class="s">&quot;latitude&quot;</span>: lat, <span class="s">&quot;longitude&quot;</span>: lon, <span class="s">&quot;current&quot;</span>: <span class="s">&quot;temperature_2m&quot;</span>}
+    r = requests.<span class="f">get</span>(URL, params=params, timeout=<span class="n">5</span>)
+    <span class="k">if</span> r.status_code == <span class="n">400</span>:                 <span class="c"># just a status here</span>
+        <span class="k">raise</span> <span class="f">ValueError</span>(r.<span class="f">json</span>()[<span class="s">&quot;reason&quot;</span>])
+    r.<span class="f">raise_for_status</span>()
+    <span class="k">return</span> r.<span class="f">json</span>()[<span class="s">&quot;current&quot;</span>][<span class="s">&quot;temperature_2m&quot;</span>]</pre></div>
+      <div><div class="code-title">both print (a real run)</div><pre class="run-out" style="max-height:none;font-size:12px;white-space:pre-wrap">Bangkok: 28.6 °C
+ValueError: Latitude must be in range of -90 to 90°. Given: 200.0.</pre>
+        <div class="think mt"><div class="label"><i data-icon="chat"></i> PAIRS · 3 MIN</div>
+          <p class="small">List every step urllib makes <i>you</i> do that requests does for you.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Where the difference comes from</h2>
+  <div class="content top">
+    <table class="dt full compare">
+      <tr><th></th><th>urllib</th><th>requests</th><th>Design idea</th></tr>
+      <tr><td>Query</td><td><code>urlencode</code>, then glue <code>"?"</code> on yourself</td><td><code>params=dict</code></td><td>do the common job for the caller</td></tr>
+      <tr class="fragment"><td>Body</td><td><code>bytes</code>: <code>read()</code>, <code>decode</code>, <code>json.loads</code></td><td><code>r.json()</code></td><td>return what people want</td></tr>
+      <tr class="fragment"><td>4xx / 5xx</td><td>an <b>exception</b> (<code>HTTPError</code>); the body is read from the exception</td><td>a normal <b>Response</b>; <code>raise_for_status()</code> if you want one</td><td>one object for every answer</td></tr>
+      <tr class="fragment"><td>Shape</td><td>four modules: <code>request</code>, <code>parse</code>, <code>error</code>, plus <code>json</code></td><td>one function per method: <code>get</code>, <code>post</code>, …</td><td>one obvious way</td></tr>
+      <tr class="fragment"><td>Many calls</td><td>build an opener</td><td><code>Session()</code>: shared headers, cookies, reused connections</td><td>easy things easy, hard things possible</td></tr>
+      <tr class="fragment"><td>Timeout</td><td>none by default</td><td><b>none by default</b> either</td><td>a bad default, in both</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>requests vs urllib, on one card</h2>
+  <div class="content">
+    <div class="review-card">
+      <div><h4>Smell</h4>Every call: encode the query, build a <code>Request</code>, open, read bytes, decode, parse JSON, catch <code>HTTPError</code> for a normal 404.</div>
+      <div><h4>Why it hurts</h4>Many steps to get wrong; the same boilerplate in every program; a status code becomes control flow by exception.</div>
+      <div><h4>Principle</h4>Design for the common case; return useful objects; consistent errors; sensible defaults.</div>
+      <div><h4>Refactor</h4><code>requests</code>: <code>get(url, params=, timeout=)</code> → <code>Response</code> with <code>.status_code</code> and <code>.json()</code>; or wrap urllib once in your own client.</div>
+      <div><h4>Trade-off</h4>A third-party dependency to install, pin and trust; urllib needs nothing. For async (Ch10) you'll meet <code>httpx</code>, with requests' API.</div>
+    </div>
+    <div class="block info mt fragment"><div class="block-title">The lesson is not "use requests"</div><div class="block-body">It's that the same machinery can feel easy or painful depending only on its API. You now design APIs too: your classes, and your project's client.</div></div>
+  </div>
+</section>
+
+<!-- ============================== CLOSE ============================== -->
+<section class="slide">
+  <h2>Learning check</h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card"><h3>(a)</h3><p><code>def area(w, h, unit, digits, verbose)</code> is called as <code>area(3, 4, "m", 2, True)</code>. Redesign the signature.</p>
+        <p class="answer fragment" data-step="2"><code>def area(w, h, *, unit="m", digits=2, verbose=False)</code>, so a call reads <code>area(3, 4, verbose=True)</code>.</p></div>
+      <div class="card"><h3>(b)</h3><p>Your client gets a <code>404</code> for <code>/pokemon/pikachuu</code>. Should <code>get_with_retry</code> try again? What about a <code>503</code>?</p>
+        <p class="answer fragment" data-step="2">404: no, the request is wrong and the answer won't change. 503: yes, with backoff; the server may recover.</p></div>
+      <div class="card"><h3>(c)</h3><p><code>Vector</code> defines <code>__eq__</code> but not <code>__hash__</code>. What does <code>{Vector(1, 2)}</code> do, and why is that sensible?</p>
+        <p class="answer fragment" data-step="2"><code>TypeError: unhashable type</code>. A vector can change; if it changed inside a set, the set would lose it.</p></div>
+    </div>
+    <div class="mt fragment" data-step="1"><span class="timer" data-minutes="2"></span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Key takeaways</h2>
+  <div class="content">
+    <ol class="steps done">
+      <li class="fragment"><span>An API is a contract: names, inputs, outputs, <b>errors</b>, and what stays stable across versions.</span></li>
+      <li class="fragment"><span>Design for the caller: consistent names, few required arguments, keyword-only options, magic methods where the meaning is obvious.</span></li>
+      <li class="fragment"><span>HTTP: a method and a URL go out; a status code, headers and (JSON) body come back. 4xx is your fault, 5xx theirs.</span></li>
+      <li class="fragment"><span>Call the web safely: <b>always a timeout</b>, check the status, retry only what can succeed, respect rate limits, keep keys in <code>.env</code>.</span></li>
+      <li class="fragment"><span>Wrap each web API in one client class (Adapter) that returns your own dataclasses and takes an injected session, so you can test it offline.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Your project: an API feature? <span class="sub">The same Adapter for weather</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
+      <div><pre class="code xxs">    <span class="k">def</span> <span class="f">now</span>(self, lat, lon):
+        params = {<span class="s">&quot;latitude&quot;</span>: lat, <span class="s">&quot;longitude&quot;</span>: lon,
+                  <span class="s">&quot;current&quot;</span>: <span class="s">&quot;temperature_2m,wind_speed_10m,weather_code&quot;</span>}
+        r = self._session.<span class="f">get</span>(self.URL, params=params, timeout=self._timeout)
+        r.<span class="f">raise_for_status</span>()
+        c = r.<span class="f">json</span>()[<span class="s">&quot;current&quot;</span>]
+        <span class="k">return</span> <span class="f">Weather</span>(c[<span class="s">&quot;temperature_2m&quot;</span>], c[<span class="s">&quot;wind_speed_10m&quot;</span>],
+                       CODES.<span class="f">get</span>(c[<span class="s">&quot;weather_code&quot;</span>], <span class="s">f&quot;code {c[&#x27;weather_code&#x27;]}&quot;</span>))</pre><div class="code-cap">code/ch08/weather_client.py</div>
+        <div class="code-title mt">a real run</div><pre class="run-out" style="max-height:none;font-size:12px;white-space:pre-wrap">Weather(temp_c=28.6, wind_kmh=3.8, description=&#x27;clear&#x27;) | rainy: False</pre>
+        <div class="card mt"><h3>Ideas</h3><p>Rain in Bangkok → rain in the game. A Pokémon of the day as the boss. An online high-score table.</p></div></div>
+      <div>
+        <div class="block alert"><div class="block-title">But not in the game loop</div><div class="block-body">A call takes 200–1000 ms; a frame has 16. Called from <code>update</code>, it freezes the game (Ch7). Ch9 and Ch10 show how to fetch <b>in the background</b>.</div></div>
+        <div class="block info mt"><div class="block-title">Due this week</div><div class="block-body">Your game's features and class diagram. You choose the concurrency/API feature in week 12, after Lab 5.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Next: Concurrency I</h2>
+  <div class="content">
+    <div class="cols">
+      <div class="card"><h3>Ch9 · week 11</h3><p>Download 100 Pokémon one at a time: about 30 s. With threads: a few seconds. Then race conditions, locks, queues, and thread vs process pools.</p></div>
+      <div class="card"><h3><i data-icon="code"></i> Code from today</h3><p><code>code/ch08/</code>: <code>hook_api.py</code>, <code>options.py</code>, <code>errors_contract.py</code>, <code>deprecation.py</code>, <code>vector.py</code>, <code>fraction.py</code>, the web scripts, <code>retry.py</code>, <code>keys.py</code>, <code>pokeclient.py</code> + tests, <code>weather_client.py</code>, and the urllib/requests pair.</p></div>
+    </div>
+    <div class="block alert mt"><div class="block-title">Quiz 3 · week 14 · Ch7–10</div><div class="block-body">Expect to improve a function's signature, to say what a status code means and whether to retry, to write a magic method, and to review code with a Code Review Card.</div></div>
+  </div>
+</section>
+
+</div>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/demos-oop.js"></script>
+<script src="assets/js/slides.js"></script>
+</body>
+</html>

@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 7 · Pygame OOP: Event-Driven Programs · 2147330</title>
+<link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body class="deck"
+      data-author="Asst Prof Dr Ploy N. Pratanwanich"
+      data-footer="2147330 · Programming Methodology · Ch 7"
+      data-pdf="pdf/ch07-pygame.pdf"
+      data-home="index.html">
+<div class="stage">
+
+<!-- ============================== TITLE ============================== -->
+<section class="slide title-slide">
+  <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
+  <div class="title-block">
+    <div class="kicker">2147330 Programming Methodology · Chapter 7 · Week 9</div>
+    <h1>Pygame OOP: Event-Driven Programs</h1>
+    <div class="subtitle">A game never waits: it loops, reacts to events, and lets every object update and draw itself</div>
+    <div class="rule"></div>
+    <div class="author">Asst Prof Dr Ploy N. Pratanwanich</div>
+    <div class="institute">Department of Mathematics and Computer Science, Faculty of Science, Chulalongkorn University</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>By the end of today you can…</h2>
+  <div class="content">
+    <ol class="steps">
+      <li><span>explain why a game can't use <code>input()</code>, and what <b>event-driven</b> means;</span></li>
+      <li><span>write the <b>game loop</b> (events → update → draw → tick) and make movement frame-rate independent with <code>dt</code>;</span></li>
+      <li><span>turn game things into <b>objects</b> that update and draw themselves, and use <code>pygame.sprite</code> groups;</span></li>
+      <li><span>build a <b>button</b> that owns its click logic, and connect it with a <b>callback</b>;</span></li>
+      <li><span>use <b>State</b> for scenes and <b>Observer</b> for game events; review a real pygame program with a Code Review Card, and read its <b>sequence diagram</b>.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== HOOK ============================== -->
+<section class="slide">
+  <h2>A rock that waits for you <span class="sub">A text "game": the rock should fall one row every second</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xs"><span class="k">import</span> time
+
+rock_row, player_col = <span class="n">0</span>, <span class="n">2</span>
+start = time.<span class="f">perf_counter</span>()
+<span class="k">while</span> rock_row &lt; <span class="n">4</span>:
+    cmd = <span class="f">input</span>(<span class="s">f&quot;rock at row {rock_row}. move (a/d)? &quot;</span>)  <span class="c"># blocks</span>
+    player_col += {<span class="s">&quot;a&quot;</span>: -<span class="n">1</span>, <span class="s">&quot;d&quot;</span>: <span class="n">1</span>}.<span class="f">get</span>(cmd, <span class="n">0</span>)
+    rock_row += <span class="n">1</span>                              <span class="c"># once per Enter</span>
+    waited = time.<span class="f">perf_counter</span>() - start
+    <span class="f">print</span>(<span class="s">f&quot;  player col {player_col}, {waited:.1f} s since start&quot;</span>)
+<span class="f">print</span>(<span class="s">&quot;the rock lands&quot;</span>)</pre><div class="code-cap">code/ch07/hook_input.py</div></div>
+      <div>
+        <div class="code-title">A real run: a 3 s pause before the third move</div>
+        <pre class="run-out" style="max-height:none;font-size:12.5px">rock at row 0. move (a/d)? a
+  player col 1, 1.2 s since start
+rock at row 1. move (a/d)? d
+  player col 2, 1.7 s since start
+rock at row 2. move (a/d)? 
+  player col 2, 4.7 s since start
+rock at row 3. move (a/d)? 
+  player col 2, 5.2 s since start
+the rock lands</pre>
+        <div class="think mt"><div class="label"><i data-icon="chat"></i> THINK · 1 MIN</div>
+          <p class="small">From 1.7 s to 4.7 s, how far did the rock fall? What should a real game do meanwhile?</p></div>
+        <p class="answer fragment small">Nothing moved for 3 s: <code>input()</code> <b>blocks</b>. A game must keep animating, drawing and listening to every key, all the time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Two ways to run a program <span class="sub">Ch1's map of styles: procedural → object-oriented → <b>event-driven</b> → concurrent</span></h2>
+  <div class="content">
+    <table class="dt full compare">
+      <tr><th></th><th>Sequential (Ch1–6)</th><th>Event-driven (today)</th></tr>
+      <tr><td><b>Who is in charge?</b></td><td>The program: it asks, then waits for the answer</td><td>The user: the program reacts to whatever happens</td></tr>
+      <tr class="fragment"><td><b>Input</b></td><td><code>input()</code>: one answer, and everything stops until it comes</td><td><b>Events</b> (key, click, timer, window closed) wait in a <b>queue</b>; the program takes them when it is ready</td></tr>
+      <tr class="fragment"><td><b>Shape of the code</b></td><td>Top to bottom, the order you wrote</td><td>A <b>loop</b> that never ends by itself, plus <b>handlers</b>: small pieces of code that run when an event arrives</td></tr>
+      <tr class="fragment"><td><b>Where you meet it</b></td><td>Scripts, data processing, the CU Bank menu</td><td>Games, every GUI and web page (<code>onclick</code>), servers, and <code>asyncio</code> in Ch10</td></tr>
+    </table>
+    <div class="block info mt fragment"><div class="block-title">The rule of the game loop</div><div class="block-body"><b>Never block.</b> Each turn of the loop must finish in a few milliseconds, about 60 times a second.</div></div>
+  </div>
+</section>
+
+<!-- ============================== PART 1 ============================== -->
+<section class="slide divider" data-title="The game loop">
+  <p class="tagline">Poll events → update → draw → tick, sixty times a second</p>
+</section>
+
+<section class="slide">
+  <h2>Set up pygame <span class="sub">Once per computer, in your course venv (Ch1)</span></h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <div>
+        <div class="code-title">Terminal</div>
+        <pre class="code sm">pip install pygame-ce pygwidgets
+python -m pygame.examples.aliens     <span class="c"># a demo game: it works!</span></pre>
+        <ul class="clean small mt">
+          <li><b>pygame-ce</b> is the community edition of pygame: same <code>import pygame</code>, more active, and what <code>pygwidgets</code> needs.</li>
+          <li class="fragment">Don't install both <code>pygame</code> and <code>pygame-ce</code>: they fight over the same name. <code>pip uninstall pygame</code> first.</li>
+          <li class="fragment">macOS / Windows / Linux all work. No pygame on the quiz: the quiz asks about the <b>design</b>.</li>
+        </ul>
+      </div>
+      <div class="card"><h3><i data-icon="code"></i> Today's code</h3><p><code>code/ch07/</code>: each file runs on its own (<code>python sprites.py</code>). The case study is in <code>higher_or_lower/</code>.</p>
+        <p class="small muted">Every screenshot in these slides is a real frame of these programs, run with scripted keys and clicks.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The loop, line by line <span class="sub">The smallest useful pygame program: a box you move with the arrow keys</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)">
+      <div><pre class="code xxs"><span class="k">import</span> pygame
+
+WIDTH, HEIGHT, FPS = <span class="n">640</span>, <span class="n">360</span>, <span class="n">60</span>
+SPEED = <span class="n">300</span>                          <span class="c"># pixels per SECOND, not per frame</span>
+PINK, NAVY = (<span class="n">224</span>, <span class="n">0</span>, <span class="n">108</span>), (<span class="n">26</span>, <span class="n">43</span>, <span class="n">76</span>)
+
+pygame.<span class="f">init</span>()
+screen = pygame.display.<span class="f">set_mode</span>((WIDTH, HEIGHT))
+clock = pygame.time.<span class="f">Clock</span>()
+pos = pygame.<span class="f">Vector2</span>(<span class="n">300</span>, <span class="n">160</span>)       <span class="c"># exact position (floats)</span>
+color = PINK
+
+running = <span class="k">True</span>
+<span class="k">while</span> running:
+    dt = clock.<span class="f">tick</span>(FPS) / <span class="n">1000</span>      <span class="c"># seconds since the last frame</span>
+    <span class="c"># 1. events: things that HAPPENED, once each</span>
+    <span class="k">for</span> event <span class="k">in</span> pygame.event.<span class="f">get</span>():
+        <span class="k">if</span> event.type == pygame.QUIT:
+            running = <span class="k">False</span>
+        <span class="k">elif</span> event.type == pygame.KEYDOWN <span class="k">and</span> event.key == pygame.K_SPACE:
+            color = NAVY <span class="k">if</span> color == PINK <span class="k">else</span> PINK
+    <span class="c"># 2. update: state that holds right now (keys held down)</span>
+    keys = pygame.key.<span class="f">get_pressed</span>()
+    pos.x += (keys[pygame.K_RIGHT] - keys[pygame.K_LEFT]) * SPEED * dt
+    pos.y += (keys[pygame.K_DOWN] - keys[pygame.K_UP]) * SPEED * dt
+    <span class="c"># 3. draw the whole frame, then show it</span>
+    screen.<span class="f">fill</span>((<span class="n">245</span>, <span class="n">247</span>, <span class="n">250</span>))
+    pygame.draw.<span class="f">rect</span>(screen, color, (*pos, <span class="n">40</span>, <span class="n">40</span>), border_radius=<span class="n">8</span>)
+    pygame.display.<span class="f">flip</span>()
+
+pygame.<span class="f">quit</span>()</pre><div class="code-cap">code/ch07/loop_minimal.py</div></div>
+      <div>
+        <figure class="fig"><img class="shot" src="assets/img/ch07/loop.png?v=1797611912" alt="A pink box in a 640 by 360 window" style="width:330px"></figure>
+        <ol class="steps mt compact">
+          <li class="fragment"><span><b>tick</b>: wait so the loop runs at most 60 times a second; it returns the time that passed.</span></li>
+          <li class="fragment"><span><b>events</b>: take <i>all</i> waiting events and react to each one.</span></li>
+          <li class="fragment"><span><b>update</b>: move the world one small step.</span></li>
+          <li class="fragment"><span><b>draw</b>: paint the whole frame, then <code>flip</code> shows it.</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Events vs state <span class="sub">"It happened" (once) or "it is true right now" (every frame)</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div>
+        <table class="dt full">
+          <tr><th>Events: <code>pygame.event.get()</code></th><th>State: ask every frame</th></tr>
+          <tr><td><code>KEYDOWN</code>, <code>KEYUP</code> (<code>event.key</code>)</td><td><code>pygame.key.get_pressed()</code></td></tr>
+          <tr><td><code>MOUSEBUTTONDOWN</code>/<code>UP</code>, <code>MOUSEMOTION</code> (<code>event.pos</code>)</td><td><code>pygame.mouse.get_pos()</code></td></tr>
+          <tr><td><code>QUIT</code> (the window's ✕)</td><td></td></tr>
+          <tr><td>your own: <code>pygame.event.custom_type()</code></td><td></td></tr>
+        </table>
+        <p class="small muted mt">Take the events <b>every</b> frame. If you don't, the queue fills up and the system marks your window "Not responding".</p>
+      </div>
+      <div class="poll">
+        <p class="small"><b>Space should make the player jump once per press.</b> Which do you use?</p>
+        <ol class="options">
+          <li class="correct fragment" data-step="1"><b>A</b>the <code>KEYDOWN</code> event</li>
+          <li><b>B</b><code>get_pressed()[K_SPACE]</code></li>
+        </ol>
+        <p class="small muted mt fragment" data-step="1">B is true in <b>every</b> frame while the key is held: 60 jumps a second. Use state for things that last (walking), events for things that happen (jump, shoot, pause).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Frame-rate independence <span class="sub">Speeds in pixels per <b>second</b>, multiplied by <code>dt</code></span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs" data-run><span class="k">def</span> <span class="f">run</span>(fps, per_frame):
+    x, dt = <span class="n">0.0</span>, <span class="n">1</span> / fps
+    <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(fps):                       <span class="c"># 1 second of frames</span>
+        <span class="k">if</span> per_frame:
+            x += <span class="n">5</span>                             <span class="c"># 5 pixels per frame</span>
+        <span class="k">else</span>:
+            x += <span class="n">300</span> * dt                      <span class="c"># 300 pixels per second</span>
+    <span class="k">return</span> x
+
+
+<span class="k">for</span> fps <span class="k">in</span> (<span class="n">30</span>, <span class="n">60</span>, <span class="n">144</span>):
+    <span class="f">print</span>(<span class="s">f&quot;{fps:&gt;3} fps   per frame: {run(fps, True):5.0f} px&quot;</span>
+          <span class="s">f&quot;   per second: {run(fps, False):5.0f} px&quot;</span>)</pre></div>
+      <div>
+        <div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:13px"> 30 fps   per frame:   150 px   per second:   300 px
+ 60 fps   per frame:   300 px   per second:   300 px
+144 fps   per frame:   720 px   per second:   300 px</pre>
+        <div class="card mt fragment"><h3>Why it matters</h3><p>Per frame, the game is twice as fast on a 144 Hz laptop as on a 60 Hz one, and slows down whenever a frame is slow.</p></div>
+        <div class="card mt fragment"><h3>In pygame</h3><p><code>dt = clock.tick(60) / 1000</code>: the seconds since the last frame. Then <code>x += speed * dt</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: the event loop on a timeline</h2>
+  <div class="content top">
+    <div class="demo" data-demo="loop"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Never block the loop <span class="sub">Anything that waits stops the whole game</span></h2>
+  <div class="content">
+    <table class="dt full compare">
+      <tr><th>Blocks the loop</th><th>Do this instead</th><th>When</th></tr>
+      <tr><td><code>input()</code></td><td>read events; collect typed text from <code>KEYDOWN</code> (or a pygwidgets <code>InputText</code>)</td><td>today</td></tr>
+      <tr class="fragment"><td><code>time.sleep(3)</code> ("wait, then spawn")</td><td>count down with <code>dt</code> in <code>update</code>, or <code>pygame.time.set_timer(EVENT, 3000)</code></td><td>today</td></tr>
+      <tr class="fragment"><td><code>requests.get(url)</code>: a high-score server</td><td>do it in a background thread and hand the result over through a queue</td><td>Ch8 + Ch9</td></tr>
+      <tr class="fragment"><td>a long computation (path-finding for 200 enemies)</td><td>another thread or process; or a little each frame</td><td>Ch9</td></tr>
+      <tr class="fragment"><td>many downloads at once</td><td><code>asyncio</code>: an event loop of its own</td><td>Ch10</td></tr>
+    </table>
+    <div class="block info mt fragment"><div class="block-title">Your project needs this</div><div class="block-body">The project's concurrency or API feature (fetch, compute, load) must run <b>without freezing the game</b>. Weeks 10–12 teach how; today's loop is the thing you must protect.</div></div>
+  </div>
+</section>
+
+<!-- ============================== PART 2 ============================== -->
+<section class="slide divider" data-title="Objects in a game">
+  <p class="tagline">Each thing on screen updates and draws itself</p>
+</section>
+
+<section class="slide">
+  <h2>Five balls, two programs <span class="sub">Same window, same bounce. Which would you change?</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr)">
+      <div><div class="code-title"><span class="pill red">A</span> parallel lists</div><pre class="code xxs">xs = [random.<span class="f">uniform</span>(R, WIDTH - R) <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(N)]
+ys = [random.<span class="f">uniform</span>(R, HEIGHT - R) <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(N)]
+vxs = [<span class="f">speed</span>() <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(N)]
+vys = [<span class="f">speed</span>() <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(N)]
+
+running = <span class="k">True</span>
+<span class="k">while</span> running:
+    dt = clock.<span class="f">tick</span>(FPS) / <span class="n">1000</span>
+    <span class="k">for</span> event <span class="k">in</span> pygame.event.<span class="f">get</span>():
+        <span class="k">if</span> event.type == pygame.QUIT:
+            running = <span class="k">False</span>
+    <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(N):
+        xs[i] += vxs[i] * dt
+        ys[i] += vys[i] * dt
+        <span class="k">if</span> xs[i] &lt; R <span class="k">or</span> xs[i] &gt; WIDTH - R:
+            vxs[i] = -vxs[i]
+        <span class="k">if</span> ys[i] &lt; R <span class="k">or</span> ys[i] &gt; HEIGHT - R:
+            vys[i] = -vys[i]
+    screen.<span class="f">fill</span>((<span class="n">245</span>, <span class="n">247</span>, <span class="n">250</span>))
+    <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(N):
+        pygame.draw.<span class="f">circle</span>(screen, PINK, (xs[i], ys[i]), R)
+    pygame.display.<span class="f">flip</span>()</pre><div class="code-cap">code/ch07/balls_procedural.py (after the setup)</div></div>
+      <div><div class="code-title"><span class="pill green">B</span> a list of Ball objects</div><pre class="code xxs">balls = [Ball.<span class="f">random</span>(WIDTH, HEIGHT) <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(<span class="n">5</span>)]
+
+running = <span class="k">True</span>
+<span class="k">while</span> running:
+    dt = clock.<span class="f">tick</span>(FPS) / <span class="n">1000</span>
+    <span class="k">for</span> event <span class="k">in</span> pygame.event.<span class="f">get</span>():
+        <span class="k">if</span> event.type == pygame.QUIT:
+            running = <span class="k">False</span>
+        <span class="k">elif</span> event.type == pygame.MOUSEBUTTONDOWN:
+            balls.<span class="f">append</span>(<span class="f">Ball</span>(*event.pos, vx=<span class="n">180</span>, vy=-<span class="n">140</span>))
+    <span class="k">for</span> ball <span class="k">in</span> balls:
+        ball.<span class="f">update</span>(dt, WIDTH, HEIGHT)
+    screen.<span class="f">fill</span>((<span class="n">245</span>, <span class="n">247</span>, <span class="n">250</span>))
+    <span class="k">for</span> ball <span class="k">in</span> balls:
+        ball.<span class="f">draw</span>(screen)
+    pygame.display.<span class="f">flip</span>()</pre><div class="code-cap">code/ch07/balls_oop.py (after the setup) + ball.py</div></div>
+      <div>
+        <div class="think"><div class="label"><i data-icon="chat"></i> 2 MIN</div>
+          <p style="font-size:18px">New request: every ball has its own <b>size and colour</b>; a click <b>adds</b> a ball. What do you edit in A? In B?</p></div>
+        <p class="answer fragment small">A: two more lists, every <code>[i]</code> kept in step (Ch2's bank v4). B: already done, one <code>append</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The Ball class <span class="sub"><code>update</code> is the rules; <code>draw</code> is the picture</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><pre class="code xxs"><span class="k">class</span> Ball:
+    <span class="k">def</span> <span class="f">__init__</span>(self, x, y, vx, vy, radius=<span class="n">20</span>, color=COLORS[<span class="n">0</span>]):
+        self.x, self.y = x, y          <span class="c"># position, pixels</span>
+        self.vx, self.vy = vx, vy      <span class="c"># velocity, pixels per second</span>
+        self.radius = radius
+        self.color = color
+
+    <span class="k">def</span> <span class="f">update</span>(self, dt, width, height):
+        self.x += self.vx * dt
+        self.y += self.vy * dt
+        r = self.radius
+        <span class="k">if</span> <span class="k">not</span> r &lt;= self.x &lt;= width - r:       <span class="c"># hit a side: bounce</span>
+            self.vx = -self.vx
+            self.x = <span class="f">min</span>(<span class="f">max</span>(self.x, r), width - r)
+        <span class="k">if</span> <span class="k">not</span> r &lt;= self.y &lt;= height - r:
+            self.vy = -self.vy
+            self.y = <span class="f">min</span>(<span class="f">max</span>(self.y, r), height - r)
+
+    <span class="k">def</span> <span class="f">draw</span>(self, surface):
+        center = (<span class="f">round</span>(self.x), <span class="f">round</span>(self.y))
+        pygame.draw.<span class="f">circle</span>(surface, self.color, center, self.radius)</pre><div class="code-cap">code/ch07/ball.py</div>
+        <ul class="clean small mt">
+          <li class="fragment"><b>Encapsulation:</b> the loop says <code>ball.update(dt, w, h)</code>; how a ball bounces is the ball's business.</li>
+          <li class="fragment"><b>Model / view</b> (Ch6's MVC): the rules in <code>update</code>, the pixels in <code>draw</code>.</li>
+        </ul></div>
+      <div><div class="code-title">Test the rules without a window</div>
+        <script type="text/plain" id="ball-class">COLORS = [(224, 0, 108)]
+
+
+class Ball:
+    def __init__(self, x, y, vx, vy, radius=20, color=COLORS[0]):
+        self.x, self.y = x, y          # position, pixels
+        self.vx, self.vy = vx, vy      # velocity, pixels per second
+        self.radius = radius
+        self.color = color
+
+    def update(self, dt, width, height):
+        self.x += self.vx * dt
+        self.y += self.vy * dt
+        r = self.radius
+        if not r &lt;= self.x &lt;= width - r:       # hit a side: bounce
+            self.vx = -self.vx
+            self.x = min(max(self.x, r), width - r)
+        if not r &lt;= self.y &lt;= height - r:
+            self.vy = -self.vy
+            self.y = min(max(self.y, r), height - r)
+</script>
+        <pre class="code xxs" data-run data-setup="ball-class">ball = <span class="f">Ball</span>(x=<span class="n">610</span>, y=<span class="n">100</span>, vx=<span class="n">300</span>, vy=<span class="n">0</span>)  <span class="c"># wall at x = 620</span>
+<span class="k">for</span> frame <span class="k">in</span> <span class="f">range</span>(<span class="n">4</span>):
+    ball.<span class="f">update</span>(<span class="n">1</span> / <span class="n">60</span>, width=<span class="n">640</span>, height=<span class="n">360</span>)
+    <span class="f">print</span>(<span class="s">f&quot;x = {ball.x:6.1f}   vx = {ball.vx}&quot;</span>)
+<span class="k">assert</span> ball.vx == -<span class="n">300</span>               <span class="c"># bounced, no window</span></pre>
+        <div class="fragment mt"><figure class="fig"><img class="shot" src="assets/img/ch07/balls.png?v=1797611912" alt="Bouncing balls of different sizes and colours" style="width:330px"></figure></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><code>pygame.sprite.Sprite</code> <span class="sub">pygame's own base class for things on screen: an <code>image</code>, a <code>rect</code>, and your <code>update</code></span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)">
+      <div><pre class="code xxs"><span class="k">class</span> <span class="f">Coin</span>(pygame.sprite.Sprite):
+    <span class="k">def</span> <span class="f">__init__</span>(self, x):
+        <span class="f">super</span>().<span class="f">__init__</span>()
+        self.image = pygame.<span class="f">Surface</span>((<span class="n">20</span>, <span class="n">20</span>), pygame.SRCALPHA)
+        pygame.draw.<span class="f">circle</span>(self.image, GOLD, (<span class="n">10</span>, <span class="n">10</span>), <span class="n">10</span>)
+        self.rect = self.image.<span class="f">get_rect</span>(center=(x, -<span class="n">10</span>))
+        self.y = <span class="f">float</span>(self.rect.y)
+
+    <span class="k">def</span> <span class="f">update</span>(self, dt):                  <span class="c"># falls straight down</span>
+        self.y += <span class="n">120</span> * dt
+        self.rect.y = <span class="f">round</span>(self.y)
+        <span class="k">if</span> self.rect.top &gt; HEIGHT:
+            self.<span class="f">kill</span>()
+
+<span class="k">class</span> <span class="f">Bouncer</span>(pygame.sprite.Sprite):
+    <span class="k">def</span> <span class="f">__init__</span>(self, x, y):
+        <span class="f">super</span>().<span class="f">__init__</span>()
+        self.image = pygame.<span class="f">Surface</span>((<span class="n">28</span>, <span class="n">28</span>), pygame.SRCALPHA)
+        pygame.draw.<span class="f">circle</span>(self.image, PINK, (<span class="n">14</span>, <span class="n">14</span>), <span class="n">14</span>)
+        self.rect = self.image.<span class="f">get_rect</span>(center=(x, y))
+        self.pos = pygame.<span class="f">Vector2</span>(x, y)
+        self.vel = pygame.<span class="f">Vector2</span>(<span class="n">170</span>, <span class="n">130</span>)
+
+    <span class="k">def</span> <span class="f">update</span>(self, dt):                  <span class="c"># bounces off the walls</span>
+        self.pos += self.vel * dt
+        <span class="k">if</span> <span class="k">not</span> <span class="n">14</span> &lt;= self.pos.x &lt;= WIDTH - <span class="n">14</span>:
+            self.vel.x = -self.vel.x
+        <span class="k">if</span> <span class="k">not</span> <span class="n">14</span> &lt;= self.pos.y &lt;= HEIGHT - <span class="n">14</span>:
+            self.vel.y = -self.vel.y
+        self.rect.center = (<span class="f">round</span>(self.pos.x), <span class="f">round</span>(self.pos.y))</pre><div class="code-cap">code/ch07/sprites.py</div></div>
+      <div>
+        <div class="card"><h3>Same method, different behaviour</h3><p>A coin falls, a bouncer bounces, the player follows the keys. All three have <code>update(dt)</code>.</p></div>
+        <div class="card mt fragment"><h3>Inherited for free</h3><p><code>kill()</code> removes the sprite from every group it is in. A group draws <code>image</code> at <code>rect</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>One Group runs them all <span class="sub">Polymorphism: the loop never asks what kind of sprite it has</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xxs">    player = <span class="f">Player</span>()
+    coins = pygame.sprite.<span class="f">Group</span>(<span class="f">Coin</span>(x) <span class="k">for</span> x <span class="k">in</span> (<span class="n">120</span>, <span class="n">320</span>, <span class="n">520</span>))
+    hazards = pygame.sprite.<span class="f">Group</span>(<span class="f">Bouncer</span>(<span class="n">100</span>, <span class="n">100</span>))
+    everything = pygame.sprite.<span class="f">Group</span>(player, *coins, *hazards)
+    score, running = <span class="n">0</span>, <span class="k">True</span>
+    <span class="k">while</span> running:
+        dt = clock.<span class="f">tick</span>(FPS) / <span class="n">1000</span>
+        <span class="k">for</span> event <span class="k">in</span> pygame.event.<span class="f">get</span>():
+            <span class="k">if</span> event.type == pygame.QUIT:
+                running = <span class="k">False</span>
+        <span class="k">if</span> random.<span class="f">random</span>() &lt; <span class="n">0.02</span>:         <span class="c"># about one coin a second</span>
+            coin = <span class="f">Coin</span>(random.<span class="f">randint</span>(<span class="n">20</span>, WIDTH - <span class="n">20</span>))
+            coins.<span class="f">add</span>(coin)
+            everything.<span class="f">add</span>(coin)
+        everything.<span class="f">update</span>(dt)              <span class="c"># each runs ITS OWN update</span>
+        caught = pygame.sprite.<span class="f">spritecollide</span>(player, coins, <span class="k">True</span>)
+        score += <span class="f">len</span>(caught)
+        <span class="k">if</span> pygame.sprite.<span class="f">spritecollideany</span>(player, hazards):
+            <span class="f">print</span>(<span class="s">&quot;hit by a bouncer!&quot;</span>)
+            running = <span class="k">False</span></pre><div class="code-cap">code/ch07/sprites.py, in main()</div></div>
+      <div><figure class="fig"><img class="shot" src="assets/img/ch07/sprites.png?v=1797611912" alt="A navy player square, falling gold coins and a pink bouncer" style="width:420px"></figure>
+        <ul class="clean small mt">
+          <li class="fragment"><code>everything.update(dt)</code> calls <b>each</b> sprite's own <code>update</code>.</li>
+          <li class="fragment">Groups are sets you can overlap: a coin is in <code>coins</code> <b>and</b> <code>everything</code>.</li>
+          <li class="fragment"><code>spritecollide(player, coins, True)</code> finds the hits and removes them.</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Objects in a game, on one card</h2>
+  <div class="content">
+    <div style="width:820px;max-width:100%;margin:0 auto"><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 804 360"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M95.0,250.0 L95.0,201.0 L365.0,201.0 L365.0,152.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><path d="M290.0,250.0 L290.0,201.0 L365.0,201.0 L365.0,152.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><path d="M495.0,250.0 L495.0,201.0 L365.0,201.0 L365.0,152.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><path d="M590.0,80.5 L535.0,80.5 L535.0,78.0 L480.0,78.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-dia)"/><text x="502.0" y="71.0" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">*</text><rect x="504.1" y="68.25" width="61.800000000000004" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="535.0" y="83.25" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">sprites</text><rect x="250" y="4" width="230" height="148" rx="6" fill="#FFFFFF"/><path d="M250,48 v-38 a6,6 0 0 1 6,-6 h218 a6,6 0 0 1 6,6 v38 z" fill="#EEF4FE"/><rect x="250" y="4" width="230" height="148" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="365.0" y="19" text-anchor="middle" font-size="11.5" fill="#5F6368">«abstract»</text><text x="365.0" y="37" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C" font-style="italic">Sprite</text><line x1="250" y1="48" x2="480" y2="48" stroke="#B8C2D3" stroke-width="1"/><text x="259" y="68" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ image: Surface</text><text x="259" y="87" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ rect: Rect</text><line x1="250" y1="100" x2="480" y2="100" stroke="#B8C2D3" stroke-width="1"/><text x="259" y="120" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update(*args)</text><text x="259" y="139" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ kill()</text><rect x="590" y="20" width="200" height="121" rx="6" fill="#FFFFFF"/><path d="M590,50 v-24 a6,6 0 0 1 6,-6 h188 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="590" y="20" width="200" height="121" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="690.0" y="40" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Group</text><line x1="590" y1="50" x2="790" y2="50" stroke="#B8C2D3" stroke-width="1"/><line x1="590" y1="70" x2="790" y2="70" stroke="#B8C2D3" stroke-width="1"/><text x="599" y="90" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ add(*sprites)</text><text x="599" y="109" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update(*args)</text><text x="599" y="128" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ draw(surface)</text><rect x="10" y="250" width="170" height="83" rx="6" fill="#FFFFFF"/><path d="M10,280 v-24 a6,6 0 0 1 6,-6 h158 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="10" y="250" width="170" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="95.0" y="270" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Player</text><line x1="10" y1="280" x2="180" y2="280" stroke="#B8C2D3" stroke-width="1"/><line x1="10" y1="300" x2="180" y2="300" stroke="#B8C2D3" stroke-width="1"/><text x="19" y="320" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update(dt)</text><rect x="210" y="250" width="160" height="96" rx="6" fill="#FFFFFF"/><path d="M210,280 v-24 a6,6 0 0 1 6,-6 h148 a6,6 0 0 1 6,6 v24 z" fill="#FCE4EC"/><rect x="210" y="250" width="160" height="96" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="290.0" y="270" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Coin</text><line x1="210" y1="280" x2="370" y2="280" stroke="#E0006C" stroke-width="1"/><text x="219" y="300" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- y: float</text><line x1="210" y1="313" x2="370" y2="313" stroke="#E0006C" stroke-width="1"/><text x="219" y="333" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update(dt)</text><rect x="400" y="250" width="190" height="96" rx="6" fill="#FFFFFF"/><path d="M400,280 v-24 a6,6 0 0 1 6,-6 h178 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="400" y="250" width="190" height="96" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="495.0" y="270" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Bouncer</text><line x1="400" y1="280" x2="590" y2="280" stroke="#B8C2D3" stroke-width="1"/><text x="409" y="300" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- pos, vel: Vector2</text><line x1="400" y1="313" x2="590" y2="313" stroke="#B8C2D3" stroke-width="1"/><text x="409" y="333" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update(dt)</text></svg></div>
+    <div class="review-card mt">
+      <div><h4>Smell</h4>Parallel lists <code>xs</code>, <code>ys</code>, <code>vxs</code>…; one loop body that knows how every kind of thing moves.</div>
+      <div><h4>Why it hurts</h4>A new property means a new list kept in step; a new kind of thing means a new <code>if</code> in the loop.</div>
+      <div><h4>Principle</h4>Encapsulation; polymorphism; single responsibility.</div>
+      <div><h4>Refactor</h4>One class per kind of thing, each with <code>update(dt)</code> and <code>draw</code> (or a <code>Sprite</code> in a <code>Group</code>).</div>
+      <div><h4>Trade-off</h4>Many small classes; behaviour that involves two objects (collisions) needs a home: the game, not either object.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 3 ============================== -->
+<section class="slide divider" data-title="Buttons and callbacks">
+  <p class="tagline">A widget owns its click logic; you hand it a function to call</p>
+</section>
+
+<section class="slide">
+  <h2>Clicks, the naive way <span class="sub">The main loop checks every button itself</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><pre class="code xs">    <span class="k">for</span> event <span class="k">in</span> pygame.event.<span class="f">get</span>():
+        <span class="k">if</span> event.type == pygame.QUIT:
+            running = <span class="k">False</span>
+        <span class="k">elif</span> event.type == pygame.MOUSEBUTTONUP:
+            <span class="k">if</span> plus_rect.<span class="f">collidepoint</span>(event.pos):
+                count += <span class="n">1</span>
+                <span class="f">print</span>(<span class="s">&quot;+1 clicked, count =&quot;</span>, count)
+            <span class="k">elif</span> reset_rect.<span class="f">collidepoint</span>(event.pos):
+                count = <span class="n">0</span>
+                <span class="f">print</span>(<span class="s">&quot;reset clicked, count =&quot;</span>, count)</pre><div class="code-cap">code/ch07/click_naive.py (the event part)</div>
+        <p class="small mt fragment" data-step="2"><b>Smells:</b> the same check per button, in the loop; and "released over it" is not the same as "clicked".</p></div>
+      <div>
+        <div class="code-title">The same three gestures, sent to both programs</div>
+        <table class="dt full">
+          <tr><th>Gesture</th><th><span class="pill red">naive</span> prints</th><th><span class="pill green">Button</span> prints</th></tr>
+          <tr><td>click on +1</td><td><code>+1 clicked, count = 1</code></td><td><code>+1 clicked, count = 1</code></td></tr><tr><td>press Reset, slide onto +1, release</td><td><code>+1 clicked, count = 2</code></td><td><i>nothing</i></td></tr><tr><td>press outside, release on Reset</td><td><code>reset clicked, count = 0</code></td><td><i>nothing</i></td></tr>
+        </table>
+        <p class="small muted mt fragment" data-step="1">Rows 2 and 3: you pressed one place and let go over a button. Every desktop app ignores that; the naive check counts it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>A Button that owns its click <span class="sub">Kalb's SimpleButton, as a small state machine</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)">
+      <div><pre class="code xxs">    <span class="k">def</span> <span class="f">handle_event</span>(self, event):
+        <span class="s">&quot;&quot;</span><span class="s">&quot;True if this event completes a click (then call on_click).&quot;</span><span class="s">&quot;&quot;</span>
+        <span class="k">if</span> event.type <span class="k">not</span> <span class="k">in</span> MOUSE_EVENTS:
+            <span class="k">return</span> <span class="k">False</span>
+        inside = self.rect.<span class="f">collidepoint</span>(event.pos)
+        <span class="k">if</span> self.state == Button.IDLE:
+            <span class="k">if</span> event.type == pygame.MOUSEBUTTONDOWN <span class="k">and</span> inside:
+                self.state = Button.ARMED
+        <span class="k">elif</span> self.state == Button.ARMED:
+            <span class="k">if</span> event.type == pygame.MOUSEBUTTONUP:
+                self.state = Button.IDLE
+                <span class="k">if</span> inside:
+                    <span class="k">if</span> self.on_click <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
+                        self.<span class="f">on_click</span>()
+                    <span class="k">return</span> <span class="k">True</span>
+            <span class="k">elif</span> <span class="k">not</span> inside:
+                self.state = Button.DISARMED
+        <span class="k">elif</span> self.state == Button.DISARMED:
+            <span class="k">if</span> event.type == pygame.MOUSEBUTTONUP:
+                self.state = Button.IDLE
+            <span class="k">elif</span> inside:
+                self.state = Button.ARMED
+        <span class="k">return</span> <span class="k">False</span></pre><div class="code-cap">code/ch07/button.py</div></div>
+      <div><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 204"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M32.0,85.0 L51.0,85.0 L51.0,84.0 L70.0,84.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><path d="M125.0,64.0 L125.0,30.0 L370.0,30.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="201.8" y="19.0" width="91.4" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="247.5" y="34.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">down inside</text><path d="M370.0,42.0 L275.0,42.0 L275.0,76.0 L180.0,76.0" fill="none" stroke="#E0006C" stroke-width="2.4" marker-end="url(#u-open-hot)"/><rect x="210.8" y="48.0" width="128.4" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="275.0" y="63.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#E0006C">up inside: CLICK</text><path d="M452.5,50.0 L452.5,100.0 L460.0,100.0 L460.0,150.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="467.65" y="89.0" width="69.2" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="502.25" y="104.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">move out</text><path d="M400.0,150.0 L400.0,100.0 L397.5,100.0 L397.5,50.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="325.85" y="89.0" width="61.800000000000004" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="356.75" y="104.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">move in</text><path d="M370.0,170.0 L125.0,170.0 L125.0,104.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="112.6" y="126.0" width="24.8" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="125.0" y="141.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">up</text><circle cx="21" cy="85" r="10" fill="#1A2B4C"/><rect x="70" y="64" width="110" height="40" rx="18" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.5"/><text x="125.0" y="90" text-anchor="middle" font-size="16" font-weight="700" fill="#1A2B4C">idle</text><rect x="370" y="10" width="110" height="40" rx="18" fill="#FCE4EC" stroke="#E0006C" stroke-width="2.6"/><text x="425.0" y="36" text-anchor="middle" font-size="16" font-weight="700" fill="#1A2B4C">armed</text><rect x="370" y="150" width="120" height="40" rx="18" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.5"/><text x="430.0" y="176" text-anchor="middle" font-size="16" font-weight="700" fill="#1A2B4C">disarmed</text></svg>
+        <ul class="clean small mt">
+          <li class="fragment">A click is a <b>sequence</b> of events: down inside, then up inside. The button remembers where it is in that sequence.</li>
+          <li class="fragment">The loop only passes events along: <code>button.handle_event(event)</code>.</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: a button's click state machine</h2>
+  <div class="content top">
+    <div class="demo" data-demo="button"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Callbacks: tell the button what to call <span class="sub">Pass the function; don't call it</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)">
+      <div><pre class="code xxs"><span class="k">class</span> Counter:
+    <span class="k">def</span> <span class="f">__init__</span>(self):
+        self.count = <span class="n">0</span>
+
+    <span class="k">def</span> <span class="f">add_one</span>(self):
+        self.count += <span class="n">1</span>
+        <span class="f">print</span>(<span class="s">&quot;+1 clicked, count =&quot;</span>, self.count)
+
+    <span class="k">def</span> <span class="f">reset</span>(self):
+        self.count = <span class="n">0</span>
+        <span class="f">print</span>(<span class="s">&quot;reset clicked, count =&quot;</span>, self.count)
+
+
+counter = <span class="f">Counter</span>()
+buttons = [
+    <span class="f">Button</span>((<span class="n">120</span>, <span class="n">150</span>, <span class="n">160</span>, <span class="n">60</span>), <span class="s">&quot;+1&quot;</span>, on_click=counter.add_one),
+    <span class="f">Button</span>((<span class="n">360</span>, <span class="n">150</span>, <span class="n">160</span>, <span class="n">60</span>), <span class="s">&quot;Reset&quot;</span>, on_click=counter.reset),
+]
+    <span class="k">for</span> event <span class="k">in</span> pygame.event.<span class="f">get</span>():
+        <span class="k">if</span> event.type == pygame.QUIT:
+            running = <span class="k">False</span>
+        <span class="k">for</span> button <span class="k">in</span> buttons:
+            button.<span class="f">handle_event</span>(event)</pre><div class="code-cap">code/ch07/button_demo.py</div></div>
+      <div>
+        <figure class="fig"><img class="shot" src="assets/img/ch07/button.png?v=1797611913" alt="Two buttons, +1 pressed down and pink; count = 1" style="width:360px"></figure>
+        <ul class="clean small mt">
+          <li class="fragment"><code>on_click=counter.add_one</code>, no brackets: a <b>bound method</b>, called later by the button.</li>
+          <li class="fragment">It is Ch6's <b>Observer</b> with one subscriber: the button doesn't know what a counter is.</li>
+          <li class="fragment">The same <code>Button</code> class works in any game.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>A widget you can test <span class="sub">Fake events, no window: Ch3's pytest, again</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)">
+      <div><pre class="code xxs">DOWN, UP = pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP
+MOVE = pygame.MOUSEMOTION
+IN, OUT = (<span class="n">50</span>, <span class="n">30</span>), (<span class="n">500</span>, <span class="n">500</span>)
+
+
+<span class="k">def</span> <span class="f">ev</span>(kind, pos):
+    <span class="k">return</span> pygame.event.<span class="f">Event</span>(kind, pos=pos, button=<span class="n">1</span>,
+                              rel=(<span class="n">0</span>, <span class="n">0</span>), buttons=(<span class="n">0</span>, <span class="n">0</span>, <span class="n">0</span>))
+
+
+@pytest.fixture
+<span class="k">def</span> <span class="f">clicks</span>():
+    <span class="k">return</span> []
+
+
+@pytest.fixture
+<span class="k">def</span> <span class="f">button</span>(clicks):
+    <span class="k">return</span> <span class="f">Button</span>((<span class="n">0</span>, <span class="n">0</span>, <span class="n">100</span>, <span class="n">60</span>), <span class="s">&quot;OK&quot;</span>,
+                  on_click=<span class="k">lambda</span>: clicks.<span class="f">append</span>(<span class="s">&quot;ok&quot;</span>))
+
+
+@pytest.mark.<span class="f">parametrize</span>(<span class="s">&quot;events, expected&quot;</span>, [
+    ([(DOWN, IN), (UP, IN)], <span class="n">1</span>),                   <span class="c"># a click</span>
+    ([(DOWN, OUT), (MOVE, IN), (UP, IN)], <span class="n">0</span>),      <span class="c"># pressed elsewhere</span>
+    ([(DOWN, IN), (MOVE, OUT), (UP, OUT)], <span class="n">0</span>),     <span class="c"># changed my mind</span>
+    ([(DOWN, IN), (MOVE, OUT), (MOVE, IN), (UP, IN)], <span class="n">1</span>),   <span class="c"># and back</span>
+])
+<span class="k">def</span> <span class="f">test_click_sequences</span>(button, clicks, events, expected):
+    <span class="k">for</span> kind, pos <span class="k">in</span> events:
+        button.<span class="f">handle_event</span>(<span class="f">ev</span>(kind, pos))
+    <span class="k">assert</span> <span class="f">len</span>(clicks) == expected
+    <span class="k">assert</span> button.state == Button.IDLE</pre><div class="code-cap">code/ch07/test_button.py</div></div>
+      <div><div class="code-title">pytest -v</div><pre class="run-out" style="max-height:none;font-size:12px">test_click_sequences[events0-1] PASSED
+test_click_sequences[events1-0] PASSED
+test_click_sequences[events2-0] PASSED
+test_click_sequences[events3-1] PASSED
+test_keyboard_events_are_ignored PASSED
+5 passed</pre>
+        <div class="think mt"><div class="label"><i data-icon="chat"></i> THINK</div>
+          <p>Ch6 called <code>if self.state == …</code> chains a smell and fixed them with State. Why is it fine inside <code>Button</code>?</p></div>
+        <p class="answer fragment small">Three states, one method, all hidden in one small class, and it won't grow. A pattern pays only where change happens.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>pygwidgets: ready-made widgets <span class="sub">Irv Kalb's library; the same API on every widget</span></h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <table class="dt full">
+        <tr><th>Widget</th><th>For</th></tr>
+        <tr><td><code>TextButton</code>, <code>CustomButton</code></td><td>buttons (text, or your images)</td></tr>
+        <tr><td><code>DisplayText</code>, <code>InputText</code></td><td>show text; type text (no <code>input()</code>!)</td></tr>
+        <tr><td><code>TextCheckBox</code>, <code>TextRadioButton</code></td><td>options</td></tr>
+        <tr><td><code>Image</code>, <code>ImageCollection</code>, <code>Animation</code></td><td>pictures, a card's front and back, sprite sheets</td></tr>
+      </table>
+      <div>
+        <div class="card"><h3>One way to use them all</h3><p><code>w.handleEvent(event)</code> → True when something happened · <code>w.draw()</code> · <code>w.enable()</code>/<code>disable()</code> · <code>w.setValue(…)</code></p></div>
+        <div class="card mt fragment"><h3>Or a callback</h3><p><code>TextButton(…, nickname="higher", callBack=f)</code> calls <code>f("higher")</code>: one function can serve several buttons.</p></div>
+        <div class="card blue mt fragment"><h3>Ch8 preview</h3><p>Learn one widget, know them all: that is good <b>API design</b>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 4 ============================== -->
+<section class="slide divider" data-title="Patterns in a game">
+  <p class="tagline">Ch6's State and Observer, now with a window</p>
+</section>
+
+<section class="slide">
+  <h2>State: scenes <span class="sub">Each scene handles events, updates and draws itself, and returns the scene that comes next</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.75fr)">
+      <div><pre class="code xxs"><span class="k">def</span> <span class="f">pressed</span>(event, key):
+    <span class="k">return</span> event.type == pygame.KEYDOWN <span class="k">and</span> event.key == key
+
+<span class="k">class</span> <span class="f">Scene</span>(ABC):
+    <span class="k">def</span> <span class="f">handle_event</span>(self, event) -&gt; <span class="s">&quot;Scene&quot;</span>:
+        <span class="k">return</span> self                          <span class="c"># default: stay</span>
+
+    <span class="k">def</span> <span class="f">update</span>(self, dt) -&gt; <span class="s">&quot;Scene&quot;</span>:
+        <span class="k">return</span> self
+
+    @abstractmethod
+    <span class="k">def</span> <span class="f">draw</span>(self, screen, font): ...
+
+<span class="k">class</span> <span class="f">Menu</span>(Scene):
+    <span class="k">def</span> <span class="f">handle_event</span>(self, event):
+        <span class="k">if</span> <span class="f">pressed</span>(event, pygame.K_RETURN):
+            <span class="k">return</span> <span class="f">Playing</span>()
+        <span class="k">return</span> self
+
+    <span class="k">def</span> <span class="f">draw</span>(self, screen, font):
+        screen.<span class="f">fill</span>(NAVY)
+        <span class="f">text</span>(screen, font, <span class="s">&quot;TAP TAP  ·  press Enter&quot;</span>, WHITE)</pre></div>
+      <div><pre class="code xxs"><span class="k">class</span> <span class="f">Playing</span>(Scene):
+    <span class="k">def</span> <span class="f">__init__</span>(self):
+        self.score, self.time_left = <span class="n">0</span>, <span class="n">5.0</span>  <span class="c"># only Playing needs them</span>
+
+    <span class="k">def</span> <span class="f">handle_event</span>(self, event):
+        <span class="k">if</span> <span class="f">pressed</span>(event, pygame.K_SPACE):
+            self.score += <span class="n">1</span>
+        <span class="k">elif</span> <span class="f">pressed</span>(event, pygame.K_p):
+            <span class="k">return</span> <span class="f">Paused</span>(self)
+        <span class="k">return</span> self
+
+    <span class="k">def</span> <span class="f">update</span>(self, dt):
+        self.time_left -= dt
+        <span class="k">if</span> self.time_left &lt;= <span class="n">0</span>:
+            <span class="k">return</span> <span class="f">GameOver</span>(self.score)
+        <span class="k">return</span> self
+
+    <span class="k">def</span> <span class="f">draw</span>(self, screen, font):
+        screen.<span class="f">fill</span>(BG)
+        msg = <span class="s">f&quot;score {self.score}   time {self.time_left:.1f}&quot;</span>
+        <span class="f">text</span>(screen, font, msg, NAVY)</pre><div class="code-cap">code/ch07/scenes.py</div>
+        <p class="small muted">Paused and GameOver are in the file.</p></div>
+      <div><div class="code-title">The whole game loop</div><pre class="code xxs">    scene = <span class="f">Menu</span>()
+    <span class="k">while</span> <span class="k">True</span>:
+        dt = clock.<span class="f">tick</span>(FPS) / <span class="n">1000</span>
+        <span class="k">for</span> event <span class="k">in</span> pygame.event.<span class="f">get</span>():
+            <span class="k">if</span> event.type == pygame.QUIT:
+                pygame.<span class="f">quit</span>()
+                <span class="k">return</span>
+            scene = scene.<span class="f">handle_event</span>(event)
+        scene = scene.<span class="f">update</span>(dt)
+        scene.<span class="f">draw</span>(screen, font)
+        pygame.display.<span class="f">flip</span>()</pre>
+        <p class="small mt fragment">No <code>if mode ==</code> anywhere. A new screen is a new class.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Four scenes, one loop</h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)">
+      <div><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 434 214"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M28.0,30.0 L44.0,30.0 L60.0,30.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><path d="M170.0,30.0 L235.0,30.0 L300.0,30.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="244.0" y="19.0" width="47.0" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="267.5" y="34.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">Enter</text><path d="M330.0,50.0 L330.0,105.0 L330.0,160.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="307.3" y="121.5" width="17.4" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="316.0" y="136.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">p</text><path d="M390.0,160.0 L390.0,105.0 L390.0,50.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="395.3" y="66.5" width="17.4" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="404.0" y="81.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">p</text><path d="M360.0,50.0 L360.0,180.0 L190.0,180.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="210.8" y="169.0" width="128.4" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="275.0" y="184.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">time up (update)</text><path d="M125.0,160.0 L125.0,105.0 L115.0,105.0 L115.0,50.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="96.5" y="94.0" width="47.0" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="120.0" y="109.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">Enter</text><circle cx="17" cy="30" r="10" fill="#1A2B4C"/><rect x="60" y="10" width="110" height="40" rx="18" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.5"/><text x="115.0" y="36" text-anchor="middle" font-size="16" font-weight="700" fill="#1A2B4C">Menu</text><rect x="300" y="10" width="120" height="40" rx="18" fill="#FCE4EC" stroke="#E0006C" stroke-width="2.6"/><text x="360.0" y="36" text-anchor="middle" font-size="16" font-weight="700" fill="#1A2B4C">Playing</text><rect x="300" y="160" width="120" height="40" rx="18" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.5"/><text x="360.0" y="186" text-anchor="middle" font-size="16" font-weight="700" fill="#1A2B4C">Paused</text><rect x="60" y="160" width="130" height="40" rx="18" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.5"/><text x="125.0" y="186" text-anchor="middle" font-size="16" font-weight="700" fill="#1A2B4C">GameOver</text></svg><p class="small muted mt">Draw this first: each box is a class, each arrow a <code>return</code>.</p></div>
+      <div class="shots4">
+        <figure class="fig"><img class="shot" src="assets/img/ch07/scene_menu.png?v=1797611914" alt="Menu scene"></figure><figure class="fig"><img class="shot" src="assets/img/ch07/scene_playing.png?v=1797611914" alt="Playing scene: score 4, time 4.2"></figure>
+        <figure class="fig"><img class="shot" src="assets/img/ch07/scene_paused.png?v=1797611914" alt="Paused scene over the frozen game"></figure><figure class="fig"><img class="shot" src="assets/img/ch07/scene_over.png?v=1797611914" alt="Game over: 4 taps"></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Observer: game events <span class="sub">Collecting a coin publishes "coin"; the HUD, the sound and the achievements listen</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><div class="code-title">The player knows only the bus</div><pre class="code xxs"><span class="k">class</span> <span class="f">Player</span>(pygame.sprite.Sprite):
+    <span class="k">def</span> <span class="f">__init__</span>(self, bus):
+        <span class="f">super</span>().<span class="f">__init__</span>()
+        ...
+        self.coins = <span class="n">0</span>
+        self.bus = bus                   <span class="c"># not the HUD, not the sound</span>
+
+    <span class="k">def</span> <span class="f">collect</span>(self, coins):
+        hits = pygame.sprite.<span class="f">spritecollide</span>(self, coins, <span class="k">True</span>)
+        <span class="k">for</span> _ <span class="k">in</span> hits:
+            self.coins += <span class="n">1</span>
+            self.bus.<span class="f">publish</span>(<span class="s">&quot;coin&quot;</span>, total=self.coins)</pre>
+        <div class="code-title mt">output of a run: three coins</div><pre class="run-out" style="max-height:none;font-size:12px">  HUD    coins 1
+  Sound  ♪ ding
+  HUD    coins 2
+  Sound  ♪ ding
+  HUD    coins 3
+  Sound  ♪ ding
+  Achv   ★ collector</pre></div>
+      <div><div class="code-title">Listeners</div><pre class="code xxs"><span class="k">class</span> Hud:
+    <span class="k">def</span> <span class="f">__init__</span>(self):
+        self.text = <span class="s">&quot;coins 0&quot;</span>
+
+    <span class="k">def</span> <span class="f">on_coin</span>(self, total):
+        self.text = <span class="s">f&quot;coins {total}&quot;</span>
+        <span class="f">print</span>(<span class="s">f&quot;  HUD    {self.text}&quot;</span>)
+
+<span class="k">class</span> Achievements:
+    <span class="k">def</span> <span class="f">on_coin</span>(self, total):
+        <span class="k">if</span> total == <span class="n">3</span>:
+            <span class="f">print</span>(<span class="s">&quot;  Achv   ★ collector&quot;</span>)
+
+<span class="k">def</span> <span class="f">ding</span>(total):
+    <span class="f">print</span>(<span class="s">&quot;  Sound  ♪ ding&quot;</span>)</pre>
+        <div class="code-title mt">Wiring, in main()</div><pre class="code xxs">    bus, hud = <span class="f">EventBus</span>(), <span class="f">Hud</span>()
+    bus.<span class="f">subscribe</span>(<span class="s">&quot;coin&quot;</span>, hud.on_coin)
+    bus.<span class="f">subscribe</span>(<span class="s">&quot;coin&quot;</span>, ding)
+    bus.<span class="f">subscribe</span>(<span class="s">&quot;coin&quot;</span>, <span class="f">Achievements</span>().on_coin)
+    player = <span class="f">Player</span>(bus)</pre><div class="code-cap">code/ch07/coin_bus.py</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Which pattern where? <span class="sub">Your game will need most of these</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:1.2fr .8fr">
+      <table class="dt full compare" style="font-size:15px">
+        <tr><th>In the game</th><th>Use</th><th>Seen in</th></tr>
+        <tr><td>menu, playing, paused, game over</td><td><b>State</b>: one <code>Scene</code> per screen</td><td>scenes.py</td></tr>
+        <tr><td>enemies that chase, patrol or flee</td><td><b>Strategy</b>: a swappable brain</td><td>Ch6 strategy.py</td></tr>
+        <tr><td>HUD, sound, save react to the score</td><td><b>Observer</b>: an event bus</td><td>coin_bus.py</td></tr>
+        <tr><td>a button does something</td><td><b>callback</b>: Observer with one listener</td><td>button_demo.py</td></tr>
+        <tr><td>many things that move and draw</td><td><b>polymorphism</b>: Sprites in a Group</td><td>sprites.py</td></tr>
+      </table>
+      <div class="poll">
+        <p class="small"><b>Levelling up must update the HUD, play a fanfare and save the game.</b> The Player class should…</p>
+        <ol class="options">
+          <li><b>A</b>call <code>hud.show</code>, <code>sound.play</code> and <code>save()</code></li>
+          <li class="correct fragment"><b>B</b><code>bus.publish("level_up", level=…)</code></li>
+          <li><b>C</b>become a subclass of Hud</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 5 ============================== -->
+<section class="slide divider" data-title="Case study: Higher or Lower">
+  <p class="tagline">Read a real pygame program; draw it; review it; refactor it</p>
+</section>
+
+<section class="slide">
+  <h2>Higher or Lower <span class="sub">Kalb's card game: guess whether the next card is higher or lower; +15 if right, −10 if wrong</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)">
+      <div><figure class="fig"><img class="shot" src="assets/img/ch07/hol.jpg?v=1797611914" alt="Higher or Lower after three guesses, score 70"></figure>
+        <p class="small muted mt">A real run: three clicks, Higher, Lower, Higher.</p></div>
+      <div>
+        <div class="code-title">Built in three steps (2025 course)</div>
+        <div class="steps3">
+          <div class="card fragment"><div class="minishot"><figure class="fig"><img class="shot" src="assets/img/ch07/hol_step1.jpg?v=1797611914" alt="Step 1: empty table with four buttons"></figure></div><p><b>Step 1.</b> The window, the buttons, the loop. Clicks do nothing yet.</p></div>
+          <div class="card fragment"><div class="minishot"><figure class="fig"><img class="shot" src="assets/img/ch07/hol_step2.jpg?v=1797611915" alt="Step 2: eight cards dealt, the first face up"></figure></div><p><b>Step 2.</b> <code>Card</code>, <code>Deck</code>, <code>Game</code>: deal and draw eight cards.</p></div>
+          <div class="card fragment"><div class="minishot"><figure class="fig"><img class="shot" src="assets/img/ch07/hol.jpg?v=1797611914" alt="Step 3: the game plays"></figure></div><p><b>Step 3.</b> <code>hitHigherOrLower</code>: the buttons work.</p></div>
+        </div>
+        <p class="small muted mt">316 lines in five files: <code>Main_HigherOrLower.py</code> 82, <code>Game.py</code> 108, <code>Deck.py</code> 72, <code>Card.py</code> 49, <code>Constants.py</code> 5.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Its class diagram <span class="sub">Read the design before the code</span></h2>
+  <div class="content top">
+    <div style="width:860px;max-width:100%;margin:0 auto"><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 884 397"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M180.0,58.0 L215.0,58.0 L215.0,38.4 L250.0,38.4" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)" marker-start="url(#u-fdia)"/><path d="M540.0,38.4 L580.0,38.4 L580.0,27.0 L620.0,27.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="598.0" y="20.0" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">1</text><path d="M745.0,119.0 L745.0,174.5 L745.0,230.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="753.0" y="212.0" font-size="13" font-weight="700" fill="#1A2B4C">52</text><path d="M540.0,141.6 L580.0,141.6 L580.0,306.5 L620.0,306.5" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)" marker-start="url(#u-dia)"/><text x="598.0" y="299.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">8</text><rect x="545.4" y="213.05" width="69.2" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="580.0" y="228.05" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">cardList</text><path d="M308.0,176.0 L308.0,223.0 L330.0,223.0 L330.0,270.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="338.0" y="252.0" font-size="13" font-weight="700" fill="#1A2B4C">2</text><path d="M467.5,176.0 L467.5,223.0 L490.0,223.0 L490.0,270.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="498.0" y="252.0" font-size="13" font-weight="700" fill="#1A2B4C">3</text><path d="M10,30 h156 l14,14 v42 h-170 z" fill="#FFFBEB" stroke="#C9B458" stroke-width="1.2"/><text x="19" y="51" font-size="13.5" fill="#1A2B4C">Main_HigherOrLower.py</text><text x="19" y="70" font-size="13.5" fill="#1A2B4C">4 TextButtons, events</text><rect x="250" y="4" width="290" height="172" rx="6" fill="#FFFFFF"/><path d="M250,34 v-24 a6,6 0 0 1 6,-6 h278 a6,6 0 0 1 6,6 v24 z" fill="#FCE4EC"/><rect x="250" y="4" width="290" height="172" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="395.0" y="24" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Game</text><line x1="250" y1="34" x2="540" y2="34" stroke="#E0006C" stroke-width="1"/><text x="259" y="54" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- score: int</text><text x="259" y="73" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- cardList: list</text><text x="259" y="92" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- cardNumber: int</text><line x1="250" y1="105" x2="540" y2="105" stroke="#E0006C" stroke-width="1"/><text x="259" y="125" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ reset()</text><text x="259" y="144" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ hitHigherOrLower(choice): bool</text><text x="259" y="163" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ draw()</text><rect x="620" y="4" width="250" height="115" rx="6" fill="#FFFFFF"/><path d="M620,34 v-24 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="620" y="4" width="250" height="115" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="745.0" y="24" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Deck</text><line x1="620" y1="34" x2="870" y2="34" stroke="#B8C2D3" stroke-width="1"/><text x="629" y="54" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- playingDeckList: list</text><line x1="620" y1="67" x2="870" y2="67" stroke="#B8C2D3" stroke-width="1"/><text x="629" y="87" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ shuffle()</text><text x="629" y="106" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ getCard(): Card</text><rect x="620" y="230" width="250" height="153" rx="6" fill="#FFFFFF"/><path d="M620,260 v-24 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="620" y="230" width="250" height="153" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="745.0" y="250" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Card</text><line x1="620" y1="260" x2="870" y2="260" stroke="#B8C2D3" stroke-width="1"/><text x="629" y="280" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- rank, suit, value</text><line x1="620" y1="293" x2="870" y2="293" stroke="#B8C2D3" stroke-width="1"/><text x="629" y="313" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ reveal()</text><text x="629" y="332" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ getName(): str</text><text x="629" y="351" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ getValue(): int</text><text x="629" y="370" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ draw()</text><rect x="250" y="270" width="160" height="97" rx="6" fill="#FFFFFF"/><path d="M250,314 v-38 a6,6 0 0 1 6,-6 h148 a6,6 0 0 1 6,6 v38 z" fill="#FFF7D6"/><rect x="250" y="270" width="160" height="97" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="330.0" y="285" text-anchor="middle" font-size="11.5" fill="#5F6368">«protocol»</text><text x="330.0" y="303" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">DisplayText</text><line x1="250" y1="314" x2="410" y2="314" stroke="#B8C2D3" stroke-width="1"/><text x="259" y="334" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">pygwidgets</text><line x1="250" y1="347" x2="410" y2="347" stroke="#B8C2D3" stroke-width="1"/><rect x="430" y="270" width="120" height="97" rx="6" fill="#FFFFFF"/><path d="M430,314 v-38 a6,6 0 0 1 6,-6 h108 a6,6 0 0 1 6,6 v38 z" fill="#FFF7D6"/><rect x="430" y="270" width="120" height="97" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="490.0" y="285" text-anchor="middle" font-size="11.5" fill="#5F6368">«protocol»</text><text x="490.0" y="303" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Sound</text><line x1="430" y1="314" x2="550" y2="314" stroke="#B8C2D3" stroke-width="1"/><text x="439" y="334" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">pygame</text><line x1="430" y1="347" x2="550" y2="347" stroke="#B8C2D3" stroke-width="1"/></svg></div>
+    <div class="cols c3 mt compact-cards">
+      <div class="card fragment"><p><b>Good:</b> a <code>Card</code> draws itself; the <code>Deck</code> owns 52 and deals; the loop just asks the <code>Game</code>.</p></div>
+      <div class="card fragment"><p><b>Look again:</b> <code>Game</code> owns texts and sounds, and the rules. Can you test the rules?</p></div>
+      <div class="card fragment"><p><b>And:</b> who decides when the Higher button is disabled? (Not in the diagram: in the loop.)</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Code review: the loop and the rules <span class="sub">Click the lines you would change, and say why</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)">
+      <div><div class="code-title">Main_HigherOrLower.py</div><div class="demo smells" data-demo="smells"><pre class="code xxs">    <span class="k">for</span> event <span class="k">in</span> pygame.event.<span class="f">get</span>():
+        <span class="k">if</span> ((event.type == QUIT) <span class="k">or</span>
+            ((event.type == KEYDOWN) <span class="k">and</span> (event.key == K_ESCAPE)) <span class="k">or</span>
+            (quitButton.<span class="f">handleEvent</span>(event))):
+            pygame.<span class="f">quit</span>()
+            sys.<span class="f">exit</span>()
+
+        <span class="k">if</span> newGameButton.<span class="f">handleEvent</span>(event):
+            oGame.<span class="f">reset</span>()
+<span class="sm" data-smell="Rules leak into the loop">            lowerButton.<span class="f">enable</span>()</span>
+            higherButton.<span class="f">enable</span>()
+
+        <span class="k">if</span> higherButton.<span class="f">handleEvent</span>(event):
+            gameOver = oGame.<span class="f">hitHigherOrLower</span>(HIGHER)
+<span class="sm" data-smell="Copied for Higher…">            <span class="k">if</span> gameOver:</span>
+                higherButton.<span class="f">disable</span>()
+                lowerButton.<span class="f">disable</span>()
+
+        <span class="k">if</span> lowerButton.<span class="f">handleEvent</span>(event):
+            gameOver = oGame.<span class="f">hitHigherOrLower</span>(LOWER)
+<span class="sm" data-smell="…and for Lower">            <span class="k">if</span> gameOver:</span>
+                higherButton.<span class="f">disable</span>()
+                lowerButton.<span class="f">disable</span>()</pre></div></div>
+      <div><div class="code-title">Game.py</div><div class="demo smells" data-demo="smells"><pre class="code xxs">    <span class="k">def</span> <span class="f">hitHigherOrLower</span>(self, higherOrLower):
+        self.cardNumber = self.cardNumber + <span class="n">1</span>
+        self.<span class="f">showCard</span>(self.cardNumber)
+        nextCardName, nextCardValue = self.<span class="f">getCardNameAndValue</span>(self.cardNumber)
+
+<span class="sm" data-smell="Two copies of the same rule">        <span class="k">if</span> higherOrLower == HIGHER:</span>
+            <span class="k">if</span> nextCardValue &gt; self.currentCardValue:
+                self.score = self.score + Game.POINTS_CORRECT
+                self.messageText.<span class="f">setValue</span>(<span class="s">&#x27;Yes, the &#x27;</span> + nextCardName + <span class="s">&#x27; was higher&#x27;</span>)
+<span class="sm" data-smell="Rules play sounds">                self.winnerSound.<span class="f">play</span>()</span>
+            <span class="k">else</span>:
+                self.score = self.score - Game.POINTS_INCORRECT
+                self.messageText.<span class="f">setValue</span>(<span class="s">&#x27;No, the &#x27;</span> + nextCardName + <span class="s">&#x27; was not higher&#x27;</span>)
+                self.loserSound.<span class="f">play</span>()
+        <span class="k">else</span>:  <span class="c"># user hit the Lower button</span>
+            ...   <span class="c"># the same 10 lines with &lt; and &#x27;lower&#x27;</span>
+
+<span class="sm" data-smell="Rules write UI text">        self.scoreText.<span class="f">setValue</span>(<span class="s">&#x27;Score: &#x27;</span> + <span class="f">str</span>(self.score))</span>
+
+        self.currentCardValue = nextCardValue  <span class="c"># set up for the next card </span>
+
+        done = (self.cardNumber == (Game.NCARDS - <span class="n">1</span>))  <span class="c"># did we reach the last card?</span>
+<span class="sm" data-smell="Caller must check a flag">        <span class="k">return</span> done</span></pre></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Refactor: the rules, without a window <span class="sub"><code>hol_model.py</code>: no pygame, no images, no sounds</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><pre class="code xxs"><span class="k">class</span> HigherOrLower:
+    N_CARDS, POINTS_CORRECT, POINTS_WRONG = <span class="n">8</span>, <span class="n">15</span>, <span class="n">10</span>
+
+    <span class="k">def</span> <span class="f">__init__</span>(self, deck=FULL_DECK, shuffle=random.shuffle):
+        self._deck, self._shuffle = <span class="f">list</span>(deck), shuffle
+        self._subs = <span class="f">defaultdict</span>(list)
+        self.score = <span class="n">100</span>
+        self.<span class="f">new_round</span>()
+
+    <span class="k">def</span> <span class="f">subscribe</span>(self, event, callback):   <span class="c"># &quot;new_round&quot; or &quot;guess&quot;</span>
+        self._subs[event].<span class="f">append</span>(callback)
+
+    <span class="k">def</span> <span class="f">_publish</span>(self, event, **data):
+        <span class="k">for</span> callback <span class="k">in</span> self._subs[event]:
+            <span class="f">callback</span>(**data)
+
+    <span class="k">def</span> <span class="f">new_round</span>(self):
+        cards = self._deck.<span class="f">copy</span>()
+        self.<span class="f">_shuffle</span>(cards)
+        self.cards = cards[:self.N_CARDS]
+        self.shown = <span class="n">1</span>                      <span class="c"># cards face up</span>
+        self.<span class="f">_publish</span>(<span class="s">&quot;new_round&quot;</span>, card=self.current[<span class="n">0</span>])</pre></div>
+      <div><pre class="code xxs">    @property
+    <span class="k">def</span> <span class="f">current</span>(self):
+        <span class="k">return</span> self.cards[self.shown - <span class="n">1</span>]
+
+    @property
+    <span class="k">def</span> <span class="f">is_over</span>(self):
+        <span class="k">return</span> self.shown == self.N_CARDS
+
+    <span class="k">def</span> <span class="f">guess</span>(self, choice):                <span class="c"># &quot;higher&quot; or &quot;lower&quot;</span>
+        <span class="k">if</span> self.is_over:
+            <span class="k">raise</span> <span class="f">RuntimeError</span>(<span class="s">&quot;the round is over: call new_round()&quot;</span>)
+        old, new = self.current, self.cards[self.shown]
+        self.shown += <span class="n">1</span>
+        <span class="k">if</span> choice == <span class="s">&quot;higher&quot;</span>:
+            correct = new[<span class="n">1</span>] &gt; old[<span class="n">1</span>]
+        <span class="k">else</span>:
+            correct = new[<span class="n">1</span>] &lt; old[<span class="n">1</span>]
+        <span class="k">if</span> correct:
+            self.score += self.POINTS_CORRECT
+        <span class="k">else</span>:
+            self.score -= self.POINTS_WRONG
+        self.<span class="f">_publish</span>(<span class="s">&quot;guess&quot;</span>, choice=choice, card=new[<span class="n">0</span>],
+                      correct=correct)
+        <span class="k">return</span> correct</pre><div class="code-cap">code/ch07/higher_or_lower/hol_model.py</div>
+        <ul class="clean small mt">
+          <li class="fragment">One <code>guess(choice)</code> for both buttons: no copied branch.</li>
+          <li class="fragment">It <b>publishes</b> what happened; whoever draws or plays sounds subscribes.</li>
+          <li class="fragment">The deck and the shuffle are <b>injected</b> (Ch5's dependency inversion), so a test can fix the order.</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Now the rules run anywhere <span class="sub">Even in your browser: a fixed deck, seven guesses</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
+      <div><script type="text/plain" id="hol-model">import random
+from collections import defaultdict
+
+RANKS = {&quot;Ace&quot;: 1, &quot;2&quot;: 2, &quot;3&quot;: 3, &quot;4&quot;: 4, &quot;5&quot;: 5, &quot;6&quot;: 6, &quot;7&quot;: 7,
+         &quot;8&quot;: 8, &quot;9&quot;: 9, &quot;10&quot;: 10, &quot;Jack&quot;: 11, &quot;Queen&quot;: 12, &quot;King&quot;: 13}
+SUITS = (&quot;Diamonds&quot;, &quot;Clubs&quot;, &quot;Hearts&quot;, &quot;Spades&quot;)
+FULL_DECK = [(f&quot;{rank} of {suit}&quot;, value)
+             for suit in SUITS for rank, value in RANKS.items()]
+
+
+class HigherOrLower:
+    N_CARDS, POINTS_CORRECT, POINTS_WRONG = 8, 15, 10
+
+    def __init__(self, deck=FULL_DECK, shuffle=random.shuffle):
+        self._deck, self._shuffle = list(deck), shuffle
+        self._subs = defaultdict(list)
+        self.score = 100
+        self.new_round()
+
+    def subscribe(self, event, callback):   # &quot;new_round&quot; or &quot;guess&quot;
+        self._subs[event].append(callback)
+
+    def _publish(self, event, **data):
+        for callback in self._subs[event]:
+            callback(**data)
+
+    def new_round(self):
+        cards = self._deck.copy()
+        self._shuffle(cards)
+        self.cards = cards[:self.N_CARDS]
+        self.shown = 1                      # cards face up
+        self._publish(&quot;new_round&quot;, card=self.current[0])
+
+    @property
+    def current(self):
+        return self.cards[self.shown - 1]
+
+    @property
+    def is_over(self):
+        return self.shown == self.N_CARDS
+
+    def guess(self, choice):                # &quot;higher&quot; or &quot;lower&quot;
+        if self.is_over:
+            raise RuntimeError(&quot;the round is over: call new_round()&quot;)
+        old, new = self.current, self.cards[self.shown]
+        self.shown += 1
+        if choice == &quot;higher&quot;:
+            correct = new[1] &gt; old[1]
+        else:
+            correct = new[1] &lt; old[1]
+        if correct:
+            self.score += self.POINTS_CORRECT
+        else:
+            self.score -= self.POINTS_WRONG
+        self._publish(&quot;guess&quot;, choice=choice, card=new[0],
+                      correct=correct)
+        return correct</script>
+        <pre class="code xxs" data-run data-setup="hol-model">deck = [(<span class="s">&quot;5 of Clubs&quot;</span>, <span class="n">5</span>), (<span class="s">&quot;9 of Hearts&quot;</span>, <span class="n">9</span>), (<span class="s">&quot;2 of Spades&quot;</span>, <span class="n">2</span>),
+        (<span class="s">&quot;2 of Hearts&quot;</span>, <span class="n">2</span>), (<span class="s">&quot;King of Clubs&quot;</span>, <span class="n">13</span>),
+        (<span class="s">&quot;7 of Diamonds&quot;</span>, <span class="n">7</span>), (<span class="s">&quot;Ace of Spades&quot;</span>, <span class="n">1</span>), (<span class="s">&quot;8 of Clubs&quot;</span>, <span class="n">8</span>)]
+game = <span class="f">HigherOrLower</span>(deck, shuffle=<span class="k">lambda</span> cards: <span class="k">None</span>)  <span class="c"># keep order</span>
+
+<span class="k">def</span> <span class="f">show</span>(choice, card, correct):
+    <span class="f">print</span>(<span class="s">f&quot;{choice:&lt;6} → {card:&lt;14} {&#x27;✓&#x27; if correct else &#x27;✗&#x27;}&quot;</span>)
+
+game.<span class="f">subscribe</span>(<span class="s">&quot;guess&quot;</span>, show)
+<span class="k">for</span> choice <span class="k">in</span> [<span class="s">&quot;higher&quot;</span>, <span class="s">&quot;lower&quot;</span>, <span class="s">&quot;higher&quot;</span>, <span class="s">&quot;higher&quot;</span>,
+               <span class="s">&quot;lower&quot;</span>, <span class="s">&quot;lower&quot;</span>, <span class="s">&quot;higher&quot;</span>]:
+    game.<span class="f">guess</span>(choice)
+<span class="f">print</span>(<span class="s">&quot;score&quot;</span>, game.score, <span class="s">&quot;· over:&quot;</span>, game.is_over)</pre>
+        <p class="small muted mt">The class from the last slide runs first, unseen.</p></div>
+      <div>
+        <div class="code-title">The view and the loop (main_v2.py)</div>
+        <pre class="code xxs">    model = <span class="f">HigherOrLower</span>()
+    view = <span class="f">TableView</span>(window, model)
+
+    <span class="k">def</span> <span class="f">on_button</span>(nickname):           <span class="c"># pygwidgets passes the nickname</span>
+        <span class="k">if</span> nickname == <span class="s">&quot;new&quot;</span>:
+            model.<span class="f">new_round</span>()
+        <span class="k">elif</span> nickname == <span class="s">&quot;quit&quot;</span>:
+            pygame.<span class="f">quit</span>()
+            sys.<span class="f">exit</span>()
+        <span class="k">else</span>:
+            model.<span class="f">guess</span>(nickname)      <span class="c"># &quot;higher&quot; or &quot;lower&quot;</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>A sequence diagram: one click on Higher <span class="sub">The class diagram shows who knows whom; this shows <b>what happens, in order</b></span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.55fr) minmax(0,.45fr)">
+      <div style="width:900px;max-width:100%"><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1023 568"><defs><marker id="s-fill" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1"/></marker><marker id="s-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#1A2B4C" stroke-width="1.5"/></marker><marker id="s-fill-hot" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1"/></marker><marker id="s-open-hot" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#E0006C" stroke-width="1.5"/></marker></defs><rect x="200.0" y="110.0" width="759.0" height="414.0" fill="none" stroke="#1A2B4C" stroke-width="1.3"/><line x1="104.0" y1="68" x2="104.0" y2="560.0" stroke="#9AA5B8" stroke-width="1.3" stroke-dasharray="6 5"/><circle cx="104.0" cy="20.0" r="6" fill="none" stroke="#1A2B4C" stroke-width="1.6"/><path d="M104.0,26.0 v12 M95.0,30.0 h18 M104.0,38.0 l-7,9 M104.0,38.0 l7,9" fill="none" stroke="#1A2B4C" stroke-width="1.6"/><text x="104.0" y="62.0" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1A2B4C">player</text><line x1="234.0" y1="50" x2="234.0" y2="560.0" stroke="#9AA5B8" stroke-width="1.3" stroke-dasharray="6 5"/><rect x="178.0" y="14" width="112.0" height="36" rx="5" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.5"/><text x="234.0" y="11" text-anchor="middle" font-size="11" fill="#5F6368">main()</text><text x="234.0" y="37" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A2B4C">:main loop</text><line x1="422.5" y1="50" x2="422.5" y2="560.0" stroke="#9AA5B8" stroke-width="1.3" stroke-dasharray="6 5"/><rect x="327.8" y="14" width="189.4" height="36" rx="5" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.5"/><text x="422.5" y="11" text-anchor="middle" font-size="11" fill="#5F6368">pygwidgets</text><text x="422.5" y="37" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A2B4C">higher : TextButton</text><line x1="646.5" y1="50" x2="646.5" y2="560.0" stroke="#9AA5B8" stroke-width="1.3" stroke-dasharray="6 5"/><rect x="543.2" y="14" width="206.6" height="36" rx="5" fill="#FCE4EC" stroke="#E0006C" stroke-width="2.4"/><text x="646.5" y="37" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A2B4C">model : HigherOrLower</text><line x1="925.0" y1="50" x2="925.0" y2="560.0" stroke="#9AA5B8" stroke-width="1.3" stroke-dasharray="6 5"/><rect x="843.2" y="14" width="163.6" height="36" rx="5" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.5"/><text x="925.0" y="37" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A2B4C">view : TableView</text><rect x="228.0" y="142.0" width="12" height="376.0" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.3"/><g class="fragment fade-only" data-step="3"><rect x="919.0" y="304.0" width="12" height="34.0" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.3"/></g><g class="fragment fade-only" data-step="2"><rect x="640.5" y="220.0" width="12" height="152.0" fill="#FCE4EC" stroke="#E0006C" stroke-width="1.3"/></g><g class="fragment fade-only" data-step="1"><rect x="416.5" y="152.0" width="12" height="288.0" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.3"/></g><g class="fragment fade-only" data-step="5"><rect x="919.0" y="474.0" width="12" height="34.0" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.3"/></g><g class="fragment fade-only" data-step="3"><rect x="646.5" y="262.0" width="12" height="76.0" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.3"/></g><g class="fragment fade-only" data-step="2"><rect x="234.0" y="186.0" width="12" height="220.0" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.3"/></g><g class="fragment fade-only" data-step="1"><line x1="104.0" y1="72.0" x2="234.0" y2="72.0" stroke="#1A2B4C" stroke-width="1.4" marker-end="url(#s-open)"/><text x="169.0" y="66.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">click</text></g><g class="fragment fade-only" data-step="1"><line x1="240.0" y1="152.0" x2="416.5" y2="152.0" stroke="#1A2B4C" stroke-width="1.4" marker-end="url(#s-fill)"/><text x="328.2" y="146.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">handleEvent(event)</text></g><g class="fragment fade-only" data-step="2"><line x1="416.5" y1="186.0" x2="246.0" y2="186.0" stroke="#1A2B4C" stroke-width="1.4" marker-end="url(#s-fill)"/><text x="331.2" y="180.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">on_button(&quot;higher&quot;)</text></g><g class="fragment fade-only" data-step="2"><line x1="246.0" y1="220.0" x2="640.5" y2="220.0" stroke="#E0006C" stroke-width="2.2" marker-end="url(#s-fill-hot)"/><text x="443.2" y="214.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#E0006C">guess(&quot;higher&quot;)</text></g><g class="fragment fade-only" data-step="3"><path d="M652.5,254.0 h30 v20 h-24.0" fill="none" stroke="#1A2B4C" stroke-width="1.4" marker-end="url(#s-fill)"/><text x="688.5" y="268.0" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">_publish(&quot;guess&quot;, ...)</text></g><g class="fragment fade-only" data-step="3"><line x1="658.5" y1="304.0" x2="919.0" y2="304.0" stroke="#1A2B4C" stroke-width="1.4" marker-end="url(#s-fill)"/><text x="788.8" y="298.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">on_guess(choice, card, correct)</text></g><g class="fragment fade-only" data-step="3"><line x1="919.0" y1="338.0" x2="652.5" y2="338.0" stroke="#1A2B4C" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#s-open)"/><text x="785.8" y="332.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C"></text></g><g class="fragment fade-only" data-step="4"><line x1="640.5" y1="372.0" x2="246.0" y2="372.0" stroke="#1A2B4C" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#s-open)"/><text x="443.2" y="366.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">True</text></g><g class="fragment fade-only" data-step="4"><line x1="246.0" y1="406.0" x2="416.5" y2="406.0" stroke="#1A2B4C" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#s-open)"/><text x="331.2" y="400.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C"></text></g><g class="fragment fade-only" data-step="4"><line x1="416.5" y1="440.0" x2="240.0" y2="440.0" stroke="#1A2B4C" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#s-open)"/><text x="328.2" y="434.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C"></text></g><g class="fragment fade-only" data-step="5"><line x1="240.0" y1="474.0" x2="919.0" y2="474.0" stroke="#1A2B4C" stroke-width="1.4" marker-end="url(#s-fill)"/><text x="579.5" y="468.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">draw()</text></g><g class="fragment fade-only" data-step="5"><line x1="919.0" y1="508.0" x2="240.0" y2="508.0" stroke="#1A2B4C" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#s-open)"/><text x="579.5" y="502.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C"></text></g><path d="M200.0,110.0 h51.6 v12 l-8,8 h-43.6 z" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.3"/><text x="207.0" y="124.5" font-size="13" font-weight="700" fill="#1A2B4C">loop</text><rect x="255.6" y="113.0" width="105.5" height="17" fill="#FFFFFF" opacity=".9"/><text x="259.6" y="125.0" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#5F6368">[every frame]</text></svg></div>
+      <div>
+        <ul class="clean small">
+          <li><b>Lifeline</b>: one object, <code>name : Class</code>; time runs down.</li>
+          <li class="fragment" data-step="1"><b>Solid arrow, filled head</b>: a call. The bar shows the object is busy.</li>
+          <li class="fragment" data-step="3"><b>Arrow to itself</b>: a call to its own method.</li>
+          <li class="fragment" data-step="4"><b>Dashed arrow</b>: the return, with the value if it matters.</li>
+          <li class="fragment" data-step="5"><b><code>loop</code> frame</b>: repeated, with its condition in [ ].</li>
+          <li class="fragment" data-step="6">The model never calls the view's class by name: it calls whatever subscribed (Observer).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CLOSE ============================== -->
+<section class="slide">
+  <h2>Learning check</h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card"><h3>(a)</h3><p>A student calls <code>time.sleep(2)</code> after "Level 2!" so the player can read it. What does the player see, and what should they do instead?</p>
+        <p class="answer fragment" data-step="2">A frozen window: no drawing, no events for 2 s. Show the text and count 2 s down with <code>dt</code> (or a timer event) while the loop keeps running.</p></div>
+      <div class="card"><h3>(b)</h3><p><code>Button((10, 10, 80, 40), "Go", on_click=start_game())</code>. What goes wrong?</p>
+        <p class="answer fragment" data-step="2"><code>start_game</code> runs once, now, while the button is built, and <code>on_click</code> becomes its return value (<code>None</code>). Pass <code>start_game</code>.</p></div>
+      <div class="card"><h3>(c)</h3><p>At 30 fps a ship moves 4 px per frame. How fast is that in px/s, and how should <code>update</code> move it?</p>
+        <p class="answer fragment" data-step="2">120 px/s: <code>self.x += 120 * dt</code>.</p></div>
+    </div>
+    <div class="mt fragment" data-step="1"><span class="timer" data-minutes="2"></span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Key takeaways</h2>
+  <div class="content">
+    <ol class="steps done">
+      <li class="fragment"><span>An event-driven program never waits for one input: a loop takes events from a queue and reacts. <b>Never block it.</b></span></li>
+      <li class="fragment"><span>Every frame: events → update → draw → tick. Move by <code>speed * dt</code>.</span></li>
+      <li class="fragment"><span>Each thing on screen is an object with <code>update</code> and <code>draw</code>; a sprite <code>Group</code> runs them polymorphically.</span></li>
+      <li class="fragment"><span>A widget owns its click logic (a small state machine) and calls back the function you gave it.</span></li>
+      <li class="fragment"><span>State for scenes, Observer for game events, and rules kept apart from drawing, so you can test them.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Your project starts now <span class="sub">A pygame game with one concurrency or API feature</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div>
+        <div class="think"><div class="label"><i data-icon="chat"></i> THIS WEEK · AS A GROUP</div>
+          <p>Choose your game. Keep it small enough to finish in five weeks, with room for one feature that fetches, computes or loads <b>without freezing</b> the loop.</p></div>
+        <div class="block info mt"><div class="block-title">Week 10: hand in</div><div class="block-body">The game's features, its <b>state diagram</b> (scenes) and a first <b>class diagram</b> (Ch6).</div></div>
+      </div>
+      <div>
+        <div class="code-title">A layout that grows well</div>
+        <pre class="code xs">mygame/
+  main.py          <span class="c"># the loop, and nothing else</span>
+  scenes.py        <span class="c"># Menu, Playing, GameOver …</span>
+  sprites.py       <span class="c"># Player, Enemy, Coin …</span>
+  model.py         <span class="c"># rules: no pygame, tested</span>
+  events.py        <span class="c"># the EventBus</span>
+  assets/          <span class="c"># images, sounds, fonts</span>
+  tests/
+  README.md        <span class="c"># how to run + diagrams</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Next: APIs</h2>
+  <div class="content">
+    <div class="cols">
+      <div class="card"><h3>Ch8 · week 10</h3><p>Designing a library API (pygwidgets' consistency, Pythonic magic methods), then consuming web APIs with <code>requests</code> and wrapping them in your own classes.</p></div>
+      <div class="card"><h3><i data-icon="code"></i> Code from today</h3><p><code>code/ch07/</code>: <code>hook_input.py</code>, <code>loop_minimal.py</code>, <code>dt_demo.py</code>, the two ball programs, <code>sprites.py</code>, <code>button.py</code> + demo + tests, <code>scenes.py</code>, <code>coin_bus.py</code>, <code>higher_or_lower/</code> with the refactor; for the appendix, <code>platform_moving.py</code> and <code>platformer_v2.py</code> + tests, <code>collecting_blocks.py</code>, <code>blocks_v2.py</code> + tests and <code>collide_scale.py</code>.</p></div>
+    </div>
+    <div class="block alert mt"><div class="block-title">Quiz 3 · week 14 · Ch7–10</div><div class="block-body">Expect to read a game loop and say what blocks it, to fill in a button's state machine, and to review pygame code with a Code Review Card.</div></div>
+  </div>
+</section>
+
+<!-- ============================== APPENDIX ============================== -->
+<section class="slide divider" data-title="Going further (self-study)">
+  <p class="tagline">Not lecture time: read these when your game needs them</p>
+</section>
+
+<section class="slide">
+  <h2>The same game, a different design</h2>
+  <div class="content">
+    <div class="cols" style="align-items:center;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div style="width:660px;max-width:100%"><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 664 385"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M160.0,250.0 L160.0,99.5 L300.0,99.5" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-open)"/><rect x="158.39999999999998" y="88.5" width="143.20000000000002" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="230.0" y="103.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">reads · subscribes</text><path d="M525.0,268.0 L525.0,231.5 L525.0,195.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="501.5" y="202.25" width="47.0" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="525.0" y="217.25" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">calls</text><rect x="300" y="4" width="300" height="191" rx="6" fill="#FFFFFF"/><path d="M300,34 v-24 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v24 z" fill="#FCE4EC"/><rect x="300" y="4" width="300" height="191" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="450.0" y="24" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">HigherOrLower</text><line x1="300" y1="34" x2="600" y2="34" stroke="#E0006C" stroke-width="1"/><text x="309" y="54" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ score: int</text><text x="309" y="73" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ cards: list</text><text x="309" y="92" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ shown: int</text><line x1="300" y1="105" x2="600" y2="105" stroke="#E0006C" stroke-width="1"/><text x="309" y="125" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ subscribe(event, callback)</text><text x="309" y="144" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ new_round()</text><text x="309" y="163" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ guess(choice): bool</text><text x="309" y="182" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ is_over: bool {property}</text><rect x="10" y="250" width="300" height="121" rx="6" fill="#FFFFFF"/><path d="M10,280 v-24 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="10" y="250" width="300" height="121" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="160.0" y="270" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">TableView</text><line x1="10" y1="280" x2="310" y2="280" stroke="#B8C2D3" stroke-width="1"/><line x1="10" y1="300" x2="310" y2="300" stroke="#B8C2D3" stroke-width="1"/><text x="19" y="320" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ on_new_round(card)</text><text x="19" y="339" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ on_guess(choice, card, correct)</text><text x="19" y="358" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ draw()</text><path d="M400,268 h236 l14,14 v42 h-250 z" fill="#FFFBEB" stroke="#C9B458" stroke-width="1.2"/><text x="409" y="289" font-size="13.5" fill="#1A2B4C">buttons: callBack=on_button</text><text x="409" y="308" font-size="13.5" fill="#1A2B4C">on_button → model calls</text></svg></div>
+      <div><figure class="fig"><img class="shot" src="assets/img/ch07/hol_v2.jpg?v=1797611915" alt="The refactored game after three guesses" style="width:470px"></figure><p class="small muted">main_v2.py (101 lines) + hol_model.py (74), the same three clicks.</p></div>
+    </div>
+    <div class="review-card mt">
+      <div><h4>Smell</h4>Rules that set texts and play sounds; the loop decides when guessing is allowed; copied Higher/Lower code.</div>
+      <div><h4>Why it hurts</h4>No test without a window and sound files; a new rule ("double or nothing") edits three places.</div>
+      <div><h4>Principle</h4>Separate model from view (MVC); Observer; don't repeat yourself.</div>
+      <div><h4>Refactor</h4>A pure <code>HigherOrLower</code> model that publishes; a <code>TableView</code> that subscribes; buttons with one callback.</div>
+      <div><h4>Trade-off</h4>Two files instead of one class, and events to follow. Worth it once the rules grow.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Collecting blocks <span class="sub">The 2025 course's "proper way to organise a game": one <code>Game</code> object</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)">
+      <div><figure class="fig"><img class="shot" src="assets/img/ch07/blocks_v1.png?v=1797611915" alt="Black blocks falling on a white window, a red player square near the bottom" style="width:440px"></figure>
+        <p class="small muted mt">A real run: the mouse swept across the bottom; the program printed 1, 2, 3, 4, 5, 6, 7, 8, 9, 10.</p></div>
+      <div><pre class="code xxs"><span class="k">class</span> <span class="f">Game</span>(object):
+    <span class="k">def</span> <span class="f">__init__</span>(self): ...         <span class="c"># groups, 50 blocks, the player</span>
+    <span class="k">def</span> <span class="f">process_events</span>(self): ...   <span class="c"># returns True to quit</span>
+    <span class="k">def</span> <span class="f">run_logic</span>(self): ...        <span class="c"># move, collide, score</span>
+    <span class="k">def</span> <span class="f">display_frame</span>(self, screen): ...
+
+
+<span class="k">def</span> <span class="f">main</span>():
+    <span class="c"># Create an instance of the Game class</span>
+    ...
+    game = <span class="f">Game</span>()
+    <span class="c"># Main game loop</span>
+    <span class="k">while</span> <span class="k">not</span> done:
+        <span class="c"># Process events (keystrokes, mouse clicks, etc)</span>
+        done = game.<span class="f">process_events</span>()
+        <span class="c"># Update object positions, check for collisions</span>
+        game.<span class="f">run_logic</span>()
+        <span class="c"># Draw the current frame</span>
+        game.<span class="f">display_frame</span>(screen)
+        <span class="c"># Pause for the next frame</span>
+        clock.<span class="f">tick</span>(<span class="n">60</span>) <span class="c"># 60 frame per second</span></pre><div class="code-cap">code/ch07/collecting_blocks.py (187 lines)</div>
+        <ul class="clean small mt">
+          <li class="fragment"><b>Good:</b> <code>main</code> only runs the loop; all the state is in one object.</li>
+          <li class="fragment"><b>Good:</b> two groups share the blocks: <code>block_list</code> for collisions, <code>all_sprites_list</code> for drawing.</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Code review: collecting blocks <span class="sub">Click the lines you would change, and say why</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><div class="demo smells" data-demo="smells"><pre class="code xxs">    <span class="k">def</span> <span class="f">update</span>(self):
+<span class="sm" data-smell="Speed per frame, not per second">        self.rect.y += <span class="n">1</span></span>
+
+        <span class="k">if</span> self.rect.y &gt; SCREEN_HEIGHT + self.rect.height:
+            self.<span class="f">reset_pos</span>()
+
+    <span class="k">def</span> <span class="f">update</span>(self):
+<span class="sm" data-smell="Reads the mouse itself: no test can move it">        pos = pygame.mouse.<span class="f">get_pos</span>()</span>
+        self.rect.x = pos[<span class="n">0</span>]
+        self.rect.y = pos[<span class="n">1</span>]
+
+    <span class="k">def</span> <span class="f">process_events</span>(self): <span class="c"># should be moved to the main program</span>
+
+        <span class="k">for</span> event <span class="k">in</span> pygame.event.<span class="f">get</span>():
+            <span class="k">if</span> event.type == pygame.QUIT:
+                <span class="k">return</span> <span class="k">True</span>
+            <span class="k">if</span> event.type == pygame.MOUSEBUTTONDOWN:
+                <span class="k">if</span> self.game_over:
+<span class="sm" data-smell="Restarts by calling __init__ again">                    self.<span class="f">__init__</span>()</span>
+
+        <span class="k">return</span> <span class="k">False</span></pre></div></div>
+      <div><div class="demo smells" data-demo="smells"><pre class="code xxs">    <span class="k">def</span> <span class="f">run_logic</span>(self):
+        <span class="k">if</span> <span class="k">not</span> self.game_over:
+            self.all_sprites_list.<span class="f">update</span>()
+
+            blocks_hit_list = pygame.sprite.<span class="f">spritecollide</span>(self.player, self.block_list, <span class="k">True</span>)
+
+            <span class="k">for</span> block <span class="k">in</span> blocks_hit_list:
+                self.score += <span class="n">1</span>
+<span class="sm" data-smell="The rules print">                <span class="f">print</span>(self.score)</span>
+
+<span class="sm" data-smell="A known bug, left as a comment">            <span class="k">if</span> <span class="f">len</span>(self.block_list) == <span class="n">0</span>: <span class="c"># never happen; change the condition!</span></span>
+                self.game_over = <span class="k">True</span>
+
+    <span class="k">def</span> <span class="f">display_frame</span>(self, screen):
+        screen.<span class="f">fill</span>(WHITE)
+        <span class="k">if</span> self.game_over:
+<span class="sm" data-smell="Loads a font in every frame">            font = pygame.font.<span class="f">SysFont</span>(<span class="s">&quot;serif&quot;</span>, <span class="n">25</span>)</span>
+            text = font.<span class="f">render</span>(<span class="s">&quot;Game Over, click to restart&quot;</span>, <span class="k">True</span>, BLACK)
+            center_x = (SCREEN_WIDTH // <span class="n">2</span>) - (text.<span class="f">get_width</span>() // <span class="n">2</span>)
+            center_y = (SCREEN_HEIGHT // <span class="n">2</span>) - (text.<span class="f">get_height</span>() // <span class="n">2</span>)
+            screen.<span class="f">blit</span>(text, [center_x, center_y])
+
+        <span class="k">if</span> <span class="k">not</span> self.game_over:
+            self.all_sprites_list.<span class="f">draw</span>(screen)
+
+        pygame.display.<span class="f">flip</span>()</pre></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Refactor: <code>blocks_v2.py</code> <span class="sub">Gold +1, pink −3, a 20-second round, speeds × dt</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><pre class="code xxs"><span class="k">class</span> <span class="f">Block</span>(pygame.sprite.Sprite):
+
+    <span class="k">def</span> <span class="f">__init__</span>(self, color, points, rng, speed=<span class="n">60</span>):
+        <span class="f">super</span>().<span class="f">__init__</span>()
+        self.image = pygame.<span class="f">Surface</span>((<span class="n">20</span>, <span class="n">20</span>))
+        self.image.<span class="f">fill</span>(color)
+        self.rect = self.image.<span class="f">get_rect</span>()
+        self.points = points
+        self.speed = speed
+        self.rng = rng
+        self.<span class="f">respawn</span>(lowest=HEIGHT)
+
+    <span class="k">def</span> <span class="f">respawn</span>(self, lowest=<span class="n">0</span>):
+        self.rect.x = self.rng.<span class="f">randrange</span>(WIDTH - self.rect.width)
+        self.y = <span class="f">float</span>(self.rng.<span class="f">randrange</span>(-<span class="n">300</span>, lowest - self.rect.height))
+        self.rect.y = <span class="f">round</span>(self.y)
+
+    <span class="k">def</span> <span class="f">update</span>(self, dt):
+        self.y += self.speed * dt
+        <span class="k">if</span> self.y &gt; HEIGHT:
+            self.<span class="f">respawn</span>()
+        self.rect.y = <span class="f">round</span>(self.y)</pre><div class="code-cap">code/ch07/blocks_v2.py</div></div>
+      <div><pre class="code xxs">    <span class="k">def</span> <span class="f">handle_event</span>(self, event):
+        <span class="k">if</span> event.type == pygame.MOUSEMOTION:
+            self.player.rect.center = event.pos
+        <span class="k">elif</span> event.type == pygame.MOUSEBUTTONDOWN <span class="k">and</span> self.over:
+            self.<span class="f">reset</span>()
+
+    <span class="k">def</span> <span class="f">update</span>(self, dt):
+        <span class="k">if</span> self.over:
+            <span class="k">return</span>
+        self.blocks.<span class="f">update</span>(dt)
+        <span class="k">for</span> block <span class="k">in</span> pygame.sprite.<span class="f">spritecollide</span>(self.player, self.blocks, <span class="k">False</span>):
+            self.score += block.points
+            kind = <span class="s">&quot;gold&quot;</span> <span class="k">if</span> block.points &gt; <span class="n">0</span> <span class="k">else</span> <span class="s">&quot;pink&quot;</span>
+            self.collected[kind] += <span class="n">1</span>
+            block.<span class="f">respawn</span>()
+        self.time_left -= dt
+        <span class="k">if</span> self.time_left &lt;= <span class="n">0</span>:
+            self.over = <span class="k">True</span></pre>
+        <div class="cols mt" style="grid-template-columns:auto auto minmax(0,1fr);gap:10px;align-items:center"><figure class="fig"><img class="shot" src="assets/img/ch07/blocks_v2.png?v=1797611916" alt="Gold and pink blocks falling, a navy player, score and time at the top" style="width:165px"></figure><figure class="fig"><img class="shot" src="assets/img/ch07/blocks_v2_over.png?v=1797611916" alt="Time up: click to play again" style="width:165px"></figure>
+          <p class="small muted" style="margin:0">A real 20 s run, scripted mouse. <code>main()</code> printed <code>time up · score 1 (16 gold, 5 pink)</code></p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Rules you can test <span class="sub">No window, no mouse: put a block under the player and call <code>update</code></span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xxs"><span class="k">def</span> <span class="f">game_with</span>(*blocks):
+    game = <span class="f">Game</span>(n_gold=<span class="n">0</span>, n_pink=<span class="n">0</span>, rng=random.<span class="f">Random</span>(<span class="n">1</span>))
+    game.blocks.<span class="f">add</span>(*blocks)
+    <span class="k">return</span> game
+
+
+<span class="k">def</span> <span class="f">put_under_player</span>(game, block):
+    block.rect.center = game.player.rect.center
+    block.y = block.rect.y
+
+
+<span class="k">def</span> <span class="f">test_gold_scores_and_comes_back</span>():
+    gold = <span class="f">Block</span>(GOLD, +<span class="n">1</span>, random.<span class="f">Random</span>(<span class="n">2</span>))
+    game = <span class="f">game_with</span>(gold)
+    <span class="f">put_under_player</span>(game, gold)
+    game.<span class="f">update</span>(<span class="n">0.0</span>)
+    <span class="k">assert</span> game.score == <span class="n">1</span>
+    <span class="k">assert</span> gold.<span class="f">alive</span>() <span class="k">and</span> gold.rect.bottom &lt;= <span class="n">0</span></pre><pre class="code xxs"><span class="k">def</span> <span class="f">test_same_speed_at_any_frame_rate</span>():
+    slow, fast = <span class="f">Block</span>(GOLD, <span class="n">1</span>, random.<span class="f">Random</span>(<span class="n">5</span>)), <span class="f">Block</span>(GOLD, <span class="n">1</span>, random.<span class="f">Random</span>(<span class="n">5</span>))
+    slow.y = fast.y = -<span class="n">200.0</span>
+    <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(<span class="n">30</span>):
+        slow.<span class="f">update</span>(<span class="n">1</span> / <span class="n">30</span>)
+    <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(<span class="n">144</span>):
+        fast.<span class="f">update</span>(<span class="n">1</span> / <span class="n">144</span>)
+    <span class="k">assert</span> <span class="f">abs</span>(slow.y - fast.y) &lt; 1e-<span class="n">6</span></pre><div class="code-cap">code/ch07/test_blocks.py</div></div>
+      <div><div class="code-title">pytest -v</div><pre class="run-out" style="max-height:none;font-size:12px">test_gold_scores_and_comes_back PASSED
+test_pink_costs_three PASSED
+test_mouse_moves_player PASSED
+test_time_up_then_click_resets PASSED
+test_same_speed_at_any_frame_rate PASSED
+5 passed</pre>
+        <div class="think mt"><div class="label"><i data-icon="chat"></i> THINK</div>
+          <p class="small">Which of these tests could you write for the 2025 version?</p></div>
+        <p class="answer fragment small">Only the scoring one, and only by replacing <code>pygame.mouse.get_pos</code>. The speed test fails: 1 px <i>per frame</i> depends on the frame rate.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Which collision check? <span class="sub">All in <code>pygame.sprite</code>; all compare rects unless you say otherwise</span></h2>
+  <div class="content">
+    <table class="dt full compare" style="font-size:16px">
+      <tr><th>Call</th><th>Answers</th><th>Use it for</th></tr>
+      <tr><td><code>spritecollide(sprite, group, dokill)</code></td><td>the list of sprites in <code>group</code> touching <code>sprite</code></td><td>the player against coins or enemies</td></tr>
+      <tr><td><code>spritecollideany(sprite, group)</code></td><td>one sprite, or <code>None</code>: stops at the first hit</td><td>"am I touching a wall?"</td></tr>
+      <tr><td><code>groupcollide(a, b, kill_a, kill_b)</code></td><td>a dict: each sprite of <code>a</code> → the sprites of <code>b</code> it touches</td><td>bullets against enemies</td></tr>
+      <tr class="fragment"><td><code>collided=pygame.sprite.collide_circle</code></td><td>circles instead of rects (uses <code>radius</code>)</td><td>round things: balls, planets</td></tr>
+      <tr class="fragment"><td><code>collided=pygame.sprite.collide_mask</code></td><td>pixel-perfect: the opaque pixels overlap</td><td>odd shapes, after a cheap rect test</td></tr>
+    </table>
+    <p class="small muted mt fragment">Rule of thumb: rects first, a finer check only where players will notice. Pixel-perfect checks cost far more per pair.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>At scale: count the pairs <span class="sub">At 60 fps one frame has 16.7 ms for everything: events, update, collisions, drawing</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)">
+      <div>
+        <table class="dt full" style="font-size:15px">
+          <tr><th>n</th><th>player vs n</th><th>pairs</th><th><code>groupcollide</code><br>n bullets × n enemies</th><th>of a frame</th><th>grid</th></tr>
+          <tr><td>50</td><td>0.006&nbsp;ms</td><td>2,500</td><td><b>0.28&nbsp;ms</b></td><td>2%</td><td>0.14&nbsp;ms</td></tr><tr><td>200</td><td>0.022&nbsp;ms</td><td>40,000</td><td><b>4.04&nbsp;ms</b></td><td>24%</td><td>0.58&nbsp;ms</td></tr><tr><td>800</td><td>0.085&nbsp;ms</td><td>640,000</td><td><b>63.69&nbsp;ms</b></td><td>382%</td><td>3.04&nbsp;ms</td></tr><tr><td>1600</td><td>0.169&nbsp;ms</td><td>2,560,000</td><td><b>254.96&nbsp;ms</b></td><td>1530%</td><td>7.94&nbsp;ms</td></tr>
+        </table>
+        <p class="small muted mt">Measured by <code>code/ch07/collide_scale.py</code> on the machine that built these slides (best of 5); run it on yours. The grid finds exactly the same hits; the script asserts it.</p>
+        <div class="think mt"><div class="label"><i data-icon="chat"></i> THINK</div>
+          <p class="small">300 bullets × 300 enemies. First step: a grid, <code>collide_mask</code>, or threads?</p></div>
+        <p class="answer fragment small"><b>Measure</b>, then <code>kill()</code> bullets that leave the screen.</p>
+      </div>
+      <div><pre class="code xxs"><span class="k">def</span> <span class="f">cells</span>(rect, size):
+    xs = <span class="f">range</span>(rect.left // size, (rect.right - <span class="n">1</span>) // size + <span class="n">1</span>)
+    ys = <span class="f">range</span>(rect.top // size, (rect.bottom - <span class="n">1</span>) // size + <span class="n">1</span>)
+    <span class="k">return</span> [(cx, cy) <span class="k">for</span> cx <span class="k">in</span> xs <span class="k">for</span> cy <span class="k">in</span> ys]
+
+<span class="k">def</span> <span class="f">grid_collide</span>(group_a, group_b, size=<span class="n">64</span>):
+    grid = {}
+    <span class="k">for</span> b <span class="k">in</span> group_b:
+        <span class="k">for</span> cell <span class="k">in</span> <span class="f">cells</span>(b.rect, size):
+            grid.<span class="f">setdefault</span>(cell, []).<span class="f">append</span>(b)
+    hits = {}
+    <span class="k">for</span> a <span class="k">in</span> group_a:
+        near = {b <span class="k">for</span> cell <span class="k">in</span> <span class="f">cells</span>(a.rect, size) <span class="k">for</span> b <span class="k">in</span> grid.<span class="f">get</span>(cell, ())}
+        found = {b <span class="k">for</span> b <span class="k">in</span> near <span class="k">if</span> a.rect.<span class="f">colliderect</span>(b.rect)}
+        <span class="k">if</span> found:
+            hits[a] = found
+    <span class="k">return</span> hits</pre><div class="code-cap">code/ch07/collide_scale.py</div>
+        <p class="small mt fragment">A bullet only checks the enemies in its own 64-px cells, so the work grows like n, not n².</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Platformer with moving platforms <span class="sub">The 2025 course's <code>platform-moving.py</code>: 455 lines, two levels, a world that scrolls</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div><figure class="fig"><img class="shot" src="assets/img/ch07/plat_l1.png?v=1797611923" alt="Level 1: the red player above green platforms on blue"></figure><p class="small muted">Level 1, frame 200.</p></div>
+      <div><figure class="fig"><img class="shot" src="assets/img/ch07/plat_l2.png?v=1797611923" alt="Level 2: the player near the vertical moving platform"></figure><p class="small muted">Level 2, frame 600: the square goes up and down.</p></div>
+    </div>
+    <p class="small mt">A real run: hold → and jump every 25 frames. Level 2 starts when you run far enough right; after level 2 the program ends.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>How the world scrolls <span class="sub"><code>shift_world</code>: when the player nears an edge, move <b>everything else</b> the other way</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><pre class="code xxs">        <span class="k">if</span> player.rect.right &gt;= <span class="n">500</span>:
+            diff = player.rect.right - <span class="n">500</span>
+            player.rect.right = <span class="n">500</span>
+            current_level.<span class="f">shift_world</span>(-diff)
+        <span class="k">if</span> player.rect.left &lt;= <span class="n">120</span>:
+            diff = <span class="n">120</span> - player.rect.left
+            player.rect.left = <span class="n">120</span>
+            current_level.<span class="f">shift_world</span>(diff)</pre><div class="code-cap">in main()</div>
+        <pre class="code xxs">    <span class="k">def</span> <span class="f">shift_world</span>(self, shift_x):
+
+        self.world_shift += shift_x
+
+        <span class="k">for</span> platform <span class="k">in</span> self.platform_list:
+            platform.rect.x += shift_x
+
+        <span class="k">for</span> enemy <span class="k">in</span> self.enemy_list:
+            enemy.rect.x += shift_x</pre><div class="code-cap">Level.shift_world</div></div>
+      <div><pre class="code xxs">        cur_pos = self.rect.x - self.level.world_shift
+        <span class="k">if</span> cur_pos &lt; self.boundary_left <span class="k">or</span> cur_pos &gt; self.boundary_right:
+            self.change_x *= -<span class="n">1</span></pre><div class="code-cap">the end of MovingPlatform.update</div>
+        <ul class="clean small mt">
+          <li class="fragment">The player stays between x = 120 and x = 500 on screen; the platforms slide.</li>
+          <li class="fragment">So a platform's <code>rect.x</code> is a <b>screen</b> position. Its place in the world must be rebuilt: <code>rect.x - world_shift</code>.</li>
+          <li class="fragment">Every new kind of sprite must be added to <code>shift_world</code>, or it stays put while the world moves.</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Code review: the platformer <span class="sub">Click the lines you would change, and say why</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><div class="demo smells" data-demo="smells"><pre class="code xxs"><span class="k">class</span> <span class="f">MovingPlatform</span>(Platform):
+<span class="sm" data-smell="Class attributes used as instance defaults (Ch5)">    change_x = <span class="n">0</span></span>
+    change_y = <span class="n">0</span>
+    boundary_top = <span class="n">0</span>
+    boundary_bottom = <span class="n">0</span>
+    boundary_left = <span class="n">0</span>
+    boundary_right = <span class="n">0</span>
+<span class="sm" data-smell="A platform that knows the player…">    player = <span class="k">None</span></span>
+<span class="sm" data-smell="…and the level that owns it">    level = <span class="k">None</span></span>
+
+
+<span class="k">class</span> <span class="f">Player</span>(pygame.sprite.Sprite):
+    <span class="k">def</span> <span class="f">update</span>(self):
+        ...
+        self.rect.y += self.change_y
+        block_hit_list = pygame.sprite.<span class="f">spritecollide</span>(self, self.level.platform_list, <span class="k">False</span>)
+        <span class="k">for</span> block <span class="k">in</span> block_hit_list:
+            <span class="k">if</span> self.change_y &gt; <span class="n">0</span>:
+                self.rect.bottom = block.rect.top
+            <span class="k">elif</span> self.change_y &lt; <span class="n">0</span>:
+                self.rect.top = block.rect.bottom
+            self.change_y = <span class="n">0</span>
+<span class="sm" data-smell="A type check: why not ask the platform?">            <span class="k">if</span> <span class="f">isinstance</span>(block, MovingPlatform):</span>
+                self.rect.x += block.change_x</pre></div></div>
+      <div><div class="demo smells" data-demo="smells"><pre class="code xxs"><span class="sm" data-smell="A subclass that only holds data"><span class="k">class</span> <span class="f">Level_02</span>(Level):</span>
+    <span class="k">def</span> <span class="f">__init__</span>(self, player):
+<span class="sm" data-smell="Parent call without super()">        Level.<span class="f">__init__</span>(self, player)</span>
+        self.level_limit = -<span class="n">1000</span>
+        level = [[<span class="n">210</span>, <span class="n">70</span>, <span class="n">500</span>, <span class="n">550</span>],
+                 [<span class="n">210</span>, <span class="n">70</span>, <span class="n">800</span>, <span class="n">400</span>],
+                 [<span class="n">210</span>, <span class="n">70</span>, <span class="n">1000</span>, <span class="n">500</span>],
+                 [<span class="n">210</span>, <span class="n">70</span>, <span class="n">1120</span>, <span class="n">280</span>],
+                 ]
+        ...   <span class="c"># the same 15 lines as Level_01</span>
+
+
+<span class="k">def</span> <span class="f">main</span>():
+    ...
+<span class="sm" data-smell="Screen x + shift: two coordinate systems mixed">        current_position = player.rect.x + current_level.world_shift</span>
+        <span class="k">if</span> current_position &lt; current_level.level_limit:
+            <span class="k">if</span> current_level_no &lt; <span class="f">len</span>(level_list)-<span class="n">1</span>:
+                player.rect.x = <span class="n">120</span>
+                current_level_no += <span class="n">1</span>
+<span class="sm" data-smell="Level switching lives in main()">                current_level = level_list[current_level_no]</span>
+                player.level = current_level
+            <span class="k">else</span>:
+                done = <span class="k">True</span></pre></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: shift_world or a camera?</h2>
+  <div class="content top">
+    <div class="demo" data-demo="camera"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Refactor: <code>platformer_v2.py</code> <span class="sub">A camera, levels as data, no <code>isinstance</code>, no back-references</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><pre class="code xxs"><span class="k">class</span> Camera:
+
+    <span class="k">def</span> <span class="f">__init__</span>(self, left=<span class="n">120</span>, right=<span class="n">500</span>):
+        self.x = <span class="n">0</span>
+        self.left, self.right = left, right
+
+    <span class="k">def</span> <span class="f">follow</span>(self, target):
+        <span class="k">if</span> target.right - self.x &gt;= self.right:
+            self.x = target.right - self.right
+        <span class="k">if</span> target.left - self.x &lt;= self.left:
+            self.x = target.left - self.left
+
+    <span class="k">def</span> <span class="f">apply</span>(self, rect):
+        <span class="k">return</span> rect.<span class="f">move</span>(-self.x, <span class="n">0</span>)</pre><pre class="code xxs">    <span class="k">def</span> <span class="f">draw</span>(self, screen, camera):
+        screen.<span class="f">fill</span>(BLUE)
+        <span class="k">for</span> platform <span class="k">in</span> self.platforms:
+            screen.<span class="f">blit</span>(platform.image, camera.<span class="f">apply</span>(platform.rect))</pre>
+        <pre class="code xxs">        self.rect.y += self.change_y
+        <span class="k">for</span> block <span class="k">in</span> pygame.sprite.<span class="f">spritecollide</span>(self, platforms, <span class="k">False</span>):
+            <span class="k">if</span> self.change_y &gt; <span class="n">0</span>:
+                self.rect.bottom = block.rect.top
+            <span class="k">elif</span> self.change_y &lt; <span class="n">0</span>:
+                self.rect.top = block.rect.bottom
+            self.change_y = <span class="n">0</span>
+            self.rect.x += block.change_x</pre><div class="code-cap">code/ch07/platformer_v2.py (208 lines)</div></div>
+      <div><pre class="code xxs">LEVELS = [
+    {<span class="s">&quot;end_x&quot;</span>: <span class="n">2420</span>,
+     <span class="s">&quot;platforms&quot;</span>: [(<span class="n">210</span>, <span class="n">70</span>, <span class="n">500</span>, <span class="n">500</span>), (<span class="n">210</span>, <span class="n">70</span>, <span class="n">800</span>, <span class="n">400</span>),
+                   (<span class="n">210</span>, <span class="n">70</span>, <span class="n">1000</span>, <span class="n">500</span>), (<span class="n">210</span>, <span class="n">70</span>, <span class="n">1120</span>, <span class="n">280</span>)],
+     <span class="s">&quot;moving&quot;</span>: [{<span class="s">&quot;size&quot;</span>: (<span class="n">70</span>, <span class="n">40</span>), <span class="s">&quot;pos&quot;</span>: (<span class="n">1350</span>, <span class="n">280</span>),
+                 <span class="s">&quot;change_x&quot;</span>: <span class="n">1</span>, <span class="s">&quot;left&quot;</span>: <span class="n">1350</span>, <span class="s">&quot;right&quot;</span>: <span class="n">1600</span>}]},
+    {<span class="s">&quot;end_x&quot;</span>: <span class="n">1920</span>,
+     <span class="s">&quot;platforms&quot;</span>: [(<span class="n">210</span>, <span class="n">70</span>, <span class="n">500</span>, <span class="n">550</span>), (<span class="n">210</span>, <span class="n">70</span>, <span class="n">800</span>, <span class="n">400</span>),
+                   (<span class="n">210</span>, <span class="n">70</span>, <span class="n">1000</span>, <span class="n">500</span>), (<span class="n">210</span>, <span class="n">70</span>, <span class="n">1120</span>, <span class="n">280</span>)],
+     <span class="s">&quot;moving&quot;</span>: [{<span class="s">&quot;size&quot;</span>: (<span class="n">70</span>, <span class="n">70</span>), <span class="s">&quot;pos&quot;</span>: (<span class="n">1500</span>, <span class="n">300</span>),
+                 <span class="s">&quot;change_y&quot;</span>: -<span class="n">1</span>, <span class="s">&quot;top&quot;</span>: <span class="n">100</span>, <span class="s">&quot;bottom&quot;</span>: <span class="n">550</span>}]},
+]</pre><pre class="code xxs">    <span class="k">def</span> <span class="f">update</span>(self):
+        self.player.<span class="f">update</span>(self.level.platforms)
+        self.level.<span class="f">update</span>(self.player)
+        self.camera.<span class="f">follow</span>(self.player.rect)
+        <span class="k">if</span> self.player.rect.x &gt; self.level.end_x:
+            <span class="k">if</span> self.number + <span class="n">1</span> &lt; <span class="f">len</span>(self.levels):
+                self.number += <span class="n">1</span>
+                self.player.rect.x = <span class="n">120</span>
+                self.camera = <span class="f">Camera</span>()
+                <span class="f">print</span>(<span class="s">f&quot;level {self.number + 1}&quot;</span>)
+            <span class="k">else</span>:
+                <span class="f">print</span>(<span class="s">&quot;the end&quot;</span>)
+                self.running = <span class="k">False</span></pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Same game, cleaner design <span class="sub">Proof that a refactor kept the behaviour: same keys, same frames</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)">
+      <div><div style="width:560px;max-width:100%"><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 924 398"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M254.0,80.5 L292.0,80.5 L292.0,71.0 L330.0,71.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="308.0" y="64.0" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">2</text><rect x="264.8" y="64.75" width="54.400000000000006" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="292.0" y="79.75" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">levels</text><path d="M129.0,157.0 L129.0,203.5 L129.0,250.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="137.0" y="232.0" font-size="13" font-weight="700" fill="#1A2B4C">1</text><path d="M254.0,126.4 L380.0,126.4 L380.0,250.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="388.0" y="232.0" font-size="13" font-weight="700" fill="#1A2B4C">1</text><path d="M580.0,71.0 L630.0,71.0 L630.0,55.0 L680.0,55.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="658.0" y="48.0" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">*</text><path d="M785.0,210.0 L785.0,158.0 L785.0,106.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><path d="M660.0,258.0 L620.0,258.0 L620.0,317.0 L580.0,317.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-open)"/><rect x="563.2" y="276.5" width="113.60000000000001" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="620.0" y="291.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">update(player)</text><rect x="4" y="4" width="250" height="153" rx="6" fill="#FFFFFF"/><path d="M4,34 v-24 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v24 z" fill="#FCE4EC"/><rect x="4" y="4" width="250" height="153" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="129.0" y="24" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Game</text><line x1="4" y1="34" x2="254" y2="34" stroke="#E0006C" stroke-width="1"/><text x="13" y="54" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- number: int</text><text x="13" y="73" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ level: Level {property}</text><line x1="4" y1="86" x2="254" y2="86" stroke="#E0006C" stroke-width="1"/><text x="13" y="106" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ handle_event(event)</text><text x="13" y="125" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update()</text><text x="13" y="144" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ draw(screen)</text><rect x="4" y="250" width="250" height="115" rx="6" fill="#FFFFFF"/><path d="M4,280 v-24 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v24 z" fill="#FCE4EC"/><rect x="4" y="250" width="250" height="115" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="129.0" y="270" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Camera</text><line x1="4" y1="280" x2="254" y2="280" stroke="#E0006C" stroke-width="1"/><text x="13" y="300" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ x: int</text><line x1="4" y1="313" x2="254" y2="313" stroke="#E0006C" stroke-width="1"/><text x="13" y="333" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ follow(target)</text><text x="13" y="352" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ apply(rect): Rect</text><rect x="330" y="250" width="250" height="134" rx="6" fill="#FFFFFF"/><path d="M330,280 v-24 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="330" y="250" width="250" height="134" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="455.0" y="270" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Player</text><line x1="330" y1="280" x2="580" y2="280" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="300" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ change_x, change_y</text><line x1="330" y1="313" x2="580" y2="313" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="333" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update(platforms)</text><text x="339" y="352" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ jump(platforms)</text><text x="339" y="371" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ go(direction)</text><rect x="330" y="4" width="250" height="134" rx="6" fill="#FFFFFF"/><path d="M330,34 v-24 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="330" y="4" width="250" height="134" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="455.0" y="24" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Level</text><line x1="330" y1="34" x2="580" y2="34" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="54" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ end_x: int</text><text x="339" y="73" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ platforms: Group</text><line x1="330" y1="86" x2="580" y2="86" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="106" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update(player)</text><text x="339" y="125" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ draw(screen, camera)</text><rect x="680" y="4" width="210" height="102" rx="6" fill="#FFFFFF"/><path d="M680,34 v-24 a6,6 0 0 1 6,-6 h198 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="680" y="4" width="210" height="102" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="785.0" y="24" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Platform</text><line x1="680" y1="34" x2="890" y2="34" stroke="#B8C2D3" stroke-width="1"/><text x="689" y="54" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ image, rect</text><text x="689" y="73" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ change_x, change_y</text><line x1="680" y1="86" x2="890" y2="86" stroke="#B8C2D3" stroke-width="1"/><rect x="660" y="210" width="250" height="96" rx="6" fill="#FFFFFF"/><path d="M660,240 v-24 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="660" y="210" width="250" height="96" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="785.0" y="230" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">MovingPlatform</text><line x1="660" y1="240" x2="910" y2="240" stroke="#B8C2D3" stroke-width="1"/><text x="669" y="260" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ left, right, top, bottom</text><line x1="660" y1="273" x2="910" y2="273" stroke="#B8C2D3" stroke-width="1"/><text x="669" y="293" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update(player)</text></svg></div>
+        <p class="small mt">The same scripted keys went to both programs. <b>137 of 137</b> frames (every 5th, until frame 685, when both end) are <b>identical, pixel for pixel</b>.</p></div>
+      <div><div class="code-title">pytest -v test_platformer.py</div><pre class="run-out" style="max-height:none;font-size:12px">test_player_lands_on_a_platform PASSED
+test_player_stands_on_the_ground PASSED
+test_moving_platform_carries_its_rider PASSED
+test_camera_keeps_player_between_margins PASSED
+4 passed</pre></div>
+    </div>
+    <div class="review-card mt">
+      <div><h4>Smell</h4>Back-references; <code>isinstance</code>; data-only subclasses; screen and world x mixed.</div>
+      <div><h4>Why it hurts</h4>A new group, level or platform means edits in several classes and <code>main()</code>.</div>
+      <div><h4>Principle</h4>Pass dependencies in; polymorphism; data over subclasses.</div>
+      <div><h4>Refactor</h4><code>Camera</code>; <code>update(platforms)</code>; <code>LEVELS</code> data; <code>Game</code> switches levels.</div>
+      <div><h4>Trade-off</h4>One more class and more arguments; slower to write the first time.</div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/demos-oop.js"></script>
+<script src="assets/js/slides.js"></script>
+</body>
+</html>

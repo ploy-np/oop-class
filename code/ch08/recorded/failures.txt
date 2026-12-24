@@ -1,0 +1,5 @@
+1. 404 Not Found | r.ok = False
+   HTTPError: 404 Client Error: Not Found for url: https://pokeapi.co/api/v2/pokemon/pikachuu
+2. ConnectTimeout
+3. ConnectionError
+all are RequestException: True

@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 2 · From Procedures to Objects · 2147330</title>
+<link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body class="deck"
+      data-author="Asst Prof Dr Ploy N. Pratanwanich"
+      data-footer="2147330 · Programming Methodology · Ch 2"
+      data-pdf="pdf/ch02-objects.pdf"
+      data-home="index.html">
+<div class="stage">
+
+<!-- ============================== TITLE ============================== -->
+<section class="slide title-slide">
+  <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
+  <div class="title-block">
+    <div class="kicker">2147330 Programming Methodology · Chapter 2 · Week 2</div>
+    <h1>From Procedures to Objects</h1>
+    <div class="subtitle">Keep the data and the code that guards it in one place</div>
+    <div class="rule"></div>
+    <div class="author">Asst Prof Dr Ploy N. Pratanwanich</div>
+    <div class="institute">Department of Mathematics and Computer Science, Faculty of Science, Chulalongkorn University</div>
+  </div>
+</section>
+
+<!-- ============================== HOOK ============================== -->
+<section class="slide">
+  <h2>CU Bank, version 1 <span class="sub">One customer, three global variables, two functions</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs">account_name = <span class="s">&quot;Joe&quot;</span>
+account_balance = <span class="n">100</span>
+account_password = <span class="s">&quot;soup&quot;</span>
+
+
+<span class="k">def</span> <span class="f">deposit</span>(amount, password):
+    <span class="k">global</span> account_balance
+    <span class="k">if</span> password != account_password:
+        <span class="f">print</span>(<span class="s">&quot;Incorrect password&quot;</span>)
+        <span class="k">return</span> <span class="k">None</span>
+    account_balance = account_balance + amount
+    <span class="k">return</span> account_balance
+
+
+<span class="k">def</span> <span class="f">withdraw</span>(amount, password):
+    <span class="k">global</span> account_balance
+    <span class="k">if</span> password != account_password:
+        <span class="f">print</span>(<span class="s">&quot;Incorrect password&quot;</span>)
+        <span class="k">return</span> <span class="k">None</span>
+    <span class="k">if</span> amount &gt; account_balance:
+        <span class="f">print</span>(<span class="s">&quot;Not enough money&quot;</span>)
+        <span class="k">return</span> <span class="k">None</span>
+    account_balance = account_balance - amount
+    <span class="k">return</span> account_balance</pre><div class="code-cap">code/ch02/bank_v1_one_account.py</div></div>
+      <div>
+        <div class="card"><h3>It works</h3><p>Deposit 50, withdraw 30, refuse 500:</p><pre class="run-out" style="max-height:none">150
+120
+Not enough money
+None</pre></div>
+        <div class="think mt fragment">
+          <div class="label"><i data-icon="chat"></i> THINK · 1 MIN</div>
+          <p>Mary opens a second account tomorrow. What exactly do you change?</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Version 3: a second account <span class="sub">Every global is doubled, and every function grows a branch per account</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div><div class="code-title"><span class="pill red">v3</span> the globals</div><pre class="code xs">account0_name = <span class="s">&quot;Joe&quot;</span>
+account0_balance = <span class="n">100</span>
+account0_password = <span class="s">&quot;soup&quot;</span>
+account1_name = <span class="s">&quot;Mary&quot;</span>
+account1_balance = <span class="n">12345</span>
+account1_password = <span class="s">&quot;nuts&quot;</span></pre>
+        <div class="code-title mt"><span class="pill">v1</span> deposit, 7 lines</div><pre class="code xs"><span class="k">def</span> <span class="f">deposit</span>(amount, password):
+    <span class="k">global</span> account_balance
+    <span class="k">if</span> password != account_password:
+        <span class="f">print</span>(<span class="s">&quot;Incorrect password&quot;</span>)
+        <span class="k">return</span> <span class="k">None</span>
+    account_balance = account_balance + amount
+    <span class="k">return</span> account_balance</pre></div>
+      <div><div class="code-title"><span class="pill red">v3</span> deposit, 14 lines</div><pre class="code xs"><span class="k">def</span> <span class="f">deposit</span>(account_number, amount, password):
+    <span class="k">global</span> account0_balance, account1_balance
+    <span class="k">if</span> account_number == <span class="n">0</span>:
+        <span class="k">if</span> password != account0_password:
+            <span class="f">print</span>(<span class="s">&quot;Incorrect password&quot;</span>)
+            <span class="k">return</span> <span class="k">None</span>
+        account0_balance = account0_balance + amount
+        <span class="k">return</span> account0_balance
+    <span class="k">if</span> account_number == <span class="n">1</span>:
+        <span class="k">if</span> password != account1_password:
+            <span class="f">print</span>(<span class="s">&quot;Incorrect password&quot;</span>)
+            <span class="k">return</span> <span class="k">None</span>
+        account1_balance = account1_balance + amount
+        <span class="k">return</span> account1_balance</pre><div class="code-cap">code/ch02/bank_v3_two_accounts.py</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>How far does this go? <span class="sub">Real output of v3, then a thought experiment</span></h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <div><pre class="run-out" style="max-height:none">150
+12000
+None</pre>
+        <p class="small mt">The third call asks for account 2, which doesn't exist. No error: <code>deposit</code> falls off the end and returns <code>None</code>.</p></div>
+      <div class="diffcount" style="grid-template-columns:1fr">
+        <div class="card fragment"><div class="num">3 × N</div><p>global variables for N accounts, each with a made-up name</p></div>
+        <div class="card fragment"><div class="num">N branches</div><p>in every function, all copies of each other</p></div>
+      </div>
+    </div>
+    <div class="block info mt fragment"><div class="block-title">The question for today</div><div class="block-body">How do we write the rules for <b>one</b> account once, and then have as many accounts as we like, each with its own data?</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>By the end of today you can…</h2>
+  <div class="content">
+    <ol class="steps">
+      <li><span>explain an object as <b>state</b> plus the <b>behaviour</b> that guards it;</span></li>
+      <li><span>write a class with <code>__init__</code>, attributes and methods, and say what <code>self</code> refers to at each line;</span></li>
+      <li><span>create many independent objects, keep them in a list or dict, and manage them with another object;</span></li>
+      <li><span>compare five versions of CU Bank and say what each one fixes and what still hurts;</span></li>
+      <li><span>turn a short spec into classes, attributes and methods with noun/verb analysis and CRC cards.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== PART 1 ============================== -->
+<section class="slide divider" data-title="State + behaviour: classes and self">
+  <p class="tagline">One blueprint, written once; as many accounts as you need</p>
+</section>
+
+<section class="slide">
+  <h2>What is an account, really? <span class="sub">Some data, some actions, and rules that connect them</span></h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card blue"><h3>State</h3><p>What it <b>knows</b>: <code>name</code>, <code>balance</code>, <code>password</code>. Different for every account.</p></div>
+      <div class="card fragment"><h3>Behaviour</h3><p>What it <b>does</b>: <code>deposit</code>, <code>withdraw</code>. The same code for every account.</p></div>
+      <div class="card yellow fragment"><h3>Rules</h3><p>The password must match; you can't take out more than you have. The behaviour <b>guards</b> the state.</p></div>
+    </div>
+    <div class="quote mt-lg fragment">An object bundles some state with the behaviour that is allowed to change it. A class is the code that says how; each object has its own state.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Anatomy of a class</h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs"><span class="k">class</span> Account:
+    <span class="k">def</span> <span class="f">__init__</span>(self, name, balance, password):
+        self.name = name
+        self.balance = balance
+        self.password = password
+
+    <span class="k">def</span> <span class="f">deposit</span>(self, amount, password):
+        <span class="k">if</span> password != self.password:
+            <span class="f">print</span>(<span class="s">&quot;Incorrect password&quot;</span>)
+            <span class="k">return</span> <span class="k">None</span>
+        <span class="k">if</span> amount &lt;= <span class="n">0</span>:
+            <span class="f">print</span>(<span class="s">&quot;Deposit must be positive&quot;</span>)
+            <span class="k">return</span> <span class="k">None</span>
+        self.balance = self.balance + amount
+        <span class="k">return</span> self.balance
+
+    <span class="k">def</span> <span class="f">withdraw</span>(self, amount, password):
+        <span class="k">if</span> password != self.password:
+            <span class="f">print</span>(<span class="s">&quot;Incorrect password&quot;</span>)
+            <span class="k">return</span> <span class="k">None</span>
+        <span class="k">if</span> amount &lt;= <span class="n">0</span> <span class="k">or</span> amount &gt; self.balance:
+            <span class="f">print</span>(<span class="s">&quot;Amount must be positive and at most the balance&quot;</span>)
+            <span class="k">return</span> <span class="k">None</span>
+        self.balance = self.balance - amount
+        <span class="k">return</span> self.balance</pre><div class="code-cap">code/ch02/account.py, docstrings trimmed</div></div>
+      <div>
+        <div class="card"><ul class="clean small">
+          <li><code>class Account:</code> defines a new type. Class names use <b>CapWords</b>.</li>
+          <li class="fragment"><code>__init__</code> runs once for every new object and sets its <b>starting state</b>. Python calls it for you.</li>
+          <li class="fragment"><code>self.balance</code> is an <b>attribute</b>: a name stored on the object, so it lives as long as the object.</li>
+          <li class="fragment"><b>Methods</b> are functions defined in the class. The first parameter, <code>self</code>, is the object being worked on.</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Class and instance <span class="sub">The class is the blueprint; each call builds a new object from it</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs" data-run><span class="k">class</span> Account:
+    <span class="k">def</span> <span class="f">__init__</span>(self, name, balance, password):
+        self.name = name
+        self.balance = balance
+        self.password = password
+
+    <span class="k">def</span> <span class="f">deposit</span>(self, amount, password):
+        <span class="k">if</span> password != self.password <span class="k">or</span> amount &lt;= <span class="n">0</span>:
+            <span class="k">return</span> <span class="k">None</span>
+        self.balance = self.balance + amount
+        <span class="k">return</span> self.balance
+
+joe = <span class="f">Account</span>(<span class="s">&quot;Joe&quot;</span>, <span class="n">100</span>, <span class="s">&quot;soup&quot;</span>)
+<span class="f">print</span>(<span class="f">type</span>(joe), <span class="f">isinstance</span>(joe, Account))
+<span class="f">print</span>(<span class="f">vars</span>(joe))                       <span class="c"># the object&#x27;s own attributes</span>
+<span class="f">print</span>(joe.<span class="f">deposit</span>(<span class="n">50</span>, <span class="s">&quot;soup&quot;</span>))
+<span class="f">print</span>(Account.<span class="f">deposit</span>(joe, <span class="n">10</span>, <span class="s">&quot;soup&quot;</span>))  <span class="c"># the same call, spelled out</span></pre></div>
+      <div>
+        <div class="card"><h3>Instance</h3><p><code>joe = Account(...)</code> builds an <b>instance</b> of <code>Account</code>. "Object" and "instance" mean the same thing.</p></div>
+        <div class="card mt"><h3><code>vars(joe)</code></h3><p>Shows the object's own attributes as a dict. Handy when debugging.</p></div>
+        <div class="card yellow mt fragment"><h3>Predict the last line</h3><p><code>Account.deposit(joe, 10, "soup")</code> calls the method through the class and passes <code>joe</code> by hand. It prints <code>160</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: what is <code>self</code>? <span class="sub">Predict the print, then step through</span></h2>
+  <div class="content top">
+    <div class="demo" data-demo="names" data-preset="self"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Forgetting <code>self</code> <span class="sub">Run it and read the error message slowly</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code sm" data-run><span class="k">class</span> Account:
+    <span class="k">def</span> <span class="f">__init__</span>(self, name, balance):
+        self.name = name
+        self.balance = balance
+
+    <span class="k">def</span> <span class="f">deposit</span>(amount):              <span class="c"># self is missing</span>
+        self.balance = self.balance + amount
+
+joe = <span class="f">Account</span>(<span class="s">&quot;Joe&quot;</span>, <span class="n">100</span>)
+joe.<span class="f">deposit</span>(<span class="n">50</span>)</pre></div>
+      <div>
+        <div class="card"><h3>"2 were given"?</h3><p>We passed only <code>50</code>. The other argument is <code>joe</code>, the object before the dot, passed as the first parameter.</p></div>
+        <div class="card mt fragment"><h3>Two rules</h3><p>Every method starts with <code>self</code>. Every attribute is reached through <code>self.</code>; a bare <code>balance</code> is just a local variable.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check: where is the bug?</h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <div><pre class="code sm"><span class="k">class</span> Counter:
+    <span class="k">def</span> <span class="f">__init__</span>(self):
+        count = <span class="n">0</span>              <span class="c"># (1)</span>
+
+    <span class="k">def</span> <span class="f">tick</span>(self):
+        self.count += <span class="n">1</span>        <span class="c"># (2)</span>
+
+c = <span class="f">Counter</span>()                  <span class="c"># (3)</span>
+c.<span class="f">tick</span>()                       <span class="c"># (4)</span></pre></div>
+      <div class="poll">
+        <ol class="options">
+          <li class="correct fragment" data-step="2"><b>A</b>line (1)</li>
+          <li><b>B</b>line (2)</li>
+          <li><b>C</b>line (3)</li>
+          <li><b>D</b>line (4)</li>
+        </ol>
+        <p class="small muted mt fragment" data-step="1">The <b>error</b> appears at (2), during the call at (4): <code>AttributeError: 'Counter' object has no attribute 'count'</code>.</p>
+        <p class="small muted fragment" data-step="2">The <b>bug</b> is (1): <code>count = 0</code> makes a local variable that disappears when <code>__init__</code> ends. It should be <code>self.count = 0</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 2 ============================== -->
+<section class="slide divider" data-title="Many objects">
+  <p class="tagline">Independent instances, collections of objects, and an object that manages them</p>
+</section>
+
+<section class="slide">
+  <h2>Live demo: two instances, one class</h2>
+  <div class="content top">
+    <div class="demo" data-demo="names" data-preset="two"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Pitfall: state on the class is shared</h2>
+  <div class="content top">
+    <div class="demo" data-demo="names" data-preset="shared"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>A dict of objects <span class="sub">The account number is the key; the object carries everything else</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs" data-run><span class="k">class</span> Account:
+    <span class="k">def</span> <span class="f">__init__</span>(self, name, balance, password):
+        self.name = name
+        self.balance = balance
+        self.password = password
+
+    <span class="k">def</span> <span class="f">deposit</span>(self, amount, password):
+        <span class="k">if</span> password != self.password <span class="k">or</span> amount &lt;= <span class="n">0</span>:
+            <span class="k">return</span> <span class="k">None</span>
+        self.balance = self.balance + amount
+        <span class="k">return</span> self.balance
+
+accounts = {}                              <span class="c"># account number -&gt; Account</span>
+accounts[<span class="n">1</span>] = <span class="f">Account</span>(<span class="s">&quot;Joe&quot;</span>, <span class="n">100</span>, <span class="s">&quot;soup&quot;</span>)
+accounts[<span class="n">2</span>] = <span class="f">Account</span>(<span class="s">&quot;Mary&quot;</span>, <span class="n">12345</span>, <span class="s">&quot;nuts&quot;</span>)
+accounts[<span class="n">1</span>].<span class="f">deposit</span>(<span class="n">50</span>, <span class="s">&quot;soup&quot;</span>)
+
+<span class="k">for</span> number, account <span class="k">in</span> accounts.<span class="f">items</span>():
+    <span class="f">print</span>(number, account.name, account.balance)
+<span class="f">print</span>([a.name <span class="k">for</span> a <span class="k">in</span> accounts.<span class="f">values</span>() <span class="k">if</span> a.balance &gt; <span class="n">1000</span>])</pre></div>
+      <div>
+        <div class="card"><h3>Same patterns as Ch1</h3><p>Loops, comprehensions and <code>.items()</code> work on objects too: <code>account.balance</code> instead of <code>row["balance"]</code>.</p></div>
+        <div class="card mt fragment"><h3>No more parallel data</h3><p>One key finds one object, and that object holds the name, balance and password together.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>An object that manages objects <span class="sub">The Bank owns the accounts and the numbering</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs"><span class="k">from</span> account <span class="k">import</span> Account
+
+
+<span class="k">class</span> Bank:
+    <span class="k">def</span> <span class="f">__init__</span>(self, name):
+        self.name = name
+        self.accounts = {}          <span class="c"># account number -&gt; Account</span>
+        self.next_number = <span class="n">1</span>
+
+    <span class="k">def</span> <span class="f">open_account</span>(self, name, balance, password):
+        number = self.next_number
+        self.accounts[number] = <span class="f">Account</span>(name, balance, password)
+        self.next_number = self.next_number + <span class="n">1</span>
+        <span class="k">return</span> number
+
+    <span class="k">def</span> <span class="f">close_account</span>(self, number, password):
+        account = self.accounts.<span class="f">get</span>(number)
+        <span class="k">if</span> account <span class="k">is</span> <span class="k">None</span> <span class="k">or</span> password != account.password:
+            <span class="k">return</span> <span class="k">None</span>
+        del self.accounts[number]
+        <span class="k">return</span> account.balance</pre><div class="code-cap">code/ch02/bank.py (total_deposits not shown)</div></div>
+      <div>
+        <div class="card"><h3>One job each</h3><p><code>Account</code>: the rules for one account. <code>Bank</code>: which accounts exist and their numbers.</p></div>
+        <div class="card mt fragment"><h3>Using it</h3><pre class="run-out" style="max-height:none">CU Bank: 2 open, total 12495
+closing Mary&#x27;s account returns 12345
+CU Bank: 1 open, total 150</pre></div>
+        <div class="card yellow mt fragment"><h3>Notice</h3><p>No <code>input()</code> and no menu in either class. That is next.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 3 ============================== -->
+<section class="slide divider" data-title="Case study: CU Bank, v1 to OOP">
+  <p class="tagline">Five versions of one program: what each fixes, and what still hurts</p>
+</section>
+
+<section class="slide">
+  <h2>Five versions at a glance</h2>
+  <div class="content">
+    <table class="dt full compare">
+      <tr><th>Version</th><th>State lives in</th><th>Fixes</th><th>Still hurts</th></tr>
+      <tr><td>v1</td><td>3 globals</td><td>–</td><td>only one account</td></tr>
+      <tr class="fragment"><td>v3</td><td>3 globals per account</td><td>a second account</td><td>everything copied per account; <code>global</code> everywhere</td></tr>
+      <tr class="fragment"><td>v4</td><td>3 parallel lists</td><td>any number of accounts</td><td>the lists must stay in step by hand</td></tr>
+      <tr class="fragment"><td>v5</td><td>a list of dicts</td><td>each account's data in one record</td><td>functions separate from data; any code can change any key</td></tr>
+      <tr class="fragment"><td>OOP</td><td><code>Account</code> objects in a <code>Bank</code></td><td>rules written once and kept with the data; numbering in one place</td><td>attributes still open to anyone (Ch4); errors are <code>None</code> + print (Ch3)</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>v4: three lists that must agree <span class="sub">Account number i means position i in every list</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs" data-run>names = []
+balances = []
+passwords = []
+
+
+<span class="k">def</span> <span class="f">new_account</span>(name, balance, password):
+    names.<span class="f">append</span>(name)
+    balances.<span class="f">append</span>(balance)
+    passwords.<span class="f">append</span>(password)
+    <span class="k">return</span> <span class="f">len</span>(names) - <span class="n">1</span>
+
+
+joe = <span class="f">new_account</span>(<span class="s">&quot;Joe&quot;</span>, <span class="n">100</span>, <span class="s">&quot;soup&quot;</span>)
+mary = <span class="f">new_account</span>(<span class="s">&quot;Mary&quot;</span>, <span class="n">12345</span>, <span class="s">&quot;nuts&quot;</span>)
+ann = <span class="f">new_account</span>(<span class="s">&quot;Ann&quot;</span>, <span class="n">500</span>, <span class="s">&quot;tea&quot;</span>)
+
+del names[mary]          <span class="c"># close Mary&#x27;s account, but in one list only</span>
+<span class="f">print</span>(names[mary], balances[mary], passwords[mary])</pre></div>
+      <div>
+        <div class="card"><h3>Predict</h3><p>What does the last line print for account number <code>mary</code>?</p></div>
+        <div class="block alert mt fragment"><div class="block-title">Ann now owns Mary's money</div><div class="block-body small">It prints <code>Ann 12345 nuts</code>. One forgotten <code>del</code> shifted the names, so every account after Mary now has the wrong owner. No error.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>v5: one record per account, but no guard <span class="sub">A list of dicts keeps the data together</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs" data-run>accounts = []
+
+
+<span class="k">def</span> <span class="f">new_account</span>(name, balance, password):
+    accounts.<span class="f">append</span>({<span class="s">&quot;name&quot;</span>: name, <span class="s">&quot;balance&quot;</span>: balance, <span class="s">&quot;password&quot;</span>: password})
+    <span class="k">return</span> <span class="f">len</span>(accounts) - <span class="n">1</span>
+
+
+<span class="k">def</span> <span class="f">deposit</span>(account_number, amount, password):
+    account = accounts[account_number]
+    <span class="k">if</span> password != account[<span class="s">&quot;password&quot;</span>]:
+        <span class="f">print</span>(<span class="s">&quot;Incorrect password&quot;</span>)
+        <span class="k">return</span> <span class="k">None</span>
+    account[<span class="s">&quot;balance&quot;</span>] = account[<span class="s">&quot;balance&quot;</span>] + amount
+    <span class="k">return</span> account[<span class="s">&quot;balance&quot;</span>]
+
+
+joe = <span class="f">new_account</span>(<span class="s">&quot;Joe&quot;</span>, <span class="n">100</span>, <span class="s">&quot;soup&quot;</span>)
+<span class="f">print</span>(<span class="f">deposit</span>(joe, <span class="n">50</span>, <span class="s">&quot;soup&quot;</span>))
+
+accounts[joe][<span class="s">&quot;balence&quot;</span>] = 1_000_000    <span class="c"># a typo: no error, just a new key</span>
+accounts[joe][<span class="s">&quot;balance&quot;</span>] = -<span class="n">999</span>         <span class="c"># no password, no rules</span>
+<span class="f">print</span>(accounts[joe])</pre></div>
+      <div>
+        <div class="card"><h3>Better</h3><p>Deleting an account removes all its data at once.</p></div>
+        <div class="card yellow mt fragment"><h3>Still open</h3><p>A typo makes a new key silently. Any code can set any balance, so the password rule in <code>deposit</code> can be skipped.</p></div>
+        <div class="card blue mt fragment"><h3>Does a class fix this?</h3><p>Not yet: <code>joe.balence = 1_000_000</code> works on an object too. Ch4 (properties) and Ch5 (<code>__slots__</code>) close the gap.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Review a real textbook class <span class="sub">Kalb's <code>Bank.withdraw</code>: written to teach classes step by step, not as a final design</span></h2>
+  <div class="content top">
+    <div class="demo smells" data-demo="smells"><pre class="code sm"><span class="sm" data-smell="Takes no arguments: it asks the user itself, so a test must type"><span class="k">def</span> <span class="f">withdraw</span>(self):</span>
+  <span class="f">print</span>(<span class="s">&#x27;*** Withdraw ***&#x27;</span>)
+<span class="sm" data-smell="Same ask-number-and-password lines copied into deposit, balance, close">  userAccountNumber = <span class="f">input</span>(<span class="s">&#x27;Please enter your account number: &#x27;</span>)</span>
+<span class="sm" data-smell="int(&#x27;abc&#x27;) crashes the program (Ch3)">  userAccountNumber = <span class="f">int</span>(userAccountNumber)</span>
+<span class="sm" data-smell="camelCase and an o- prefix: not PEP 8">  userAmount = <span class="f">input</span>(<span class="s">&#x27;Please enter the amount to withdraw: &#x27;</span>)</span>
+  userAmount = <span class="f">int</span>(userAmount)
+  userAccountPassword = <span class="f">input</span>(<span class="s">&#x27;Please enter the password: &#x27;</span>)
+<span class="sm" data-smell="Unknown account number: KeyError crash">  oAccount = self.accountsDict[userAccountNumber]</span>
+<span class="sm" data-smell="None means &#x27;refused&#x27;: every caller must remember to check">  theBalance = oAccount.<span class="f">withdraw</span>(userAmount, userAccountPassword)</span>
+  <span class="k">if</span> theBalance <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
+<span class="sm" data-smell="Rules and printing mixed: nothing to assert on">    <span class="f">print</span>(<span class="s">&#x27;Withdrew:&#x27;</span>, userAmount)</span>
+    <span class="f">print</span>(<span class="s">&#x27;Your new balance is:&#x27;</span>, theBalance)</pre></div>
+    <div class="code-cap">Irv Kalb, <em>Object-Oriented Python</em> (No Starch Press, 2022), Listing 4-7, verbatim</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Refactor: rules in classes, input and output at the edge</h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div><div class="code-title"><span class="pill green">bank_menu.py</span> the only file that talks to the user</div><pre class="code xs"><span class="k">elif</span> action <span class="k">in</span> (<span class="s">&quot;d&quot;</span>, <span class="s">&quot;w&quot;</span>):
+    account = cu.accounts.<span class="f">get</span>(<span class="f">int</span>(<span class="f">input</span>(<span class="s">&quot;Account number: &quot;</span>)))
+    <span class="k">if</span> account <span class="k">is</span> <span class="k">None</span>:
+        <span class="f">print</span>(<span class="s">&quot;No such account&quot;</span>)
+        <span class="k">continue</span>
+    amount = <span class="f">int</span>(<span class="f">input</span>(<span class="s">&quot;Amount: &quot;</span>))
+    password = <span class="f">input</span>(<span class="s">&quot;Password: &quot;</span>)
+    method = account.deposit <span class="k">if</span> action == <span class="s">&quot;d&quot;</span> <span class="k">else</span> account.withdraw
+    balance = <span class="f">method</span>(amount, password)
+    <span class="k">if</span> balance <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>:
+        <span class="f">print</span>(<span class="s">&quot;New balance:&quot;</span>, balance)</pre></div>
+      <div>
+        <div class="card"><h3>The classes never call <code>input()</code></h3><p>So a test can call <code>account.withdraw(30, "soup")</code> and <code>assert</code> on the result. Lab 2 is graded exactly this way.</p></div>
+        <div class="card mt fragment"><h3>Same idea as Ch1</h3><p>Ch1 kept computing and printing apart; here the menu is the "printing" side.</p></div>
+        <div class="card yellow mt fragment"><h3>The None check stays</h3><p><code>if balance is not None</code> is easy to forget. Ch3 replaces it with exceptions.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The case study on one card</h2>
+  <div class="content">
+    <div class="review-card">
+      <div><h4>Smell</h4>Data for one account spread over parallel globals or lists; every function takes an account number and reaches into shared state.</div>
+      <div><h4>Why it hurts</h4>A second account doubled the code. One forgotten <code>del</code> gave Ann Mary's money. Nothing stops code from skipping the rules.</div>
+      <div><h4>Principle</h4>Keep state together with the behaviour that guards it. Write the rules once, for one object.</div>
+      <div><h4>Refactor</h4><code>Account</code> with <code>__init__</code>, <code>deposit</code>, <code>withdraw</code>; a <code>Bank</code> that owns a dict of accounts; the menu in its own file.</div>
+      <div><h4>Trade-off</h4>More ideas (<code>self</code>, classes vs instances). For one value in a 20-line script, a variable is fine.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 4 ============================== -->
+<section class="slide divider" data-title="Modelling from a spec">
+  <p class="tagline">Before writing a class, decide which classes you need</p>
+</section>
+
+<section class="slide">
+  <h2>Noun/verb analysis <span class="sub">Nouns suggest classes and attributes; verbs suggest methods</span></h2>
+  <div class="content">
+    <div class="spec marked">CU Eats lets a <span class="nn">customer</span> build an <span class="nn">order</span> from one <span class="nn">restaurant</span>.
+      Each <span class="nn">menu item</span> has a <span class="nn">name</span> and a <span class="nn">price</span>.
+      While the order is open, the customer can <span class="vb">add</span> an item with a <span class="nn">quantity</span>, <span class="vb">remove</span> an item,
+      and <span class="vb">see the total</span>: the sum of price × quantity plus a 15-baht <span class="nn">delivery fee</span>.
+      Once the customer <span class="vb">submits</span> the order it can no longer change.
+      A <span class="nn">rider</span> <span class="vb">picks up</span> a submitted order and <span class="vb">marks</span> it delivered.</div>
+    <div class="legend-inline"><span class="lnn">noun</span><span class="lvb">verb</span></div>
+    <table class="dt full mt fragment">
+      <tr><th>Class</th><th>Attributes</th><th>Methods</th><th>Left out</th></tr>
+      <tr><td><code>Order</code></td><td>items and quantities, status</td><td><code>add</code>, <code>remove</code>, <code>total</code>, <code>submit</code></td><td rowspan="3">customer, restaurant: not needed for these rules yet</td></tr>
+      <tr><td><code>MenuItem</code></td><td>name, price</td><td>–</td></tr>
+      <tr><td><code>Rider</code></td><td>name</td><td><code>pick_up</code>, <code>deliver</code></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>CRC cards: Class, Responsibilities, Collaborators <span class="sub">One index card per class; pairs, 4 minutes, not graded</span></h2>
+  <div class="content top">
+    <div class="crc">
+      <div class="crc-card"><h4>Order</h4><div class="crc-body"><div><b>Responsibilities</b><ul><li>know its items and quantities</li><li>add and remove items while open</li><li>compute its total</li><li>refuse changes once submitted</li><li>know its status</li></ul></div><div><b>Collaborators</b>MenuItem</div></div></div>
+      <div class="crc-card fragment"><h4>MenuItem</h4><div class="crc-body"><div><b>Responsibilities</b><ul><li>know its name</li><li>know its price</li></ul></div><div><b>Collaborators</b>–</div></div></div>
+      <div class="crc-card fragment"><h4>Rider</h4><div class="crc-body"><div><b>Responsibilities</b><ul><li>pick up a submitted order</li><li>mark it delivered</li></ul></div><div><b>Collaborators</b>Order</div></div></div>
+    </div>
+    <div class="think mt fragment">
+      <div class="label"><i data-icon="chat"></i> COMPARE WITH YOUR NEIGHBOUR · 4 MIN</div>
+      <p>Who sets the status to "delivered", <code>Rider</code> or <code>Order</code>? Who checks that the order was submitted?</p>
+      <div class="hint">A good answer: the Order owns its status and its rules; the Rider <em>asks</em> it (<code>order.mark_delivered()</code>).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CLOSE ============================== -->
+<section class="slide">
+  <h2>Learning check</h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card"><h3>(a)</h3><p><code>a = Account("A", 10, "p")</code>, then <code>b = a</code> and <code>b.deposit(5, "p")</code>. What is <code>a.balance</code>?</p>
+        <p class="answer fragment" data-step="2"><code>15</code>. <code>b = a</code> copies the reference: one object with two names (Ch1's aliasing).</p></div>
+      <div class="card"><h3>(b)</h3><p>Inside <code>withdraw</code> you wrote <code>balance = balance - amount</code>. What happens?</p>
+        <p class="answer fragment" data-step="2"><code>UnboundLocalError</code>: <code>balance</code> is a local name. Write <code>self.balance</code>.</p></div>
+      <div class="card"><h3>(c)</h3><p>Two members seem to share one list of loans. Name the likely bug.</p>
+        <p class="answer fragment" data-step="2"><code>loans = []</code> on the class (or as a default argument). Create it in <code>__init__</code>: <code>self.loans = []</code>.</p></div>
+    </div>
+    <div class="mt fragment" data-step="1"><span class="timer" data-minutes="3"></span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Key takeaways</h2>
+  <div class="content">
+    <ol class="steps done">
+      <li class="fragment">An object bundles state with the behaviour that guards it; the class writes the rules once.</li>
+      <li class="fragment"><code>self</code> is the object before the dot. Every attribute is reached through <code>self.</code></li>
+      <li class="fragment">Create per-object state in <code>__init__</code>; anything on the class is shared.</li>
+      <li class="fragment">Keep many objects in a list or dict, owned by a manager object. Keep <code>input()</code> and <code>print()</code> at the edges.</li>
+      <li class="fragment">Model before you code: nouns and verbs, then CRC cards.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Lab 2: implement classes from a spec <span class="sub">About 90 minutes, at your own pace, graded by the course grader</span></h2>
+  <div class="content top">
+    <div class="cols wide-right" style="align-items:start">
+      <div>
+        <p class="small">The spec is a faculty library that lends books to members. Read the whole spec first, then build the classes in order: each question uses the previous ones.</p>
+        <ol class="clean small mt">
+          <li>Keep the exact class, method and attribute names.</li>
+          <li>Methods <b>return</b> results (<code>True</code>/<code>False</code>, values). They never print or ask for input.</li>
+          <li>Tests build <b>two</b> objects and check that they don't share state.</li>
+        </ol>
+      </div>
+      <table class="dt full">
+        <tr><th>Q</th><th>Build</th><th>Practises</th></tr>
+        <tr><td>Q1</td><td><code>Book</code>: attributes, <code>available()</code></td><td><code>__init__</code>, defaults</td></tr>
+        <tr><td>Q2</td><td><code>Book.lend_copy()</code>, <code>return_copy()</code></td><td>methods that guard state</td></tr>
+        <tr><td>Q3</td><td><code>Member</code>: <code>loans</code>, <code>can_borrow()</code></td><td>independent instances</td></tr>
+        <tr><td>Q4</td><td><code>Library</code>: <code>add_book</code>, <code>register</code></td><td>a dict of objects, IDs</td></tr>
+        <tr><td>Q5</td><td><code>Library.lend</code>, <code>take_back</code></td><td>objects working together</td></tr>
+        <tr><td>Q6</td><td><code>available_titles</code>, <code>borrowers_of</code></td><td>queries over many objects</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Next week: errors, exceptions &amp; unit tests</h2>
+  <div class="content">
+    <div class="cols">
+      <div class="think"><div class="label"><i data-icon="chat"></i> TAKE HOME</div>
+        <p><code>withdraw</code> returns <code>None</code> and prints a message when it refuses. What happens when the caller forgets to check for <code>None</code>?</p>
+        <div class="hint">Try it: <code>new = acct.withdraw(10**9, "soup")</code>, then <code>new + 1</code>.</div></div>
+      <div class="card"><h3><i data-icon="code"></i> Code from today</h3><p><code>code/ch02/</code>: <code>bank_v1_one_account.py</code>, <code>bank_v3_two_accounts.py</code>, <code>bank_v4_parallel_lists.py</code>, <code>bank_v5_list_of_dicts.py</code>, <code>account.py</code>, <code>bank.py</code>, <code>bank_menu.py</code>.</p></div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/demos-oop.js"></script>
+<script src="assets/js/slides.js"></script>
+</body>
+</html>

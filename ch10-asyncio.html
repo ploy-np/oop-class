@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 10 · Concurrency II: asyncio &amp; Async APIs · 2147330</title>
+<link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body class="deck"
+      data-author="Asst Prof Dr Ploy N. Pratanwanich"
+      data-footer="2147330 · Programming Methodology · Ch 10"
+      data-pdf="pdf/ch10-asyncio.pdf"
+      data-home="index.html">
+<div class="stage">
+<script type="text/plain" id="fake-api">import asyncio
+import time
+
+LATENCY = 0.2      # seconds per request: a typical round trip to a web API
+
+NAMES = [&quot;bulbasaur&quot;, &quot;ivysaur&quot;, &quot;venusaur&quot;, &quot;charmander&quot;, &quot;charmeleon&quot;, &quot;charizard&quot;,
+         &quot;squirtle&quot;, &quot;wartortle&quot;, &quot;blastoise&quot;, &quot;caterpie&quot;, &quot;metapod&quot;, &quot;butterfree&quot;,
+         &quot;weedle&quot;, &quot;kakuna&quot;, &quot;beedrill&quot;, &quot;pidgey&quot;, &quot;pidgeotto&quot;, &quot;pidgeot&quot;,
+         &quot;rattata&quot;, &quot;raticate&quot;, &quot;spearow&quot;, &quot;fearow&quot;, &quot;ekans&quot;, &quot;arbok&quot;,
+         &quot;pikachu&quot;, &quot;raichu&quot;, &quot;sandshrew&quot;, &quot;sandslash&quot;, &quot;nidoran-f&quot;, &quot;nidorina&quot;]
+TYPES = {1: &quot;grass poison&quot;, 2: &quot;grass poison&quot;, 3: &quot;grass poison&quot;, 4: &quot;fire&quot;, 5: &quot;fire&quot;, 6: &quot;fire flying&quot;,
+         7: &quot;water&quot;, 8: &quot;water&quot;, 9: &quot;water&quot;, 10: &quot;bug&quot;, 11: &quot;bug&quot;, 12: &quot;bug flying&quot;, 13: &quot;bug poison&quot;,
+         14: &quot;bug poison&quot;, 15: &quot;bug poison&quot;, 16: &quot;normal flying&quot;, 17: &quot;normal flying&quot;, 18: &quot;normal flying&quot;,
+         19: &quot;normal&quot;, 20: &quot;normal&quot;, 21: &quot;normal flying&quot;, 22: &quot;normal flying&quot;, 23: &quot;poison&quot;, 24: &quot;poison&quot;,
+         25: &quot;electric&quot;, 26: &quot;electric&quot;, 27: &quot;ground&quot;, 28: &quot;ground&quot;, 29: &quot;poison&quot;, 30: &quot;poison&quot;}
+SIZE = {1: (7, 69), 2: (10, 130), 3: (20, 1000), 4: (6, 85), 5: (11, 190), 6: (17, 905), 7: (5, 90),
+        8: (10, 225), 9: (16, 855), 10: (3, 29), 11: (7, 99), 12: (11, 320), 13: (3, 32), 14: (6, 100),
+        15: (10, 295), 16: (3, 18), 17: (11, 300), 18: (15, 395), 19: (3, 35), 20: (7, 185), 21: (3, 20),
+        22: (12, 380), 23: (20, 69), 24: (35, 650), 25: (4, 60), 26: (8, 300), 27: (6, 120), 28: (10, 295),
+        29: (4, 70), 30: (8, 200)}                       # (height in decimetres, weight in hectograms)
+
+
+def pokemon_json(key):
+    &quot;&quot;&quot;PokéAPI&#x27;s JSON for one Pokémon, by id or name (only the fields we use). LookupError if none.&quot;&quot;&quot;
+    pid = key if isinstance(key, int) else NAMES.index(key) + 1 if key in NAMES else 0
+    if not 1 &lt;= pid &lt;= len(NAMES):
+        raise LookupError(f&quot;404 Not Found: pokemon/{key}&quot;)
+    height, weight = SIZE[pid]
+    return {&quot;id&quot;: pid, &quot;name&quot;: NAMES[pid - 1], &quot;height&quot;: height, &quot;weight&quot;: weight,
+            &quot;types&quot;: [{&quot;slot&quot;: i + 1, &quot;type&quot;: {&quot;name&quot;: t}} for i, t in enumerate(TYPES[pid].split())]}
+
+
+def get_pokemon(key, latency=LATENCY):
+    &quot;&quot;&quot;Blocking, like requests.get(url).json(): the whole thread waits.&quot;&quot;&quot;
+    time.sleep(latency)
+    return pokemon_json(key)
+
+
+async def aget_pokemon(key, latency=LATENCY):
+    &quot;&quot;&quot;Non-blocking, like (await client.get(url)).json() with httpx: only this coroutine waits.&quot;&quot;&quot;
+    await asyncio.sleep(latency)
+    return pokemon_json(key)</script>
+
+<!-- ============================== TITLE ============================== -->
+<section class="slide title-slide">
+  <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
+  <div class="title-block">
+    <div class="kicker">2147330 Programming Methodology · Chapter 10 · Week 12</div>
+    <h1>Concurrency II: asyncio &amp; Async APIs</h1>
+    <div class="subtitle">One thread, many waits: coroutines take turns at every <code>await</code></div>
+    <div class="rule"></div>
+    <div class="author">Asst Prof Dr Ploy N. Pratanwanich</div>
+    <div class="institute">Department of Mathematics and Computer Science, Faculty of Science, Chulalongkorn University</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>By the end of today you can…</h2>
+  <div class="content">
+    <ol class="steps">
+      <li><span>write <b>coroutines</b> with <code>async def</code> and <code>await</code>, and explain what the <b>event loop</b> does between them;</span></li>
+      <li><span>spot the two classic bugs: a forgotten <code>await</code>, and a <b>blocking call</b> inside a coroutine;</span></li>
+      <li><span>run many coroutines at once with <code>gather</code> and <code>TaskGroup</code>, and handle errors, <b>timeouts</b> and <b>cancellation</b>;</span></li>
+      <li><span>respect a server's limits with a <b>Semaphore</b>, and call a web API with <code>httpx.AsyncClient</code>;</span></li>
+      <li><span>keep a <b>game loop</b> smooth while it waits for the network, and choose your project's concurrency or API feature.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== HOOK ============================== -->
+<section class="slide">
+  <h2>30 Pokémon, third time <span class="sub">Ch9 made it fast with 30 threads. Today: the same speed with <b>one</b> thread</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
+      <div><pre class="code xxs"><span class="k">def</span> <span class="f">one_at_a_time</span>():
+    <span class="k">return</span> [<span class="f">get_pokemon</span>(i) <span class="k">for</span> i <span class="k">in</span> IDS]
+
+
+<span class="k">def</span> <span class="f">thirty_threads</span>():
+    found = [<span class="k">None</span>] * <span class="n">30</span>
+    <span class="k">def</span> <span class="f">fetch</span>(i):
+        found[i - <span class="n">1</span>] = <span class="f">get_pokemon</span>(i)
+    threads = [threading.<span class="f">Thread</span>(target=fetch, args=(i,)) <span class="k">for</span> i <span class="k">in</span> IDS]
+    <span class="k">for</span> t <span class="k">in</span> threads:
+        t.<span class="f">start</span>()
+    <span class="k">for</span> t <span class="k">in</span> threads:
+        t.<span class="f">join</span>()
+    <span class="k">return</span> found
+
+
+<span class="k">async</span> <span class="k">def</span> <span class="f">one_thread_asyncio</span>():
+    <span class="k">return</span> <span class="k">await</span> asyncio.<span class="f">gather</span>(*(<span class="f">aget_pokemon</span>(i) <span class="k">for</span> i <span class="k">in</span> IDS))</pre><div class="code-cap">code/ch10/hook.py (the timing helper is in the file)</div></div>
+      <div>
+        <div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:13px">one at a time         30 Pokémon in 6.21 s
+30 threads (Ch9)      30 Pokémon in 0.21 s
+asyncio, one thread   30 Pokémon in 0.21 s</pre>
+        <div class="think mt"><div class="label"><i data-icon="chat"></i> THINK · 1 MIN</div>
+          <p class="small">Threads already work. Why would anyone want another way? Think about 3,000 requests, and Ch9's lost update.</p></div>
+        <p class="answer fragment small">Each thread costs memory and OS scheduling, and threads can be switched <b>at any line</b>, so shared data needs locks. A coroutine is a small Python object, and it can only be switched at an <code>await</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Threads vs asyncio <span class="sub">Both are for waiting (I/O-bound work). Neither makes the CPU faster (Ch9: processes)</span></h2>
+  <div class="content">
+    <table class="dt full compare">
+      <tr><th></th><th>Threads (Ch9)</th><th>asyncio (today)</th></tr>
+      <tr><td><b>Who switches?</b></td><td>The operating system, <b>at any moment</b> (preemptive)</td><td>Your code, <b>only at</b> <code>await</code> (cooperative)</td></tr>
+      <tr class="fragment"><td><b>Cost of one more</b></td><td>An OS thread with its own stack: hundreds are fine, 10,000 hurt</td><td>A small Python object: 10,000 waiting coroutines are fine</td></tr>
+      <tr class="fragment"><td><b>Shared data</b></td><td>Races between any two lines; you need locks</td><td>No switch between two <code>await</code>s, so far fewer races</td></tr>
+      <tr class="fragment"><td><b>Libraries</b></td><td>Any code works: <code>requests</code>, <code>time.sleep</code></td><td>Waits must be async: <code>httpx</code>, <code>asyncio.sleep</code>. One blocking call stops everyone</td></tr>
+    </table>
+    <div class="block info mt fragment"><div class="block-title">Rule of thumb</div><div class="block-body">A few slow calls inside ordinary code: a thread or a thread pool. Many network calls, timeouts, cancelling: <b>asyncio</b>. Heavy computation: processes.</div></div>
+  </div>
+</section>
+
+<!-- ============================== PART 1 ============================== -->
+<section class="slide divider" data-title="Coroutines and the event loop">
+  <p class="tagline">async def, await, and one loop that runs whoever is ready</p>
+</section>
+
+<section class="slide">
+  <h2><code>async def</code> and <code>await</code> <span class="sub">Calling a coroutine function runs nothing: it builds a coroutine object</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xs" data-run data-setup="fake-api"><span class="k">import</span> asyncio
+
+
+<span class="k">async</span> <span class="k">def</span> <span class="f">describe</span>(pokemon_id):
+    data = <span class="k">await</span> <span class="f">aget_pokemon</span>(pokemon_id)    <span class="c"># pause; others may run</span>
+    <span class="k">return</span> <span class="s">f&quot;#{data[&#x27;id&#x27;]} {data[&#x27;name&#x27;]}&quot;</span>
+
+
+c = <span class="f">describe</span>(<span class="n">25</span>)                         <span class="c"># nothing has run yet</span>
+<span class="f">print</span>(<span class="f">type</span>(c).__name__)
+<span class="f">print</span>(<span class="k">await</span> c)                           <span class="c"># a cell may await directly</span></pre>
+        <p class="small muted mt">The script <code>coroutines.py</code> ends with <code>asyncio.run(c)</code>; this box can use <code>await c</code> directly (more on that in the Lab 5 brief).</p></div>
+      <div>
+        <ul class="clean small">
+          <li class="fragment"><code>async def</code>: a function that can <b>pause</b>.</li>
+          <li class="fragment"><code>await x</code>: "pause me until <code>x</code> is done; run others meanwhile". Only allowed inside <code>async def</code>.</li>
+          <li class="fragment"><code>asyncio.run(main())</code>: start the event loop, run <code>main</code> to the end, stop the loop. Once, at the top of a script.</li>
+        </ul>
+        <div class="code-title mt fragment" data-step="4">Forgot the <code>await</code> (forgot_await.py)</div>
+        <div class="fragment" data-step="4"><pre class="code xxs"><span class="k">async</span> <span class="k">def</span> <span class="f">describe</span>(pokemon_id):
+    data = <span class="f">aget_pokemon</span>(pokemon_id)          <span class="c"># forgot await</span>
+    <span class="k">return</span> <span class="s">f&quot;#{data[&#x27;id&#x27;]} {data[&#x27;name&#x27;]}&quot;</span>
+
+
+<span class="f">print</span>(asyncio.<span class="f">run</span>(<span class="f">describe</span>(<span class="n">25</span>)))</pre><pre class="run-out" style="max-height:none;font-size:11.5px">TypeError: &#x27;coroutine&#x27; object is not subscriptable
+sys:1: RuntimeWarning: coroutine &#x27;aget_pokemon&#x27; was never awaited</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Taking turns <span class="sub">Two coroutines, one thread: each <code>await</code> lets the other run</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xxs" data-run><span class="k">import</span> asyncio
+<span class="k">import</span> time
+
+T0 = time.<span class="f">perf_counter</span>()
+
+
+<span class="k">def</span> <span class="f">log</span>(msg):
+    <span class="f">print</span>(<span class="s">f&quot;{time.perf_counter() - T0:4.2f} s  {msg}&quot;</span>)
+
+
+<span class="k">async</span> <span class="k">def</span> <span class="f">job</span>(name, steps, pause):
+    <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, steps + <span class="n">1</span>):
+        <span class="f">log</span>(<span class="s">f&quot;{name}: step {i}, then wait&quot;</span>)
+        <span class="k">await</span> asyncio.<span class="f">sleep</span>(pause)           <span class="c"># &quot;wake me later&quot;; others run now</span>
+    <span class="f">log</span>(<span class="s">f&quot;{name}: done&quot;</span>)
+
+
+<span class="k">async</span> <span class="k">def</span> <span class="f">main</span>():
+    <span class="k">await</span> asyncio.<span class="f">gather</span>(<span class="f">job</span>(<span class="s">&quot;sprites&quot;</span>, <span class="n">3</span>, <span class="n">0.10</span>), <span class="f">job</span>(<span class="s">&quot;sounds&quot;</span>, <span class="n">2</span>, <span class="n">0.25</span>))
+
+
+<span class="k">await</span> <span class="f">main</span>()</pre></div>
+      <div>
+        <div class="code-title">output (python interleave.py)</div><pre class="run-out" style="max-height:none;font-size:13px">0.00 s  sprites: step 1, then wait
+0.00 s  sounds: step 1, then wait
+0.10 s  sprites: step 2, then wait
+0.20 s  sprites: step 3, then wait
+0.25 s  sounds: step 2, then wait
+0.31 s  sprites: done
+0.50 s  sounds: done</pre>
+        <div class="think mt"><div class="label"><i data-icon="chat"></i> THINK</div>
+          <p class="small">Sprites needs 0.3 s alone and sounds 0.5 s. Why is the total 0.5 s, not 0.8 s?</p></div>
+        <p class="answer fragment small">While one sleeps, the loop runs the other. The total is the longest job. Change <code>asyncio.sleep</code> to <code>time.sleep</code> and run it again: 0.8 s.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The event loop is a game loop <span class="sub">Ch7's loop polls events and runs handlers. asyncio's loop does the same with coroutines</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div><div class="code-title">pygame (Ch7)</div>
+<pre class="code xs"><span class="k">while</span> running:
+    <span class="k">for</span> event <span class="k">in</span> pygame.event.<span class="f">get</span>():   <span class="c"># what happened?</span>
+        <span class="f">handle</span>(event)                 <span class="c"># run its handler</span>
+    <span class="f">update</span>(); <span class="f">draw</span>()
+    clock.<span class="f">tick</span>(<span class="n">60</span>)                  <span class="c"># sleep until next frame</span></pre></div>
+      <div><div class="code-title">asyncio, in spirit (simplified)</div>
+<pre class="code xs"><span class="k">while</span> tasks_left:
+    <span class="k">for</span> task <span class="k">in</span> <span class="f">ready_tasks</span>():        <span class="c"># whose wait is over?</span>
+        task.<span class="f">step</span>()                   <span class="c"># run it to its next await</span>
+    <span class="f">sleep_until</span>(<span class="f">next_timer_or_io</span>())  <span class="c"># nothing ready: wait</span></pre></div>
+    </div>
+    <ul class="clean mt">
+      <li class="fragment">Both loops run <b>one thing at a time</b>, very fast, and never wait for one particular thing.</li>
+      <li class="fragment">Both have the <b>same rule</b>: a handler or a coroutine that blocks stops <b>everything</b>.</li>
+      <li class="fragment">An <code>await</code> is a coroutine saying "I'm waiting: take the thread back", just as a handler returns to the game loop.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: three tasks on one loop</h2>
+  <div class="content top">
+    <div class="demo" data-demo="async"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The #1 asyncio bug: a blocking call <span class="sub">Ten requests, gathered. Only the inside of the coroutine differs</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
+      <div><pre class="code xs"><span class="k">async</span> <span class="k">def</span> <span class="f">bad</span>(i):
+    <span class="k">return</span> <span class="f">get_pokemon</span>(i)                          <span class="c"># time.sleep inside: blocks</span>
+
+
+<span class="k">async</span> <span class="k">def</span> <span class="f">fixed</span>(i):
+    <span class="k">return</span> <span class="k">await</span> asyncio.<span class="f">to_thread</span>(get_pokemon, i) <span class="c"># runs in a thread</span>
+
+
+<span class="k">async</span> <span class="k">def</span> <span class="f">good</span>(i):
+    <span class="k">return</span> <span class="k">await</span> <span class="f">aget_pokemon</span>(i)                   <span class="c"># truly async</span></pre><div class="code-cap">code/ch10/blocking.py</div>
+        <div class="code-title mt">output</div><pre class="run-out" style="max-height:none;font-size:13px">bad    10 calls in 2.05 s
+fixed  10 calls in 0.22 s
+good   10 calls in 0.20 s</pre></div>
+      <div>
+        <table class="dt full" style="font-size:15px">
+          <tr><th>Blocks the loop</th><th>Use instead</th></tr>
+          <tr><td><code>time.sleep(s)</code></td><td><code>await asyncio.sleep(s)</code></td></tr>
+          <tr><td><code>requests.get(url)</code></td><td><code>await client.get(url)</code> (httpx)</td></tr>
+          <tr><td><code>open(...).read()</code> of a big file, a slow library</td><td><code>await asyncio.to_thread(f, ...)</code></td></tr>
+          <tr><td>a long computation</td><td>a process pool (Ch9)</td></tr>
+        </table>
+        <p class="small mt fragment"><code>async def</code> alone makes nothing concurrent. Only an <code>await</code> on something truly asynchronous gives the thread back.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 2 ============================== -->
+<section class="slide divider" data-title="gather, TaskGroup, timeouts">
+  <p class="tagline">Start many, wait for all, and decide what happens when one fails or hangs</p>
+</section>
+
+<section class="slide">
+  <h2>Two awaits are still one after the other <span class="sub">Concurrency needs the tasks to <b>start</b> before you wait</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
+      <div><pre class="code xxs" data-run data-setup="fake-api"><span class="k">import</span> asyncio
+<span class="k">import</span> time
+
+
+<span class="k">async</span> <span class="k">def</span> <span class="f">main</span>():
+    t0 = time.<span class="f">perf_counter</span>()
+    a = <span class="k">await</span> <span class="f">aget_pokemon</span>(<span class="n">25</span>)
+    b = <span class="k">await</span> <span class="f">aget_pokemon</span>(<span class="n">1</span>)
+    <span class="f">print</span>(<span class="s">f&quot;await, await   {time.perf_counter() - t0:.2f} s&quot;</span>)
+
+    t0 = time.<span class="f">perf_counter</span>()
+    a, b = <span class="k">await</span> asyncio.<span class="f">gather</span>(<span class="f">aget_pokemon</span>(<span class="n">25</span>), <span class="f">aget_pokemon</span>(<span class="n">1</span>))
+    <span class="f">print</span>(<span class="s">f&quot;gather         {time.perf_counter() - t0:.2f} s&quot;</span>)
+
+    t0 = time.<span class="f">perf_counter</span>()
+    ta = asyncio.<span class="f">create_task</span>(<span class="f">aget_pokemon</span>(<span class="n">25</span>))   <span class="c"># starts now</span>
+    tb = asyncio.<span class="f">create_task</span>(<span class="f">aget_pokemon</span>(<span class="n">1</span>))    <span class="c"># starts now</span>
+    a, b = <span class="k">await</span> ta, <span class="k">await</span> tb
+    <span class="f">print</span>(<span class="s">f&quot;create_task    {time.perf_counter() - t0:.2f} s&quot;</span>)
+
+
+<span class="k">await</span> <span class="f">main</span>()</pre></div>
+      <div>
+        <div class="code-title">output (python gather_demo.py)</div><pre class="run-out" style="max-height:none;font-size:13px">await, await   0.40 s
+gather         0.20 s
+create_task    0.20 s</pre>
+        <ul class="clean small mt">
+          <li class="fragment"><code>await f()</code>: start <b>and</b> wait.</li>
+          <li class="fragment"><code>asyncio.create_task(f())</code>: start now, in the background; <code>await</code> the task later.</li>
+          <li class="fragment"><code>gather(f(), g())</code>: start all, wait for all, results <b>in the order given</b>.</li>
+        </ul>
+        <p class="small muted mt fragment">Same trap in a list: <code>[await fetch(i) for i in ids]</code> runs them one by one.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>When one request fails <span class="sub">Three requests; #999 doesn't exist (404); #1 is the slowest</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xxs"><span class="k">async</span> <span class="k">def</span> <span class="f">fetch</span>(pokemon_id, latency):
+    <span class="k">try</span>:
+        data = <span class="k">await</span> <span class="f">aget_pokemon</span>(pokemon_id, latency)
+        <span class="f">print</span>(<span class="s">f&quot;   {pokemon_id}: ok&quot;</span>)
+        <span class="k">return</span> data[<span class="s">&quot;name&quot;</span>]
+    <span class="k">except</span> asyncio.CancelledError:
+        <span class="f">print</span>(<span class="s">f&quot;   {pokemon_id}: cancelled&quot;</span>)
+        <span class="k">raise</span></pre><div class="mt"><pre class="code xxs"><span class="k">async</span> <span class="k">def</span> <span class="f">main</span>():
+    <span class="f">print</span>(<span class="s">&quot;gather&quot;</span>)
+    <span class="k">try</span>:
+        <span class="k">await</span> asyncio.<span class="f">gather</span>(*(<span class="f">fetch</span>(i, s) <span class="k">for</span> i, s <span class="k">in</span> JOBS))
+    <span class="k">except</span> LookupError <span class="k">as</span> e:
+        <span class="f">print</span>(<span class="s">&quot;   caught:&quot;</span>, e)
+    <span class="k">await</span> asyncio.<span class="f">sleep</span>(<span class="n">0.4</span>)                       <span class="c"># ...but #1 was never stopped</span>
+
+    <span class="f">print</span>(<span class="s">&quot;gather(return_exceptions=True)&quot;</span>)
+    jobs = [<span class="f">fetch</span>(i, s) <span class="k">for</span> i, s <span class="k">in</span> JOBS]
+    <span class="f">print</span>(<span class="s">&quot;  &quot;</span>, <span class="k">await</span> asyncio.<span class="f">gather</span>(*jobs, return_exceptions=<span class="k">True</span>))
+
+    <span class="f">print</span>(<span class="s">&quot;TaskGroup&quot;</span>)
+    <span class="k">try</span>:
+        <span class="k">async</span> <span class="k">with</span> asyncio.<span class="f">TaskGroup</span>() <span class="k">as</span> tg:
+            <span class="k">for</span> i, s <span class="k">in</span> JOBS:
+                tg.<span class="f">create_task</span>(<span class="f">fetch</span>(i, s))
+    <span class="k">except</span>* LookupError <span class="k">as</span> group:
+        <span class="f">print</span>(<span class="s">&quot;   caught&quot;</span>, group.exceptions)</pre></div><div class="code-cap">code/ch10/errors.py</div></div>
+      <div>
+        <div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:12px">gather
+   25: ok
+   caught: 404 Not Found: pokemon/999
+   1: ok
+gather(return_exceptions=True)
+   25: ok
+   1: ok
+   [&#x27;pikachu&#x27;, LookupError(&#x27;404 Not Found: pokemon/999&#x27;), &#x27;bulbasaur&#x27;]
+TaskGroup
+   25: ok
+   1: cancelled
+   caught (LookupError(&#x27;404 Not Found: pokemon/999&#x27;),)</pre>
+        <table class="dt full mt" style="font-size:14px">
+          <tr><th></th><th>others keep running?</th><th>you get</th></tr>
+          <tr class="fragment"><td><code>gather</code></td><td>yes, unwatched</td><td>the first exception</td></tr>
+          <tr class="fragment"><td><code>return_exceptions=True</code></td><td>yes</td><td>results and errors in one list</td></tr>
+          <tr class="fragment"><td><code>TaskGroup</code> (3.11+)</td><td><b>no: cancelled</b></td><td>an <code>ExceptionGroup</code>; catch with <code>except*</code></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Timeouts and cancellation <span class="sub">A slow server, and a player who presses Esc</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xxs"><span class="k">async</span> <span class="k">def</span> <span class="f">save_game</span>():
+    <span class="k">try</span>:
+        <span class="f">print</span>(<span class="s">&quot;   saving...&quot;</span>)
+        <span class="k">await</span> asyncio.<span class="f">sleep</span>(<span class="n">5</span>)                   <span class="c"># a long write</span>
+        <span class="f">print</span>(<span class="s">&quot;   saved&quot;</span>)
+    <span class="k">finally</span>:
+        <span class="f">print</span>(<span class="s">&quot;   finally: close the file&quot;</span>)      <span class="c"># runs even when cancelled</span>
+
+
+<span class="k">async</span> <span class="k">def</span> <span class="f">main</span>():
+    t0 = time.<span class="f">perf_counter</span>()
+    <span class="k">try</span>:
+        <span class="k">async</span> <span class="k">with</span> asyncio.<span class="f">timeout</span>(<span class="n">0.5</span>):
+            <span class="k">await</span> <span class="f">aget_pokemon</span>(<span class="n">25</span>, latency=<span class="n">3.0</span>)  <span class="c"># a very slow server</span>
+    <span class="k">except</span> TimeoutError:
+        <span class="f">print</span>(<span class="s">f&quot;timeout: gave up after {time.perf_counter() - t0:.1f} s&quot;</span>)
+
+    task = asyncio.<span class="f">create_task</span>(<span class="f">save_game</span>())
+    <span class="k">await</span> asyncio.<span class="f">sleep</span>(<span class="n">0.1</span>)
+    task.<span class="f">cancel</span>()                                <span class="c"># e.g. the player pressed Esc</span>
+    <span class="k">try</span>:
+        <span class="k">await</span> task
+    <span class="k">except</span> asyncio.CancelledError:
+        <span class="f">print</span>(<span class="s">&quot;cancelled:&quot;</span>, task.<span class="f">cancelled</span>())</pre><div class="code-cap">code/ch10/timeouts.py</div></div>
+      <div>
+        <div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:13px">timeout: gave up after 0.5 s
+   saving...
+   finally: close the file
+cancelled: True</pre>
+        <ul class="clean small mt">
+          <li class="fragment"><code>async with asyncio.timeout(s)</code> cancels what is inside after <code>s</code> seconds, then raises <code>TimeoutError</code> (older code: <code>asyncio.wait_for</code>).</li>
+          <li class="fragment"><code>task.cancel()</code> raises <code>CancelledError</code> <b>inside</b> the task, at its current <code>await</code>. <code>finally</code> still runs.</li>
+          <li class="fragment"><b>Never swallow</b> <code>CancelledError</code>: if you catch it, <code>raise</code> it again (as <code>fetch</code> did on the last slide).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Check yourself</h2>
+  <div class="content">
+    <div class="cols">
+      <div class="poll">
+        <p class="small"><b>A Pokédex screen loads 30 entries. If one fails, show the other 29 with a "?" card.</b> Which do you use?</p>
+        <ol class="options">
+          <li><b>A</b><code>gather(...)</code></li>
+          <li class="correct fragment" data-step="1"><b>B</b><code>gather(..., return_exceptions=True)</code></li>
+          <li><b>C</b><code>TaskGroup</code></li>
+        </ol>
+      </div>
+      <div class="poll">
+        <p class="small"><b>A save must write three files, all or nothing; if one fails, stop the others.</b> Which do you use?</p>
+        <ol class="options">
+          <li><b>A</b><code>gather(...)</code></li>
+          <li><b>B</b><code>gather(..., return_exceptions=True)</code></li>
+          <li class="correct fragment" data-step="1"><b>C</b><code>TaskGroup</code></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 3 ============================== -->
+<section class="slide divider" data-title="Semaphores and httpx">
+  <p class="tagline">Be fast, but be polite: at most N requests at a time</p>
+</section>
+
+<section class="slide">
+  <h2>A Semaphore: at most N at a time <span class="sub">30 at once is fastest, until the server answers 429 Too Many Requests</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xxs" data-run data-setup="fake-api"><span class="k">import</span> asyncio
+<span class="k">import</span> time
+
+
+<span class="k">class</span> PoliteFetcher:
+    <span class="k">def</span> <span class="f">__init__</span>(self, limit):
+        self._sem = asyncio.<span class="f">Semaphore</span>(limit)
+        self.in_flight = self.peak = <span class="n">0</span>
+
+    <span class="k">async</span> <span class="k">def</span> <span class="f">get</span>(self, pokemon_id):
+        <span class="k">async</span> <span class="k">with</span> self._sem:                <span class="c"># waits while `limit` run</span>
+            self.in_flight += <span class="n">1</span>
+            self.peak = <span class="f">max</span>(self.peak, self.in_flight)
+            <span class="k">try</span>:
+                <span class="k">return</span> <span class="k">await</span> <span class="f">aget_pokemon</span>(pokemon_id)
+            <span class="k">finally</span>:
+                self.in_flight -= <span class="n">1</span>
+
+
+<span class="k">async</span> <span class="k">def</span> <span class="f">main</span>(limit):
+    fetcher = <span class="f">PoliteFetcher</span>(limit)
+    t0 = time.<span class="f">perf_counter</span>()
+    <span class="k">await</span> asyncio.<span class="f">gather</span>(*(fetcher.<span class="f">get</span>(i) <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, <span class="n">31</span>)))
+    t = time.<span class="f">perf_counter</span>() - t0
+    <span class="f">print</span>(<span class="s">f&quot;limit {limit:&gt;2}: peak {fetcher.peak:&gt;2} in flight, {t:.2f} s&quot;</span>)
+
+
+<span class="k">for</span> limit <span class="k">in</span> (<span class="n">5</span>, <span class="n">30</span>):                    <span class="c"># limit 1 takes 6 s</span>
+    <span class="k">await</span> <span class="f">main</span>(limit)</pre></div>
+      <div>
+        <div class="code-title">output (python semaphore.py)</div><pre class="run-out" style="max-height:none;font-size:12.5px">limit  1: peak  1 in flight, 6.06 s
+limit  5: peak  5 in flight, 1.21 s
+limit 30: peak 30 in flight, 0.20 s</pre>
+        <div class="think mt"><div class="label"><i data-icon="chat"></i> THINK</div>
+          <p class="small">30 coroutines change <code>self.in_flight</code>. In Ch9 that needed a Lock. Why not here?</p></div>
+        <p class="answer fragment small">Coroutines only switch at an <code>await</code>, and there is none between reading and writing <code>in_flight</code>. Put an <code>await</code> in the middle and the race is back.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: choose the limit</h2>
+  <div class="content top">
+    <div class="demo" data-demo="sem"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Ch8's client, async <span class="sub">Same Pokemon objects, same errors; <code>httpx.AsyncClient</code> instead of <code>requests</code></span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)">
+      <div><pre class="code xxs"><span class="k">class</span> AsyncPokeClient:
+    BASE_URL = <span class="s">&quot;https://pokeapi.co/api/v2&quot;</span>
+
+    <span class="k">def</span> <span class="f">__init__</span>(self, http: httpx.AsyncClient, *, limit=<span class="n">5</span>):
+        self._http = http                    <span class="c"># injected: a fake in tests</span>
+        self._sem = asyncio.<span class="f">Semaphore</span>(limit) <span class="c"># at most `limit` in flight</span>
+
+    <span class="k">async</span> <span class="k">def</span> <span class="f">pokemon</span>(self, name_or_id):
+        key = <span class="f">str</span>(name_or_id).<span class="f">strip</span>().<span class="f">lower</span>()
+        <span class="k">try</span>:
+            <span class="k">async</span> <span class="k">with</span> self._sem:
+                r = <span class="k">await</span> self._http.<span class="f">get</span>(<span class="s">f&quot;{self.BASE_URL}/pokemon/{key}&quot;</span>)
+        <span class="k">except</span> httpx.TransportError <span class="k">as</span> e:    <span class="c"># no connection, timeout</span>
+            <span class="k">raise</span> <span class="f">PokeError</span>(<span class="s">f&quot;cannot reach PokéAPI: {type(e).__name__}&quot;</span>) <span class="k">from</span> e
+        <span class="k">if</span> r.status_code == <span class="n">404</span>:
+            <span class="k">raise</span> <span class="f">PokemonNotFound</span>(key)
+        <span class="k">if</span> r.status_code != <span class="n">200</span>:
+            <span class="k">raise</span> <span class="f">PokeError</span>(<span class="s">f&quot;PokéAPI answered {r.status_code}&quot;</span>)
+        <span class="k">return</span> self.<span class="f">_to_pokemon</span>(r.<span class="f">json</span>())
+
+    <span class="k">async</span> <span class="k">def</span> <span class="f">many</span>(self, keys):
+        <span class="k">return</span> <span class="k">await</span> asyncio.<span class="f">gather</span>(*(self.<span class="f">pokemon</span>(k) <span class="k">for</span> k <span class="k">in</span> keys))
+
+
+<span class="k">async</span> <span class="k">def</span> <span class="f">main</span>(keys):
+    <span class="k">async</span> <span class="k">with</span> httpx.<span class="f">AsyncClient</span>(timeout=<span class="n">5.0</span>) <span class="k">as</span> http:
+        client = <span class="f">AsyncPokeClient</span>(http, limit=<span class="n">5</span>)
+        <span class="k">for</span> p <span class="k">in</span> <span class="k">await</span> client.<span class="f">many</span>(keys):
+            <span class="f">print</span>(p)</pre><div class="code-cap">code/ch10/poke_async.py (Pokemon, PokeError, PokemonNotFound and <code>_to_pokemon</code> are Ch8's)</div></div>
+      <div>
+        <div class="code-title">A real run</div><pre class="run-out" style="max-height:none;font-size:11px"># python poke_async.py pikachu eevee 150   (real PokéAPI, 2026-12-13)
+Pokemon(id=25, name=&#x27;pikachu&#x27;, types=(&#x27;electric&#x27;,), height_m=0.4, weight_kg=6.0)
+Pokemon(id=133, name=&#x27;eevee&#x27;, types=(&#x27;normal&#x27;,), height_m=0.3, weight_kg=6.5)
+Pokemon(id=150, name=&#x27;mewtwo&#x27;, types=(&#x27;psychic&#x27;,), height_m=2.0, weight_kg=122.0)
+# python poke_async.py agumon
+PokemonNotFound: agumon</pre>
+        <ul class="clean small mt">
+          <li class="fragment">Unchanged from Ch8: the dataclass, the errors, the JSON mapping.</li>
+          <li class="fragment">New: <code>async def</code>, <code>await self._http.get</code>, a Semaphore, and <code>many</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Test it without the internet <span class="sub"><code>httpx.MockTransport</code>: your function plays the server (the idea behind Lab 5)</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xxs"><span class="k">class</span> FakeServer:
+    <span class="k">def</span> <span class="f">__init__</span>(self, latency=<span class="n">0.05</span>, status=<span class="k">None</span>):
+        self.latency, self.status = latency, status
+        self.requests = self.in_flight = self.peak = <span class="n">0</span>
+
+    <span class="k">async</span> <span class="k">def</span> <span class="f">handle</span>(self, request):        <span class="c"># httpx calls this, not the network</span>
+        self.requests += <span class="n">1</span>
+        self.in_flight += <span class="n">1</span>
+        self.peak = <span class="f">max</span>(self.peak, self.in_flight)
+        <span class="k">await</span> asyncio.<span class="f">sleep</span>(self.latency)
+        self.in_flight -= <span class="n">1</span>
+        <span class="k">if</span> self.status:
+            <span class="k">return</span> httpx.<span class="f">Response</span>(self.status)
+        key = request.url.path.<span class="f">rsplit</span>(<span class="s">&quot;/&quot;</span>, <span class="n">1</span>)[-<span class="n">1</span>]
+        key = <span class="f">int</span>(key) <span class="k">if</span> key.<span class="f">isdigit</span>() <span class="k">else</span> key
+        <span class="k">try</span>:
+            <span class="k">return</span> httpx.<span class="f">Response</span>(<span class="n">200</span>, json=<span class="f">pokemon_json</span>(key))
+        <span class="k">except</span> LookupError:
+            <span class="k">return</span> httpx.<span class="f">Response</span>(<span class="n">404</span>)
+
+
+<span class="k">def</span> <span class="f">run</span>(server, job, limit=<span class="n">5</span>):
+    <span class="k">async</span> <span class="k">def</span> <span class="f">go</span>():
+        transport = httpx.<span class="f">MockTransport</span>(server.handle)
+        <span class="k">async</span> <span class="k">with</span> httpx.<span class="f">AsyncClient</span>(transport=transport) <span class="k">as</span> http:
+            <span class="k">return</span> <span class="k">await</span> <span class="f">job</span>(<span class="f">AsyncPokeClient</span>(http, limit=limit))
+    <span class="k">return</span> asyncio.<span class="f">run</span>(<span class="f">go</span>())</pre><div class="code-cap">code/ch10/test_poke_async.py</div></div>
+      <div><pre class="code xxs"><span class="k">def</span> <span class="f">test_never_more_than_limit_in_flight</span>():
+    server = <span class="f">FakeServer</span>(latency=<span class="n">0.05</span>)
+    t0 = time.<span class="f">perf_counter</span>()
+    found = <span class="f">run</span>(server, <span class="k">lambda</span> c: c.<span class="f">many</span>(<span class="f">range</span>(<span class="n">1</span>, <span class="n">31</span>)), limit=<span class="n">5</span>)
+    <span class="k">assert</span> [p.id <span class="k">for</span> p <span class="k">in</span> found] == <span class="f">list</span>(<span class="f">range</span>(<span class="n">1</span>, <span class="n">31</span>))
+    <span class="k">assert</span> server.requests == <span class="n">30</span> <span class="k">and</span> server.peak == <span class="n">5</span>
+    <span class="k">assert</span> time.<span class="f">perf_counter</span>() - t0 &lt; <span class="n">0.6</span></pre>
+        <div class="code-title mt">pytest -v</div><pre class="run-out" style="max-height:none;font-size:11.5px">test_returns_our_dataclass PASSED
+test_errors_are_ours[None-PokemonNotFound] PASSED
+test_errors_are_ours[503-PokeError] PASSED
+test_never_more_than_limit_in_flight PASSED
+4 passed</pre>
+        <p class="small mt fragment">The client was given its <code>http</code> object (dependency injection, Ch5), so a test can hand it a fake server that counts the load.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 4 ============================== -->
+<section class="slide divider" data-title="Never block the game loop">
+  <p class="tagline">Your project's feature talks to the network while the game keeps running</p>
+</section>
+
+<section class="slide">
+  <h2>Two loops, one program <span class="sub">pygame's loop owns the main thread. Where does asyncio's loop go?</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)">
+      <div><pre class="code xxs"><span class="k">import</span> asyncio
+<span class="k">import</span> threading
+
+
+<span class="k">class</span> AsyncWorker:
+    <span class="k">def</span> <span class="f">__init__</span>(self):
+        self._loop = asyncio.<span class="f">new_event_loop</span>()
+        thread = threading.<span class="f">Thread</span>(target=self._loop.run_forever, daemon=<span class="k">True</span>)
+        thread.<span class="f">start</span>()
+
+    <span class="k">def</span> <span class="f">submit</span>(self, coro):
+        <span class="s">&quot;&quot;</span><span class="s">&quot;Start coro on the worker&#x27;s loop; return a Future at once.&quot;</span><span class="s">&quot;&quot;</span>
+        <span class="k">return</span> asyncio.<span class="f">run_coroutine_threadsafe</span>(coro, self._loop)
+
+    <span class="k">def</span> <span class="f">close</span>(self):
+        self._loop.<span class="f">call_soon_threadsafe</span>(self._loop.stop)</pre><div class="code-cap">code/ch10/async_worker.py</div>
+        <ul class="clean small mt">
+          <li class="fragment">The asyncio loop runs <b>for ever</b> in a worker thread.</li>
+          <li class="fragment"><code>run_coroutine_threadsafe</code> hands it a coroutine from the game's thread and returns a <code>Future</code> (Ch9's <code>concurrent.futures</code>).</li>
+          <li class="fragment">The game asks <code>future.done()</code> once a frame: it never waits.</li>
+        </ul></div>
+      <div>
+        <table class="dt full compare" style="font-size:14.5px">
+          <tr><th>Option</th><th>When</th></tr>
+          <tr><td><b>A thread + a queue</b> (Ch9 <code>game_fetch.py</code>)</td><td>one slow call now and then (high scores)</td></tr>
+          <tr><td><b>An asyncio loop in a worker thread</b> (today)</td><td>many calls, limits, timeouts (a Pokédex, a live feed)</td></tr>
+          <tr><td>An <b>async game loop</b>: <code>await asyncio.sleep(0)</code> every frame</td><td>pygbag (pygame in the browser) needs it; advanced</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The Pokédex screen: blocking vs worker <span class="sub">A 60-fps loop opens the Pokédex at frame 10: 30 Pokémon, 5 at a time</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
+      <div><pre class="code xxs">    <span class="k">while</span> time.<span class="f">perf_counter</span>() - start &lt; seconds:
+        frames += <span class="n">1</span>
+        <span class="k">if</span> frames == <span class="n">10</span>:                                <span class="c"># opens the Pokédex</span>
+            <span class="k">if</span> worker:
+                future = worker.<span class="f">submit</span>(<span class="f">load_pokedex</span>())  <span class="c"># returns at once</span>
+            <span class="k">else</span>:
+                dex = asyncio.<span class="f">run</span>(<span class="f">load_pokedex</span>())       <span class="c"># the loop waits 1.2 s</span>
+                arrived = frames
+        <span class="k">if</span> future <span class="k">and</span> future.<span class="f">done</span>():                    <span class="c"># never waits: just looks</span>
+            dex, arrived, future = future.<span class="f">result</span>(), frames, <span class="k">None</span></pre><div class="code-cap">code/ch10/game_async.py (load_pokedex is a gather with a Semaphore(5))</div></div>
+      <div>
+        <div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:11.5px">blocking  37 frames, longest 1215 ms, Pokédex at frame 10
+worker    90 frames, longest   25 ms, Pokédex at frame 64</pre>
+        <ul class="clean small mt">
+          <li class="fragment"><b>blocking</b>: one frame lasted more than a second: the game froze while the Pokédex loaded.</li>
+          <li class="fragment"><b>worker</b>: every frame stayed short; the Pokédex arrived at frame 64, and the game drew a "loading…" screen until then.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: the frozen game</h2>
+  <div class="content top">
+    <div class="demo" data-demo="frozen"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>A network call in the game loop, on one card</h2>
+  <div class="content">
+    <div class="review-card">
+      <div><h4>Smell</h4><code>requests.get</code>, <code>time.sleep</code> or <code>asyncio.run</code> inside the loop or a handler.</div>
+      <div><h4>Why it hurts</h4>The window freezes, input piles up, the OS may say "Not Responding". A slow server becomes a broken game.</div>
+      <div><h4>Principle</h4>Never block an event loop. Keep I/O apart from update and draw.</div>
+      <div><h4>Refactor</h4>Start the call in a worker (a thread, or an asyncio loop in a thread); poll its result each frame; draw a loading state.</div>
+      <div><h4>Trade-off</h4>Results arrive later; you must handle "still loading", errors and timeouts, and you have a second thread to think about.</div>
+    </div>
+    <div class="block alert mt fragment"><div class="block-title">For your project</div><div class="block-body">Whatever your feature fetches or computes, the game must stay smooth while it runs, show that it is loading, and survive a failure (no internet in the presentation room!).</div></div>
+  </div>
+</section>
+
+<!-- ============================== LAB 5 BRIEF ============================== -->
+<section class="slide divider" data-title="Lab 5 brief">
+  <p class="tagline">API + concurrency, on a given example, with a fake HTTP layer</p>
+</section>
+
+<section class="slide">
+  <h2>Lab 5: API + concurrency <span class="sub">No internet, no window: a provided fake server answers after a delay</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div>
+        <ol class="steps compact">
+          <li><span><b>A client class</b> around the fake HTTP layer: it returns dataclasses and handles errors and retries (Ch8).</span></li>
+          <li><span><b>Many at once</b> with <code>ThreadPoolExecutor</code>; a timing test checks it beats one at a time (Ch9).</span></li>
+          <li><span><b>A race condition</b> to fix with a <code>Lock</code> (Ch9).</span></li>
+          <li><span><b>An asyncio version</b> with a <code>Semaphore</code>; a counter checks the limit is never exceeded (today).</span></li>
+          <li><span><b>A simulated game loop</b> whose frame counter keeps advancing while a background fetch runs (today).</span></li>
+        </ol>
+        <p class="small muted mt">The fake layer is passed in (dependency injection), as in today's tests. Visible tests help you; hidden tests are run when you submit.</p>
+      </div>
+      <div>
+        <div class="code-title">Jupyter already runs an event loop: try it</div>
+        <pre class="code xs" data-run><span class="k">import</span> asyncio
+
+<span class="k">async</span> <span class="k">def</span> <span class="f">main</span>():
+    <span class="k">return</span> <span class="s">&quot;hello from a coroutine&quot;</span>
+
+asyncio.<span class="f">run</span>(<span class="f">main</span>())        <span class="c"># fine in a .py file</span></pre>
+        <p class="small mt fragment">In a notebook cell (and in these ▶ Run boxes) use <b>top-level</b> <code>await main()</code>. In a <code>.py</code> file use <code>asyncio.run(main())</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CLOSE ============================== -->
+<section class="slide">
+  <h2>Learning check</h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card"><h3>(a)</h3><p><code>async def load(i): time.sleep(1)</code>. You <code>gather</code> five of them. How long does it take, and what is the fix?</p>
+        <p class="answer fragment" data-step="2">5 s: <code>time.sleep</code> blocks the loop, so they run one by one. <code>await asyncio.sleep(1)</code> (or <code>to_thread</code> for real blocking code): 1 s.</p></div>
+      <div class="card"><h3>(b)</h3><p><code>names = [await fetch(i) for i in range(1, 31)]</code>. Concurrent or not?</p>
+        <p class="answer fragment" data-step="2">Not: each <code>await</code> finishes before the next <code>fetch</code> starts (6 s). <code>await asyncio.gather(*(fetch(i) for i in …))</code>: 0.2 s.</p></div>
+      <div class="card"><h3>(c)</h3><p>Inside a <code>TaskGroup</code>, one of ten tasks raises <code>LookupError</code>. What happens to the other nine?</p>
+        <p class="answer fragment" data-step="2">The unfinished ones are cancelled; the block raises an <code>ExceptionGroup</code>, caught with <code>except* LookupError</code>.</p></div>
+    </div>
+    <div class="mt fragment" data-step="1"><span class="timer" data-minutes="2"></span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Key takeaways</h2>
+  <div class="content">
+    <ol class="steps done">
+      <li class="fragment"><span>A coroutine pauses only at <code>await</code>; one event loop in one thread runs whichever coroutine is ready.</span></li>
+      <li class="fragment"><span>Concurrency needs the tasks to <b>start</b> first: <code>gather</code>, <code>create_task</code>, <code>TaskGroup</code>. Two awaits in a row are sequential.</span></li>
+      <li class="fragment"><span>One blocking call stops every coroutine: async libraries (httpx), <code>asyncio.sleep</code>, or <code>to_thread</code>.</span></li>
+      <li class="fragment"><span>Every network call gets a <b>timeout</b>; a <b>Semaphore</b> keeps you under the server's limit; cancellation runs your <code>finally</code>.</span></li>
+      <li class="fragment"><span>A game never waits for the network: a worker (thread or asyncio loop) does, and the loop polls.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>This week: choose your feature <span class="sub">The project's one concurrency or API feature</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div>
+        <table class="dt full" style="font-size:15px">
+          <tr><th>Feature</th><th>Fits</th></tr>
+          <tr><td>Online high scores</td><td>a thread + a queue</td></tr>
+          <tr><td>Live weather changes the world (Open-Meteo, no key)</td><td>a thread, refreshed every few minutes</td></tr>
+          <tr><td>Load many things at once (a Pokédex, levels)</td><td>an asyncio worker + a Semaphore</td></tr>
+          <tr><td>Path-finding or AI for many enemies</td><td>a worker thread or a process</td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="block info"><div class="block-title">Checklist</div><div class="block-body">
+          <ul class="clean small">
+            <li>The game stays at full frame rate while it runs.</li>
+            <li>It shows a loading state, and survives an error or a timeout.</li>
+            <li>The network code is in its own class, injected, and tested with a fake.</li>
+            <li>You can explain it in the presentation with your class diagram and a sequence diagram of one fetch.</li>
+          </ul></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The project checklist <span class="sub"><code>code/ch10/PROJECT-CHECKLIST.md</code>: copy it into your repository and tick it as a group before week 13</span></h2>
+  <div class="content">
+    <div class="cols c3 stretch compact-cards">
+      <div class="card"><h3>1 · It runs</h3><p>Clone, <code>pip install -r requirements.txt</code>, <code>python main.py</code> works on a classmate's laptop. Events → update → draw → tick, with <code>dt</code>.</p></div>
+      <div class="card"><h3>2 · OOP design</h3><p>A class per kind of thing; inheritance only for is-a; no <code>isinstance</code> chains; protected state; a pattern where it fits; rules apart from drawing.</p></div>
+      <div class="card"><h3>3 · Diagrams</h3><p>A class diagram that matches the code (right arrows, multiplicities), a sequence diagram of the feature, and a state diagram of your scenes.</p></div>
+      <div class="card"><h3>4 · The feature</h3><p>Fetches, computes or loads in the background; the game keeps drawing; failures handled; no keys in git.</p></div>
+      <div class="card"><h3>5 · Tests &amp; tools</h3><p><code>pytest</code> passes, with tests of the rules and of the feature's class; ruff; commits from every member.</p></div>
+      <div class="card"><h3>6 · README</h3><p>How to run, controls, a screenshot; the OOP techniques and where; how the feature avoids freezing.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Your feature as a sequence diagram (1/2) <span class="sub">What runs at the same time: <code>ScoreBoard</code> from <code>bg_fetch.py</code></span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.62fr) minmax(0,.38fr)">
+      <div style="width:900px;max-width:100%"><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 938 524"><defs><marker id="s-fill" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1"/></marker><marker id="s-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#1A2B4C" stroke-width="1.5"/></marker><marker id="s-fill-hot" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1"/></marker><marker id="s-open-hot" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#E0006C" stroke-width="1.5"/></marker></defs><g class="fragment fade-only" data-step="2"><rect x="78.0" y="136.0" width="804.3" height="348.0" fill="none" stroke="#1A2B4C" stroke-width="1.3"/></g><g class="fragment fade-only" data-step="2"><line x1="78.0" y1="398.0" x2="882.3" y2="398.0" stroke="#1A2B4C" stroke-width="1.2" stroke-dasharray="6 4"/></g><g class="fragment fade-only" data-step="2"><rect x="86.0" y="182.0" width="418.3" height="184.0" fill="none" stroke="#1A2B4C" stroke-width="1.3"/></g><line x1="112.0" y1="50" x2="112.0" y2="516.0" stroke="#9AA5B8" stroke-width="1.3" stroke-dasharray="6 5"/><rect x="56.0" y="14" width="112.0" height="36" rx="5" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.5"/><text x="112.0" y="11" text-anchor="middle" font-size="11" fill="#5F6368">main()</text><text x="112.0" y="37" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A2B4C">:game loop</text><line x1="284.4" y1="50" x2="284.4" y2="516.0" stroke="#9AA5B8" stroke-width="1.3" stroke-dasharray="6 5"/><rect x="194.0" y="14" width="180.8" height="36" rx="5" fill="#FCE4EC" stroke="#E0006C" stroke-width="2.4"/><text x="284.4" y="37" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A2B4C">board : ScoreBoard</text><line x1="478.3" y1="50" x2="478.3" y2="516.0" stroke="#9AA5B8" stroke-width="1.3" stroke-dasharray="6 5"/><rect x="400.8" y="14" width="155.0" height="36" rx="5" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.5"/><text x="478.3" y="37" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A2B4C">results : Queue</text><line x1="629.8" y1="50" x2="629.8" y2="516.0" stroke="#9AA5B8" stroke-width="1.3" stroke-dasharray="6 5"/><rect x="581.8" y="14" width="96.0" height="36" rx="5" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.5"/><path d="M587.8,14 v36 M671.8,14 v36" stroke="#1A2B4C" stroke-width="1.2"/><text x="629.8" y="11" text-anchor="middle" font-size="11" fill="#5F6368">«thread» runs _work()</text><text x="629.8" y="37" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A2B4C">:worker</text><line x1="848.3" y1="50" x2="848.3" y2="516.0" stroke="#9AA5B8" stroke-width="1.3" stroke-dasharray="6 5"/><rect x="775.1" y="14" width="146.4" height="36" rx="5" fill="#F1F3F4" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="5 3"/><text x="848.3" y="11" text-anchor="middle" font-size="11" fill="#5F6368">«external»</text><text x="848.3" y="37" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A2B4C">high-score API</text><rect x="106.0" y="62.0" width="12" height="416.0" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.3"/><g class="fragment fade-only" data-step="1"><rect x="278.4" y="72.0" width="12" height="30.0" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.3"/></g><g class="fragment fade-only" data-step="2"><rect x="472.3" y="254.0" width="12" height="30.0" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.3"/></g><g class="fragment fade-only" data-step="2"><rect x="278.4" y="224.0" width="12" height="90.0" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.3"/></g><g class="fragment fade-only" data-step="3"><rect x="842.3" y="438.0" width="12" height="30.0" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.3"/></g><g class="fragment fade-only" data-step="1"><line x1="118.0" y1="72.0" x2="278.4" y2="72.0" stroke="#1A2B4C" stroke-width="1.4" marker-end="url(#s-fill)"/><text x="198.2" y="66.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">start()</text></g><g class="fragment fade-only" data-step="1"><line x1="290.4" y1="102.0" x2="629.8" y2="102.0" stroke="#1A2B4C" stroke-width="1.4" marker-end="url(#s-open)"/><text x="460.1" y="96.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">Thread(target=_work).start()</text></g><g class="fragment fade-only" data-step="2"><line x1="118.0" y1="224.0" x2="278.4" y2="224.0" stroke="#1A2B4C" stroke-width="1.4" marker-end="url(#s-fill)"/><text x="198.2" y="218.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">poll()</text></g><g class="fragment fade-only" data-step="2"><line x1="290.4" y1="254.0" x2="472.3" y2="254.0" stroke="#1A2B4C" stroke-width="1.4" marker-end="url(#s-fill)"/><text x="381.3" y="248.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">get_nowait()</text></g><g class="fragment fade-only" data-step="2"><line x1="472.3" y1="284.0" x2="290.4" y2="284.0" stroke="#1A2B4C" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#s-open)"/><text x="381.3" y="278.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">Empty</text></g><g class="fragment fade-only" data-step="2"><line x1="278.4" y1="314.0" x2="118.0" y2="314.0" stroke="#1A2B4C" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#s-open)"/><text x="198.2" y="308.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">False</text></g><g class="fragment fade-only" data-step="2"><path d="M98.0,334.0 h304.5 l10,10 v18.0 h-314.5 z" fill="#FFFBEB" stroke="#C9B458" stroke-width="1.2"/><text x="255.2" y="353.0" text-anchor="middle" font-size="13" fill="#1A2B4C">update · draw · tick: &quot;loading scores…&quot;</text></g><g class="fragment fade-only" data-step="3"><line x1="629.8" y1="438.0" x2="842.3" y2="438.0" stroke="#1A2B4C" stroke-width="1.4" marker-end="url(#s-fill)"/><text x="736.0" y="432.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">fetch()</text></g><g class="fragment fade-only" data-step="3"><line x1="842.3" y1="468.0" x2="629.8" y2="468.0" stroke="#1A2B4C" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#s-open)"/><text x="736.0" y="462.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">scores, or an exception</text></g><g class="fragment fade-only" data-step="2"><path d="M78.0,136.0 h43.2 v12 l-8,8 h-35.2 z" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.3"/><text x="85.0" y="150.5" font-size="13" font-weight="700" fill="#1A2B4C">par</text><rect x="125.2" y="139.0" width="105.5" height="17" fill="#FFFFFF" opacity=".9"/><text x="129.2" y="151.0" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#5F6368">[game thread]</text><rect x="82.0" y="401.0" width="248.5" height="17" fill="#FFFFFF" opacity=".9"/><text x="86.0" y="413.0" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#5F6368">[worker thread, at the same time]</text></g><g class="fragment fade-only" data-step="2"><path d="M86.0,182.0 h51.6 v12 l-8,8 h-43.6 z" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.3"/><text x="93.0" y="196.5" font-size="13" font-weight="700" fill="#1A2B4C">loop</text><rect x="141.6" y="185.0" width="300.5" height="17" fill="#FFFFFF" opacity=".9"/><text x="145.6" y="197.0" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#5F6368">[every frame, until the result arrives]</text></g></svg></div>
+      <ul class="clean small">
+        <li class="fragment" data-step="1"><b>Open head</b>: asynchronous. <code>start()</code> returns at once.</li>
+        <li class="fragment" data-step="2"><b><code>par</code></b>: its parts run at the same time.</li>
+        <li class="fragment" data-step="2">Nothing in the queue yet: draw "loading…", never wait.</li>
+        <li class="fragment" data-step="3">«thread»: its own thread. «external»: outside your program.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Your feature as a sequence diagram (2/2) <span class="sub">Handing the result over, and what your week-15 diagram needs</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)">
+      <div style="width:820px;max-width:100%"><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 731 414"><defs><marker id="s-fill" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1"/></marker><marker id="s-open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#1A2B4C" stroke-width="1.5"/></marker><marker id="s-fill-hot" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L11,6 L1,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1"/></marker><marker id="s-open-hot" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#E0006C" stroke-width="1.5"/></marker></defs><g class="fragment fade-only" data-step="1"><rect x="444.3" y="76.0" width="256.5" height="128.0" fill="none" stroke="#1A2B4C" stroke-width="1.3"/></g><g class="fragment fade-only" data-step="1"><line x1="444.3" y1="148.0" x2="700.8" y2="148.0" stroke="#1A2B4C" stroke-width="1.2" stroke-dasharray="6 4"/></g><line x1="112.0" y1="50" x2="112.0" y2="406.0" stroke="#9AA5B8" stroke-width="1.3" stroke-dasharray="6 5"/><rect x="56.0" y="14" width="112.0" height="36" rx="5" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.5"/><text x="112.0" y="11" text-anchor="middle" font-size="11" fill="#5F6368">main()</text><text x="112.0" y="37" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A2B4C">:game loop</text><line x1="284.4" y1="50" x2="284.4" y2="406.0" stroke="#9AA5B8" stroke-width="1.3" stroke-dasharray="6 5"/><rect x="194.0" y="14" width="180.8" height="36" rx="5" fill="#FCE4EC" stroke="#E0006C" stroke-width="2.4"/><text x="284.4" y="37" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A2B4C">board : ScoreBoard</text><line x1="478.3" y1="50" x2="478.3" y2="406.0" stroke="#9AA5B8" stroke-width="1.3" stroke-dasharray="6 5"/><rect x="400.8" y="14" width="155.0" height="36" rx="5" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.5"/><text x="478.3" y="37" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A2B4C">results : Queue</text><line x1="666.8" y1="50" x2="666.8" y2="406.0" stroke="#9AA5B8" stroke-width="1.3" stroke-dasharray="6 5"/><rect x="618.8" y="14" width="96.0" height="36" rx="5" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.5"/><path d="M624.8,14 v36 M708.8,14 v36" stroke="#1A2B4C" stroke-width="1.2"/><text x="666.8" y="11" text-anchor="middle" font-size="11" fill="#5F6368">«thread» runs _work()</text><text x="666.8" y="37" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1A2B4C">:worker</text><rect x="106.0" y="228.0" width="12" height="144.0" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.3"/><g class="fragment fade-only" data-step="2"><rect x="472.3" y="268.0" width="12" height="30.0" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.3"/></g><g class="fragment fade-only" data-step="2"><rect x="278.4" y="238.0" width="12" height="90.0" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.3"/></g><g class="fragment fade-only" data-step="1"><line x1="666.8" y1="118.0" x2="478.3" y2="118.0" stroke="#1A2B4C" stroke-width="1.4" marker-end="url(#s-open)"/><text x="572.5" y="112.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">put((&quot;ok&quot;, scores))</text></g><g class="fragment fade-only" data-step="1"><line x1="666.8" y1="188.0" x2="478.3" y2="188.0" stroke="#1A2B4C" stroke-width="1.4" marker-end="url(#s-open)"/><text x="572.5" y="182.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">put((&quot;error&quot;, e))</text></g><g class="fragment fade-only" data-step="2"><line x1="118.0" y1="238.0" x2="278.4" y2="238.0" stroke="#1A2B4C" stroke-width="1.4" marker-end="url(#s-fill)"/><text x="198.2" y="232.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">poll()</text></g><g class="fragment fade-only" data-step="2"><line x1="290.4" y1="268.0" x2="472.3" y2="268.0" stroke="#1A2B4C" stroke-width="1.4" marker-end="url(#s-fill)"/><text x="381.3" y="262.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">get_nowait()</text></g><g class="fragment fade-only" data-step="2"><line x1="472.3" y1="298.0" x2="290.4" y2="298.0" stroke="#1A2B4C" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#s-open)"/><text x="381.3" y="292.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">(&quot;ok&quot;, scores)</text></g><g class="fragment fade-only" data-step="2"><line x1="278.4" y1="328.0" x2="118.0" y2="328.0" stroke="#E0006C" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#s-open-hot)"/><text x="198.2" y="322.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#E0006C">True</text></g><g class="fragment fade-only" data-step="3"><path d="M98.0,348.0 h244.5 l10,10 v18.0 h-254.5 z" fill="#FFFBEB" stroke="#C9B458" stroke-width="1.2"/><text x="225.2" y="367.0" text-anchor="middle" font-size="13" fill="#1A2B4C">draws the scores (or the error)</text></g><g class="fragment fade-only" data-step="1"><path d="M444.3,76.0 h43.2 v12 l-8,8 h-35.2 z" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.3"/><text x="451.3" y="90.5" font-size="13" font-weight="700" fill="#1A2B4C">alt</text><rect x="491.5" y="79.0" width="143.0" height="17" fill="#FFFFFF" opacity=".9"/><text x="495.5" y="91.0" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#5F6368">[fetch() returned]</text><rect x="448.3" y="151.0" width="121.0" height="17" fill="#FFFFFF" opacity=".9"/><text x="452.3" y="163.0" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#5F6368">[fetch() raised]</text></g></svg></div>
+      <div class="block info fragment" data-step="3"><div class="block-title">Your diagram for week 15</div><div class="block-body">
+        <ul class="clean small">
+          <li><b>One scenario</b> of your feature, from the player's action to the screen.</li>
+          <li>Lifelines are <b>your real objects</b> (the names in your class diagram), plus the outside service.</li>
+          <li>Show that the loop <b>keeps going</b> (<code>par</code>, <code>loop</code>).</li>
+          <li>Show the <b>failure path</b> (<code>alt</code>): timeout, no network.</li>
+          <li>Leave out getters and drawing details.</li>
+        </ul></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Your 10-minute feedback <span class="sub">During Lab 5 today: bring your class diagram and your feature choice</span></h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <ol class="steps compact">
+        <li><span><b>2 min · demo.</b> Show what runs so far, even if it is only a window and a player.</span></li>
+        <li><span><b>3 min · class diagram.</b> Walk us through it; we compare it with the code.</span></li>
+        <li><span><b>3 min · the feature.</b> Which one you chose, which class owns it, and how the game keeps running while it works.</span></li>
+        <li><span><b>2 min · next steps.</b> We agree on the two most important things before week 13.</span></li>
+      </ol>
+      <div>
+        <div class="think"><div class="label"><i data-icon="chat"></i> WHILE YOU WAIT</div>
+          <p class="small">Work on Lab 5. We come to your table; the order is on the board.</p></div>
+        <div class="block info mt"><div class="block-title">Ungraded</div><div class="block-body">This is feedback, not a mark. Next week each of you has a graded 5-minute <b>Individual Coding Audit</b> on code you wrote.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Week 13: your 5-minute Individual Coding Audit <span class="sub">Graded, one student at a time, during the studio: bring your laptop with the repository open</span></h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <div><ol class="steps compact">
+        <li><span><b>2 min · explain.</b> I point at a function or class that <b>you</b> committed. Tell me what it does and why it is designed that way.</span></li>
+        <li><span><b>2 min · change it.</b> Make a small change, or answer a "what if": what happens when the fetch fails? What changes to add a second kind of enemy?</span></li>
+        <li><span><b>1 min · score.</b> You get your mark and one comment.</span></li>
+      </ol>
+        <div class="block info mt"><div class="block-title">Week 14</div><div class="block-body">After Quiz 3, groups swap games and give each other technical feedback. Your response to it is part of the presentation.</div></div>
+      </div>
+      <div>
+        <div class="block alert"><div class="block-title">10 of the project's 15 points · individual</div><div class="block-body">Explains the code correctly · changes it correctly · justifies the design with the course's principles.</div></div>
+        <div class="think mt"><div class="label"><i data-icon="chat"></i> WHILE YOU WAIT</div>
+          <p class="small">Do a Code Review Card on your own biggest class: Smell → Why it hurts → Principle → Refactor → Trade-off.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Next: the project studio</h2>
+  <div class="content">
+    <div class="cols">
+      <div class="card"><h3>Week 13 · no lecture</h3><p>The whole session is studio time: build your game while each of you has a 5-minute Individual Coding Audit. Push before you leave; the repository must be public. Open issues for the two next steps from today's feedback.</p></div>
+      <div class="card"><h3><i data-icon="code"></i> Code from today</h3><p><code>code/ch10/</code>: <code>hook.py</code>, <code>coroutines.py</code>, <code>interleave.py</code>, <code>blocking.py</code>, <code>gather_demo.py</code>, <code>errors.py</code>, <code>timeouts.py</code>, <code>semaphore.py</code>, <code>poke_async.py</code> + tests, <code>async_worker.py</code>, <code>game_async.py</code>, <code>bg_fetch.py</code>, <code>PROJECT-CHECKLIST.md</code>.</p></div>
+    </div>
+    <div class="block alert mt"><div class="block-title">Quiz 3 · week 14 · Ch7–10</div><div class="block-body">Expect to predict the output and timing of short async programs, to find the blocking call, and to choose between gather, TaskGroup and a Semaphore.</div></div>
+  </div>
+</section>
+
+<!-- ============================== OPTIONAL READING ============================== -->
+<section class="slide">
+  <h2>Optional reading: Real Python's <code>areq.py</code> <span class="sub">A popular async crawler (aiohttp). It works. Would you merge it? Click the lines</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><div class="demo smells" data-demo="smells"><pre class="code xxs">logging.<span class="f">basicConfig</span>(
+    format=<span class="s">&quot;%(asctime)s %(levelname)s:%(name)s: %(message)s&quot;</span>,
+<span class="sm" data-smell="Sets logging for the whole program">    level=logging.DEBUG,</span>
+    datefmt=<span class="s">&quot;%H:%M:%S&quot;</span>,
+    stream=sys.stderr,
+)
+
+<span class="k">async</span> <span class="k">def</span> <span class="f">parse</span>(url: str, session: ClientSession, **kwargs) -&gt; set:
+    <span class="s">&quot;&quot;</span><span class="s">&quot;Find HREFs in the HTML of `url`.&quot;</span><span class="s">&quot;&quot;</span>
+    found = <span class="f">set</span>()
+    <span class="k">try</span>:
+        html = <span class="k">await</span> <span class="f">fetch_html</span>(url=url, session=session, **kwargs)
+    <span class="k">except</span> (
+        aiohttp.ClientError,
+        aiohttp.http_exceptions.HttpProcessingError,
+    ) <span class="k">as</span> e:
+        logger.<span class="f">error</span>(
+            <span class="s">&quot;aiohttp exception for %s [%s]: %s&quot;</span>,
+            url,
+            <span class="f">getattr</span>(e, <span class="s">&quot;status&quot;</span>, <span class="k">None</span>),
+            <span class="f">getattr</span>(e, <span class="s">&quot;message&quot;</span>, <span class="k">None</span>),
+        )
+        <span class="k">return</span> found
+<span class="sm" data-smell="Every bug becomes “no links” (Ch3)">    <span class="k">except</span> Exception <span class="k">as</span> e:</span>
+        logger.<span class="f">exception</span>(
+            <span class="s">&quot;Non-aiohttp exception occured:  %s&quot;</span>, <span class="f">getattr</span>(e, <span class="s">&quot;__dict__&quot;</span>, {})
+        )
+        <span class="k">return</span> found</pre></div></div>
+      <div><div class="demo smells" data-demo="smells"><pre class="code xxs"><span class="k">async</span> <span class="k">def</span> <span class="f">write_one</span>(file: IO, url: str, **kwargs) -&gt; <span class="k">None</span>:
+    <span class="s">&quot;&quot;</span><span class="s">&quot;Write the found HREFs from `url` to `file`.&quot;</span><span class="s">&quot;&quot;</span>
+    res = <span class="k">await</span> <span class="f">parse</span>(url=url, **kwargs)
+    <span class="k">if</span> <span class="k">not</span> res:
+        <span class="k">return</span> <span class="k">None</span>
+<span class="sm" data-smell="Many tasks append to one file">    <span class="k">async</span> <span class="k">with</span> aiofiles.<span class="f">open</span>(file, <span class="s">&quot;a&quot;</span>) <span class="k">as</span> f:</span>
+        <span class="k">for</span> p <span class="k">in</span> res:
+            <span class="k">await</span> f.<span class="f">write</span>(<span class="s">f&quot;{url}\t{p}\n&quot;</span>)
+        logger.<span class="f">info</span>(<span class="s">&quot;Wrote results for source URL: %s&quot;</span>, url)
+
+<span class="k">async</span> <span class="k">def</span> <span class="f">bulk_crawl_and_write</span>(file: IO, urls: set, **kwargs) -&gt; <span class="k">None</span>:
+    <span class="s">&quot;&quot;</span><span class="s">&quot;Crawl &amp; write concurrently to `file` for multiple `urls`.&quot;</span><span class="s">&quot;&quot;</span>
+<span class="sm" data-smell="No timeout">    <span class="k">async</span> <span class="k">with</span> <span class="f">ClientSession</span>() <span class="k">as</span> session:</span>
+        tasks = []
+        <span class="k">for</span> url <span class="k">in</span> urls:
+            tasks.<span class="f">append</span>(
+                <span class="f">write_one</span>(file=file, url=url, session=session, **kwargs)
+            )
+<span class="sm" data-smell="No limit on requests">        <span class="k">await</span> asyncio.<span class="f">gather</span>(*tasks)</span></pre></div><div class="code-cap">public/6-concurrency/asynchronous-request.py (2025 course), parts</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><code>areq.py</code> on a Code Review Card</h2>
+  <div class="content">
+    <div class="review-card">
+      <div><h4>Smell</h4>No limit on requests; no timeout; <code>except Exception</code> that returns an empty set; logging set up at import; one file appended by many tasks.</div>
+      <div><h4>Why it hurts</h4>1,000 URLs means 1,000 connections at once (bans, 429s). A dead server hangs a task. A bug in <code>parse</code> looks like "a page with no links".</div>
+      <div><h4>Principle</h4>Be polite (rate limits); fail loudly (Ch3); a library doesn't configure the program; one owner per resource.</div>
+      <div><h4>Refactor</h4>A <code>Semaphore</code>; <code>ClientTimeout</code>; catch only network errors; return results from tasks and write the file once, in <code>main</code>.</div>
+      <div><h4>Trade-off</h4>A little more code; results are written at the end instead of as they arrive (use a queue if you need streaming).</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Optional reading: the feature's shape <span class="sub">Ch9's <code>game_fetch.py</code> in a pygame window, with the thread and the queue inside a class</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)">
+      <div><pre class="code xxs"><span class="k">class</span> ScoreBoard:
+
+    <span class="k">def</span> <span class="f">__init__</span>(self, fetch=fetch_scores):
+        self.fetch = fetch
+        self.results = queue.<span class="f">Queue</span>()
+        self.scores = <span class="k">None</span>
+        self.error = <span class="k">None</span>
+
+    <span class="k">def</span> <span class="f">start</span>(self):
+        threading.<span class="f">Thread</span>(target=self._work, daemon=<span class="k">True</span>).<span class="f">start</span>()
+
+    <span class="k">def</span> <span class="f">_work</span>(self):                               <span class="c"># runs in the worker thread</span>
+        <span class="k">try</span>:
+            self.results.<span class="f">put</span>((<span class="s">&quot;ok&quot;</span>, self.<span class="f">fetch</span>()))
+        <span class="k">except</span> Exception <span class="k">as</span> e:
+            self.results.<span class="f">put</span>((<span class="s">&quot;error&quot;</span>, e))
+
+    <span class="k">def</span> <span class="f">poll</span>(self):                                <span class="c"># runs in the game loop: never waits</span>
+        <span class="k">try</span>:
+            kind, value = self.results.<span class="f">get_nowait</span>()
+        <span class="k">except</span> queue.Empty:
+            <span class="k">return</span> <span class="k">False</span>
+        <span class="k">if</span> kind == <span class="s">&quot;ok&quot;</span>:
+            self.scores = value
+        <span class="k">else</span>:
+            self.error = value
+        <span class="k">return</span> <span class="k">True</span></pre><div class="code-cap">code/ch10/bg_fetch.py</div></div>
+      <div><div class="code-title">In the loop</div><pre class="code xxs">        <span class="k">if</span> frame == <span class="n">30</span>:
+            <span class="f">print</span>(<span class="s">f&quot;frame {frame:3d}: fetch started&quot;</span>)
+            asked = time.<span class="f">perf_counter</span>()
+            <span class="k">if</span> block:
+                board.scores = board.<span class="f">fetch</span>()
+                <span class="f">print</span>(<span class="s">f&quot;frame {frame:3d}: scores arrived after {time.perf_counter() - asked:.1f} s&quot;</span>)
+            <span class="k">else</span>:
+                board.<span class="f">start</span>()
+        <span class="k">if</span> board.<span class="f">poll</span>():
+            <span class="f">print</span>(<span class="s">f&quot;frame {frame:3d}: scores arrived after {time.perf_counter() - asked:.1f} s&quot;</span>)</pre>
+        <div class="code-title mt">python bg_fetch.py</div><pre class="run-out" style="max-height:none;font-size:12px">frame  30: fetch started
+frame 101: scores arrived after 1.5 s
+117 frames in 2.5 s · longest frame 33 ms</pre>
+        <div class="code-title mt">python bg_fetch.py --block</div><pre class="run-out" style="max-height:none;font-size:12px">frame  30: fetch started
+frame  30: scores arrived after 1.5 s
+49 frames in 2.5 s · longest frame 1535 ms</pre></div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/demos-oop.js"></script>
+<script src="assets/js/slides.js"></script>
+</body>
+</html>

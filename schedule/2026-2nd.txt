@@ -1,0 +1,150 @@
+# =====================================================================
+#  WEEKLY SCHEDULE: 2147330 Programming Methodology, semester 2026-2nd
+#  This is the only file to edit during the semester. On github.com,
+#  click the pencil icon, edit, then "Commit changes". The page updates
+#  in about a minute; refresh it.
+#
+#  HOW TO WRITE IT
+#  - A line of three dashes  ---  starts a new week.
+#  - Each field is   key: value
+#  - Lines starting with "- " are list items under the key above them.
+#  - Links:  [text](https://...)    Bold:  **text**
+#  - A line starting with # is a comment and is not shown.
+#  - date: "8 Jan", or a range such as "22–26 Feb".
+#  - lesson: ch05  becomes "Ch5: <chapter title>", linked to that
+#    chapter's slides (title and link come from index.html).
+#    Any other lesson text is shown as it is.
+#  - materials: extra lines (e.g. a reading link) under the lesson
+#  - kind: exam   red row (materials: becomes "Scope: ..." under the lesson)
+#    kind: audit  blue row (e.g. the Individual Coding Audit)
+#    kind: project  green row (e.g. project presentations)
+#    kind: break  grey "no class" row
+#    kind: guest  "Invited speaker" tag
+#  - due:      yellow tag (something to submit)
+#    present:  pink tag (presentations in class)
+#  - note:     small grey text under the lesson
+#  - A link to TODO shows as "link coming soon".
+#
+#  KEYS:  week, date, kind, title, lesson, note, materials, activities,
+#         due, present
+#  HEADER (this first block): semester, year, time, room, announcement
+#  year is the calendar year of the first class.
+# =====================================================================
+
+semester: 2026-2nd
+year: 2027
+# time: FRI 13.00–16.00
+# room: ENG3 220
+# announcement: Shown as a yellow banner at the top of the page.
+
+---
+week: 1
+date: 8 Jan
+lesson: ch01
+activities:
+- **Lab 1**: refactor a messy grade script into functions (if, loops, files, lists, dicts)
+- Intro to Jupyter notebooks and the course grader
+
+---
+week: 2
+date: 15 Jan
+lesson: ch02
+activities:
+- **Lab 2**: implement classes from a precise specification
+- CRC cards in class (ungraded)
+
+---
+week: 3
+date: 22 Jan
+lesson: ch03
+
+---
+week: 4
+date: 29 Jan
+lesson: ch04
+activities:
+- **Lab 3**: composition and custom exceptions
+
+---
+week: 5
+date: 5 Feb
+kind: exam
+lesson: Quiz 1
+materials: Ch1–4
+activities:
+- Form project groups
+
+---
+week: 6
+date: 12 Feb
+lesson: ch05
+
+---
+week: 7
+date: 19 Feb
+lesson: ch06
+activities:
+- **Lab 4 (PIE)**: the core lab, with class diagrams in class
+
+---
+kind: break
+date: 22–26 Feb
+title: Midterm Exam Week - No Class
+
+---
+week: 8
+date: 5 Mar
+kind: exam
+lesson: Quiz 2
+materials: Ch5–6
+activities:
+- After the quiz (30 min): a design case study
+
+---
+week: 9
+date: 12 Mar
+lesson: ch07
+due: Choose your game
+
+---
+week: 10
+date: 19 Mar
+lesson: ch08
+due: Game features + class diagram
+
+---
+week: 11
+date: 26 Mar
+lesson: ch09
+
+---
+week: 12
+date: 2 Apr
+lesson: ch10
+activities:
+- **Lab 5**: API + concurrency on a given example
+- 10-minute project feedback per group during the lab (ungraded)
+due: Choose the project's concurrency or API feature
+
+---
+week: 13
+date: 9 Apr
+kind: audit
+lesson: Individual Coding Audit
+note: 5 minutes per student (graded)
+due: Game repository public, about 70% done
+
+---
+week: 14
+date: 16 Apr
+kind: exam
+lesson: Quiz 3
+materials: Ch7–10
+activities:
+- Peer discussion of the games (last 30 min)
+
+---
+week: 15
+date: 23 Apr
+kind: project
+lesson: Project presentations

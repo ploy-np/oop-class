@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 4 · Composition &amp; Encapsulation · 2147330</title>
+<link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body class="deck"
+      data-author="Asst Prof Dr Ploy N. Pratanwanich"
+      data-footer="2147330 · Programming Methodology · Ch 4"
+      data-pdf="pdf/ch04-composition.pdf"
+      data-home="index.html">
+<div class="stage">
+
+<!-- ============================== TITLE ============================== -->
+<section class="slide title-slide">
+  <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
+  <div class="title-block">
+    <div class="kicker">2147330 Programming Methodology · Chapter 4 · Week 4</div>
+    <h1>Composition &amp; Encapsulation</h1>
+    <div class="subtitle">Objects that own other objects, and keep their own rules</div>
+    <div class="rule"></div>
+    <div class="author">Asst Prof Dr Ploy N. Pratanwanich</div>
+    <div class="institute">Department of Mathematics and Computer Science, Faculty of Science, Chulalongkorn University</div>
+  </div>
+</section>
+
+<!-- ============================== HOOK ============================== -->
+<section class="slide">
+  <h2>Two accounts, one rule <span class="sub">The rule: a balance is never negative. Both classes check it in <code>withdraw</code>.</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div><div class="code-title"><span class="pill red">Version A</span> a plain attribute</div><pre class="code xs"><span class="k">class</span> Account:
+    <span class="k">def</span> <span class="f">__init__</span>(self, owner, balance=<span class="n">0</span>):
+        self.owner = owner
+        self.balance = balance
+
+    <span class="k">def</span> <span class="f">withdraw</span>(self, amount):
+        <span class="k">if</span> amount &gt; self.balance:
+            <span class="k">raise</span> <span class="f">InsufficientFunds</span>(...)
+        self.balance -= amount
+
+acct = <span class="f">Account</span>(<span class="s">&quot;Ann&quot;</span>, <span class="n">100</span>)
+acct.balance -= <span class="n">500</span>        <span class="c"># skips withdraw()</span></pre></div>
+      <div><div class="code-title"><span class="pill green">Version B</span> an underscore and a property</div><pre class="code xs"><span class="k">class</span> Account:
+    <span class="k">def</span> <span class="f">__init__</span>(self, owner, balance=<span class="n">0</span>):
+        self.owner = owner
+        self._balance = balance
+
+    @property
+    <span class="k">def</span> <span class="f">balance</span>(self):
+        <span class="k">return</span> self._balance
+
+    <span class="k">def</span> <span class="f">withdraw</span>(self, amount):
+        <span class="k">if</span> amount &gt; self._balance:
+            <span class="k">raise</span> <span class="f">InsufficientFunds</span>(...)
+        self._balance -= amount
+
+acct = <span class="f">Account</span>(<span class="s">&quot;Ann&quot;</span>, <span class="n">100</span>)
+acct.balance -= <span class="n">500</span>        <span class="c"># the same line</span></pre></div>
+    </div>
+    <div class="think mt fragment">
+      <div class="label"><i data-icon="chat"></i> PREDICT · 1 MIN</div>
+      <p>The last line of each version runs. What is Ann's balance afterwards?</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>What actually happens <span class="sub">Real output of <code>code/ch04/account_public.py</code> and <code>account_encapsulated.py</code></span></h2>
+  <div class="content">
+    <div class="cols stretch">
+      <div><div class="code-title"><span class="pill red">Version A</span></div><pre class="run-out" style="max-height:none">Ann -400</pre>
+        <div class="block alert mt fragment"><div class="block-title">The rule was checked, and skipped</div><div class="block-body small"><code>withdraw</code> is correct. It just never ran. Any line, in any file, can set <code>balance</code> to anything.</div></div></div>
+      <div><div class="code-title"><span class="pill green">Version B</span> (with a <code>withdraw(500)</code> added)</div><pre class="run-out" style="max-height:none">AttributeError: property &#x27;balance&#x27; of &#x27;Account&#x27; object has no setter
+InsufficientFunds: cannot withdraw 500: balance is 100
+Ann 100</pre>
+        <div class="block example mt fragment"><div class="block-title">The only way in is through the rules</div><div class="block-body small">Reading <code>acct.balance</code> works as before. Writing it fails loudly; changing it means calling <code>withdraw</code>.</div></div></div>
+    </div>
+    <div class="quote mt fragment">A rule that any line of code can skip is not a rule.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>By the end of today you can…</h2>
+  <div class="content">
+    <ol class="steps">
+      <li><span>build a class from other objects (<b>has-a</b>) and delegate work to them;</span></li>
+      <li><span>state a class's <b>invariants</b> and enforce them in <code>__init__</code> and every method that changes state;</span></li>
+      <li><span>use <code>_name</code>, <code>@property</code> and read-only views to separate the <b>interface</b> from the <b>implementation</b>;</span></li>
+      <li><span>explain, with a Code Review Card, why direct attribute access breaks when the representation changes;</span></li>
+      <li><span>use <code>@dataclass</code> for simple records.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== PART 1 ============================== -->
+<section class="slide divider" data-title="Composition: objects made of objects">
+  <p class="tagline">A bank has accounts; an account has a history</p>
+</section>
+
+<section class="slide">
+  <h2>Has-a vs is-a <span class="sub">Two ways one class can use another</span></h2>
+  <div class="content">
+    <div class="flow">
+      <div class="node blue">Bank<small>name, accounts</small></div><div class="arrow"></div>
+      <div class="node white">Account ×&nbsp;n<small>owner, balance</small></div><div class="arrow"></div>
+      <div class="node green">Entry ×&nbsp;n<small>kind, amount</small></div>
+    </div>
+    <p class="small muted" style="text-align:center">each arrow reads "has many"</p>
+    <div class="cols mt">
+      <div class="card"><h3>Has-a: composition (today)</h3><p>A <code>Bank</code> <b>has</b> accounts. It creates them, stores them, and asks them to do the work. The parts live inside the whole.</p></div>
+      <div class="card yellow fragment"><h3>Is-a: inheritance (Ch5)</h3><p>A <code>SavingsAccount</code> <b>is an</b> <code>Account</code> with interest. Test: does "X is a Y" sound true? Then maybe inherit. Otherwise compose.</p></div>
+    </div>
+    <div class="cols c3 mt fragment">
+      <div class="xline">A <code>Car</code> is an <code>Engine</code>.</div>
+      <div class="cline">A <code>Car</code> has an <code>Engine</code>.</div>
+      <div class="cline">A <code>Club</code> has members; a game has a player and enemies.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>CU Bank: the bank owns its accounts <span class="sub"><code>code/ch04/bank.py</code>, the <code>Bank</code> class (four one-line methods trimmed)</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs"><span class="k">class</span> Bank:
+    <span class="k">def</span> <span class="f">__init__</span>(self, name):
+        self.name = name
+        self._accounts = {}          <span class="c"># number -&gt; Account: the bank owns them</span>
+        self._next_number = <span class="n">1</span>
+
+    <span class="k">def</span> <span class="f">open_account</span>(self, owner, balance=<span class="n">0</span>):
+        number = self._next_number
+        self._accounts[number] = <span class="f">Account</span>(owner, balance)   <span class="c"># created inside</span>
+        self._next_number += <span class="n">1</span>
+        <span class="k">return</span> number                <span class="c"># a number, not the Account</span>
+
+    <span class="k">def</span> <span class="f">_get</span>(self, number):
+        <span class="k">try</span>:
+            <span class="k">return</span> self._accounts[number]
+        <span class="k">except</span> KeyError:
+            <span class="k">raise</span> <span class="f">AccountNotFound</span>(<span class="s">f&quot;no account number {number}&quot;</span>) <span class="k">from</span> <span class="k">None</span>
+
+    <span class="k">def</span> <span class="f">transfer</span>(self, src, dst, amount):
+        source, target = self.<span class="f">_get</span>(src), self.<span class="f">_get</span>(dst)   <span class="c"># look both up first ...</span>
+        source.<span class="f">withdraw</span>(amount)                           <span class="c"># ... so a failure here</span>
+        target.<span class="f">deposit</span>(amount)                            <span class="c">#     changes nothing</span></pre></div>
+      <div>
+        <div class="card"><h3>Created inside</h3><p><code>open_account</code> builds the <code>Account</code>. Clients never construct one.</p></div>
+        <div class="card mt fragment"><h3>Stored privately</h3><p><code>_accounts</code> is a dict today. Nobody outside depends on that choice.</p></div>
+        <div class="card mt fragment"><h3>Never handed out</h3><p>Clients get an account <b>number</b> and call <code>cu.transfer(…)</code>. To change an account, you go through the bank.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Delegation: the bank asks, the account decides <span class="sub">Real output of <code>python bank.py</code></span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div><pre class="code xs">cu = <span class="f">Bank</span>(<span class="s">&quot;CU Bank&quot;</span>)
+ann = cu.<span class="f">open_account</span>(<span class="s">&quot;Ann&quot;</span>, <span class="n">100</span>)
+ben = cu.<span class="f">open_account</span>(<span class="s">&quot;Ben&quot;</span>, <span class="n">50</span>)
+cu.<span class="f">transfer</span>(ann, ben, <span class="n">30</span>)
+<span class="f">print</span>(cu.<span class="f">balance</span>(ann), cu.<span class="f">balance</span>(ben), cu.<span class="f">total_deposits</span>())
+<span class="k">for</span> bad <span class="k">in</span> [(ann, ben, <span class="n">500</span>), (ann, <span class="n">99</span>, <span class="n">10</span>)]:
+    <span class="k">try</span>:
+        cu.<span class="f">transfer</span>(*bad)
+    <span class="k">except</span> BankError <span class="k">as</span> e:
+        <span class="f">print</span>(<span class="f">type</span>(e).__name__ + <span class="s">&quot;:&quot;</span>, e)
+<span class="f">print</span>(cu.<span class="f">balance</span>(ann), cu.<span class="f">balance</span>(ben), cu.<span class="f">total_deposits</span>())</pre><pre class="run-out" style="max-height:none">70 80 150
+InsufficientFunds: cannot withdraw 500: balance is 70
+AccountNotFound: no account number 99
+70 80 150</pre></div>
+      <div>
+        <div class="card"><h3>Each rule lives in one class</h3><p>"Enough money?" is the <code>Account</code>'s job. "Does account 99 exist?" is the <code>Bank</code>'s job. <code>transfer</code> just combines them.</p></div>
+        <div class="card green mt fragment"><h3>Money is conserved</h3><p>Total stays 150 after both failures, because <code>transfer</code> looks up both accounts <b>before</b> changing anything.</p></div>
+        <div class="mt fragment"><div class="xline"><code>if cu._accounts[1]._balance &gt;= 30: cu._accounts[1]._balance -= 30 …</code></div>
+          <div class="cline"><code>cu.transfer(1, 2, 30)</code>: <b>tell</b> the object what to do; don't <b>ask</b> for its data and do it yourself.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: owning a list means not handing it out <span class="sub">The Club checks its limit in <code>add_member</code>. Predict the two prints.</span></h2>
+  <div class="content top">
+    <div class="demo" data-demo="names" data-preset="leak"></div>
+  </div>
+</section>
+
+<!-- ============================== PART 2 ============================== -->
+<section class="slide divider" data-title="Encapsulation: protect the rules">
+  <p class="tagline">Invariants, underscores and <code>@property</code></p>
+</section>
+
+<section class="slide">
+  <h2>Invariants: what is always true about an object <span class="sub">True after <code>__init__</code>, and true again after every public method</span></h2>
+  <div class="content">
+    <table class="dt full compare">
+      <tr><th>Class</th><th>Invariant</th><th>Guarded by</th></tr>
+      <tr><td><code>Account</code></td><td><code>balance &gt;= 0</code></td><td><code>__init__</code>, <code>withdraw</code></td></tr>
+      <tr class="fragment"><td><code>Club</code></td><td><code>len(members) &lt;= max_members</code>, and <code>max_members</code> is a positive int</td><td><code>__init__</code>, <code>add_member</code></td></tr>
+      <tr class="fragment"><td><code>Bank</code></td><td>a transfer never creates or destroys money</td><td><code>transfer</code></td></tr>
+      <tr class="fragment"><td><code>Inventory</code></td><td>each item name appears once</td><td><code>add</code></td></tr>
+    </table>
+    <div class="cols c3 mt fragment">
+      <div class="card"><h3>1 · Write it down</h3><p>In the docstring. If you can't state it, you can't protect it.</p></div>
+      <div class="card"><h3>2 · Check at the door</h3><p>In <code>__init__</code> and in every method that changes state. Nowhere else needs to.</p></div>
+      <div class="card"><h3>3 · Fail loudly</h3><p>Raise an exception (Ch3). A <code>print</code> lets the bad state through.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Python's three kinds of name <span class="sub">Conventions, not locks: "we are all consenting adults here"</span></h2>
+  <div class="content top">
+    <div class="cols wide-right" style="align-items:start">
+      <table class="dt full">
+        <tr><th>Name</th><th>Means</th></tr>
+        <tr><td><code>balance</code></td><td><b>Public</b>: part of the interface. You promise to keep it working.</td></tr>
+        <tr class="fragment"><td><code>_balance</code></td><td><b>Internal</b>: "don't use this from outside; it may change without notice". Python doesn't stop you; linters (ruff SLF001) and reviewers do.</td></tr>
+        <tr class="fragment"><td><code>__pin</code></td><td><b>Name-mangled</b> to <code>_Account__pin</code>, so that subclasses can't clash with it by accident. Not a security feature.</td></tr>
+      </table>
+      <div class="fragment"><pre class="code xs"><span class="k">class</span> Account:
+    <span class="k">def</span> <span class="f">__init__</span>(self, pin):
+        self.__pin = pin             <span class="c"># stored as _Account__pin</span>
+
+acct = <span class="f">Account</span>(<span class="s">&quot;1234&quot;</span>)
+<span class="f">print</span>(<span class="f">vars</span>(acct))
+<span class="f">print</span>(acct._Account__pin)            <span class="c"># still reachable</span>
+<span class="f">print</span>(acct.__pin)</pre><pre class="run-out" style="max-height:none">{&#x27;_Account__pin&#x27;: &#x27;1234&#x27;}
+1234
+AttributeError: &#x27;Account&#x27; object has no attribute &#x27;__pin&#x27;</pre></div>
+    </div>
+    <div class="block info mt fragment"><div class="block-title">In this course</div><div class="block-body">State that has a rule is <code>_private</code>, reached through methods or properties. Use one underscore; save <code>__</code> for the rare clash it was designed for.</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Getters and setters, the Python way <span class="sub">Start with a plain attribute; when a rule appears, turn it into a property</span></h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <div><pre class="code sm"><span class="c"># The Java way: methods for everything</span>
+acct.<span class="f">get_balance</span>()
+acct.<span class="f">set_owner</span>(<span class="s">&quot;Ann Smith&quot;</span>)
+
+<span class="c"># The Python way: a property looks like an attribute</span>
+acct.balance
+acct.owner = <span class="s">&quot;Ann Smith&quot;</span>     <span class="c"># runs your setter</span></pre></div>
+      <div>
+        <div class="card"><h3>Same syntax for the client</h3><p><code>acct.owner = "Ann Smith"</code> looks like a plain assignment, but runs your validation.</p></div>
+        <div class="card green mt fragment"><h3>So you can change your mind later</h3><p>Version 1: <code>self.owner = owner</code>. Version 2: a property with a check. Client code doesn't change, so you don't need getters "just in case".</p></div>
+        <div class="card yellow mt fragment"><h3>Java and C++ can't do this</h3><p>There, switching a field to a method changes every caller, so they write <code>get_x()</code> from day one.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><code>@property</code>: check values on the way in <span class="sub">Predict the output, then press ▶ Run. Then try <code>acct.balance = 0</code>.</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xxs" data-run><span class="k">class</span> Account:
+    <span class="k">def</span> <span class="f">__init__</span>(self, owner, balance=<span class="n">0</span>):
+        self.owner = owner               <span class="c"># runs the setter below</span>
+        self._balance = balance
+
+    @property
+    <span class="k">def</span> <span class="f">owner</span>(self):
+        <span class="k">return</span> self._owner
+
+    @owner.setter
+    <span class="k">def</span> <span class="f">owner</span>(self, value):
+        <span class="k">if</span> <span class="k">not</span> <span class="f">isinstance</span>(value, str) <span class="k">or</span> <span class="k">not</span> value.<span class="f">strip</span>():
+            <span class="k">raise</span> <span class="f">ValueError</span>(<span class="s">f&quot;owner must be a non-empty name, got {value!r}&quot;</span>)
+        self._owner = value.<span class="f">strip</span>()
+
+    @property
+    <span class="k">def</span> <span class="f">balance</span>(self):                   <span class="c"># no setter: read-only</span>
+        <span class="k">return</span> self._balance
+
+
+acct = <span class="f">Account</span>(<span class="s">&quot;  Ann &quot;</span>, <span class="n">100</span>)
+<span class="f">print</span>(<span class="f">repr</span>(acct.owner), acct.balance)
+acct.owner = <span class="s">&quot;Ann Smith&quot;</span>
+<span class="f">print</span>(acct.owner)
+acct.owner = <span class="s">&quot;&quot;</span></pre></div>
+      <div>
+        <div class="card"><h3>Getter and setter</h3><p>Reading <code>acct.owner</code> calls the <code>@property</code> method; assigning calls <code>@owner.setter</code>, <b>even inside <code>__init__</code></b>, so the rule holds from birth.</p></div>
+        <div class="card mt"><h3>Read-only</h3><p>No setter for <code>balance</code>: assigning raises <code>AttributeError</code>.</p></div>
+        <div class="card yellow mt fragment"><h3>Store it in <code>self._owner</code></h3><p><code>self.owner = …</code> inside the setter would call itself forever.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Kalb's three reasons to avoid direct access <span class="sub">And how a property answers each one in Python</span></h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card"><h3>1 · Renaming</h3><p>Rename <code>self.maxMembers</code> and every client that used it breaks.</p>
+        <p class="answer fragment" data-step="2">Keep the old name as a property that returns the new one while clients move over.</p></div>
+      <div class="card"><h3>2 · A value becomes a calculation</h3><p>The bank decides the interest rate depends on the balance. A stored <code>interestRate</code> goes out of date.</p>
+        <p class="answer fragment" data-step="2">Make <code>interest_rate</code> a property that computes it on every read (next slide).</p></div>
+      <div class="card"><h3>3 · Validation</h3><p>Clients can set <code>maxMembers = 300</code>, or <code>"5"</code>, and skip every check.</p>
+        <p class="answer fragment" data-step="2">A read-only property, or a setter that checks.</p></div>
+    </div>
+    <div class="block info mt fragment" data-step="1"><div class="block-title">Source</div><div class="block-body small">Irv Kalb, <em>Object-Oriented Python</em> (No Starch, 2022), Chapter 8, our course textbook. Kalb concludes: <b>never</b> access instance variables directly. In Python a property gives the same protection without changing the client's syntax.</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>From a stored value to a calculation <span class="sub">Kalb's interest-rate story, run it</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs" data-run><span class="k">class</span> Account:
+    <span class="k">def</span> <span class="f">__init__</span>(self, owner, balance=<span class="n">0</span>):
+        self.owner = owner
+        self._balance = balance
+
+    <span class="k">def</span> <span class="f">deposit</span>(self, amount):
+        self._balance += amount
+
+    @property
+    <span class="k">def</span> <span class="f">interest_rate</span>(self):     <span class="c"># computed on every read</span>
+        <span class="k">if</span> self._balance &lt; <span class="n">1000</span>:
+            <span class="k">return</span> <span class="n">1.0</span>
+        <span class="k">return</span> <span class="n">1.5</span> <span class="k">if</span> self._balance &lt; <span class="n">5000</span> <span class="k">else</span> <span class="n">2.0</span>
+
+
+acct = <span class="f">Account</span>(<span class="s">&quot;Ann&quot;</span>, <span class="n">900</span>)
+<span class="f">print</span>(acct.interest_rate)
+acct.<span class="f">deposit</span>(<span class="n">4500</span>)
+<span class="f">print</span>(acct.interest_rate)        <span class="c"># same client code, fresh answer</span></pre></div>
+      <div>
+        <div class="code-title">Before</div><pre class="code xs"><span class="c"># Kalb&#x27;s first version: a stored value</span>
+self.interestRate = <span class="n">1.0</span>
+...
+rate = acct.interestRate     <span class="c"># client code</span></pre>
+        <div class="card mt fragment"><h3>The client line didn't change</h3><p><code>acct.interest_rate</code> reads the same before and after. It just can't be stale any more, and can't be set to a wrong value.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check: which lines raise an error? <span class="sub">Using the <code>Account</code> with the <code>owner</code> and <code>balance</code> properties</span></h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <div><pre class="code sm">acct = <span class="f">Account</span>(<span class="s">&quot;Ann&quot;</span>, <span class="n">100</span>)   <span class="c"># the class from the last slide</span>
+<span class="f">print</span>(acct.balance)          <span class="c"># (1)</span>
+acct.owner = <span class="s">&quot;Ben&quot;</span>           <span class="c"># (2)</span>
+acct.balance = <span class="n">0</span>             <span class="c"># (3)</span>
+acct._balance = <span class="n">0</span>            <span class="c"># (4)</span></pre></div>
+      <div class="poll">
+        <ol class="options">
+          <li class="correct fragment" data-step="1"><b>A</b>only (3)</li>
+          <li><b>B</b>(3) and (4)</li>
+          <li><b>C</b>(2) and (3)</li>
+          <li><b>D</b>none: Python has no private attributes</li>
+        </ol>
+        <p class="small muted mt fragment" data-step="1">(2) runs the setter, and "Ben" is valid. (3) has no setter: <code>AttributeError</code>. (4) <b>works</b>: the underscore is a convention. Ann now has 0, and no withdrawal explains it. Reviewers and ruff (SLF001) catch it; Python doesn't.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 3 ============================== -->
+<section class="slide divider" data-title="Case study: Club and Inventory">
+  <p class="tagline">Why direct access breaks when the representation changes</p>
+</section>
+
+<section class="slide">
+  <h2>Spot the smells <span class="sub">Kalb's Club (Listing 8-3), plus client code that uses direct access</span></h2>
+  <div class="content top">
+    <div class="demo smells" data-demo="smells"><pre class="code xxs"><span class="k">class</span> <span class="f">Club</span>():
+<span class="sm" data-smell="No check: 0, -1 or &#x27;5&#x27; are accepted">    <span class="k">def</span> <span class="f">__init__</span>(self, clubName, maxMembers):</span>
+        self.clubName = clubName
+        self.maxMembers = maxMembers
+<span class="sm" data-smell="Public list: anyone can append">        self.membersList = []</span>
+
+    <span class="k">def</span> <span class="f">addMember</span>(self, name):
+        <span class="c"># Make sure that there is enough room left</span>
+        <span class="k">if</span> <span class="f">len</span>(self.membersList) &lt; self.maxMembers:
+            self.membersList.<span class="f">append</span>(name)
+<span class="sm" data-smell="Prints: nothing to assert on">            <span class="f">print</span>(<span class="s">&#x27;OK.&#x27;</span>, name, <span class="s">&#x27;has been added to the&#x27;</span>, self.clubName, <span class="s">&#x27;club&#x27;</span>)</span>
+        <span class="k">else</span>:
+<span class="sm" data-smell="Failure is a print, not an exception (Ch3)">            <span class="f">print</span>(<span class="s">&#x27;Sorry, but we cannot add&#x27;</span>, name, <span class="s">&#x27;to the&#x27;</span>, self.clubName, <span class="s">&#x27;club.&#x27;</span>)</span>
+            <span class="f">print</span>(<span class="s">&#x27;This club already has the maximum of&#x27;</span>, self.maxMembers, <span class="s">&#x27;members.&#x27;</span>)
+
+    <span class="k">def</span> <span class="f">report</span>(self):
+        ...                    <span class="c"># prints every member</span>
+
+club = <span class="f">Club</span>(<span class="s">&#x27;Chess&#x27;</span>, <span class="n">2</span>)
+club.<span class="f">addMember</span>(<span class="s">&#x27;Ann&#x27;</span>)
+club.<span class="f">addMember</span>(<span class="s">&#x27;Ben&#x27;</span>)
+club.<span class="f">addMember</span>(<span class="s">&#x27;Chai&#x27;</span>)                 <span class="c"># refused: the club is full</span>
+<span class="sm" data-smell="Bypasses the limit">club.membersList.<span class="f">append</span>(<span class="s">&#x27;Chai&#x27;</span>)        <span class="c"># 1. skips the check</span></span>
+<span class="sm" data-smell="Rewrites the rule">club.maxMembers = <span class="n">300</span>                  <span class="c"># 2. changes the rule itself</span></span>
+<span class="f">print</span>(<span class="f">len</span>(club.membersList), <span class="s">&#x27;members, max&#x27;</span>, club.maxMembers)
+<span class="sm" data-smell="Wrong type gets in…">club.maxMembers = <span class="s">&#x27;5&#x27;</span>                  <span class="c"># 3. a wrong type, from a form field</span></span>
+<span class="sm" data-smell="…and crashes here, much later">club.<span class="f">addMember</span>(<span class="s">&#x27;Dao&#x27;</span>)                  <span class="c"># crashes here, far from the cause</span></span></pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>What the client code does <span class="sub">Real output of <code>python club_kalb.py</code> (traceback shortened)</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="run-out" style="max-height:none">OK. Ann has been added to the Chess club
+OK. Ben has been added to the Chess club
+Sorry, but we cannot add Chai to the Chess club.
+This club already has the maximum of 2 members.
+3 members, max 300
+Traceback (most recent call last):
+  File &quot;club_kalb.py&quot;, line 33, in &lt;module&gt;
+    club.addMember(&#x27;Dao&#x27;)
+  File &quot;club_kalb.py&quot;, line 10, in addMember
+    if len(self.membersList) &lt; self.maxMembers:
+TypeError: &#x27;&lt;&#x27; not supported between instances of &#x27;int&#x27; and &#x27;str&#x27;</pre></div>
+      <div>
+        <div class="card red"><h3>3 members, max 300</h3><p>The class refused Chai, then the client added her anyway and rewrote the limit.</p></div>
+        <div class="card yellow mt fragment"><h3>The error is in the wrong place</h3><p>The bug is <code>maxMembers = '5'</code>. The traceback points at <code>addMember</code>, a correct method, later. Bad data that gets in crashes somewhere else.</p></div>
+        <div class="card green mt fragment"><h3>Fix: reject at the door</h3><p>Check in <code>__init__</code>; don't offer a setter. Then the error names the real cause.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The refactored Club <span class="sub">Run it, then try the three attacks from Kalb's client code</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start; grid-template-columns:1.8fr 1fr; gap:32px">
+      <div><pre class="code xxs" data-run><span class="k">class</span> <span class="f">ClubFullError</span>(Exception):
+    <span class="k">pass</span>
+
+
+<span class="k">class</span> Club:
+    <span class="k">def</span> <span class="f">__init__</span>(self, name, max_members):
+        <span class="k">if</span> <span class="k">not</span> <span class="f">isinstance</span>(max_members, int) <span class="k">or</span> max_members &lt; <span class="n">1</span>:
+            <span class="k">raise</span> <span class="f">ValueError</span>(<span class="s">f&quot;max_members must be a positive int, got {max_members!r}&quot;</span>)
+        self.name = name
+        self._max_members = max_members
+        self._members = []
+
+    @property
+    <span class="k">def</span> <span class="f">max_members</span>(self):
+        <span class="k">return</span> self._max_members
+
+    @property
+    <span class="k">def</span> <span class="f">members</span>(self):
+        <span class="k">return</span> <span class="f">tuple</span>(self._members)          <span class="c"># a snapshot, not the list itself</span>
+
+    <span class="k">def</span> <span class="f">add_member</span>(self, name):
+        <span class="k">if</span> <span class="f">len</span>(self._members) &gt;= self._max_members:
+            <span class="k">raise</span> <span class="f">ClubFullError</span>(<span class="s">f&quot;{self.name} is full ({self._max_members} members)&quot;</span>)
+        self._members.<span class="f">append</span>(name)
+
+
+club = <span class="f">Club</span>(<span class="s">&quot;Chess&quot;</span>, <span class="n">2</span>)
+club.<span class="f">add_member</span>(<span class="s">&quot;Ann&quot;</span>)
+club.<span class="f">add_member</span>(<span class="s">&quot;Ben&quot;</span>)
+<span class="f">print</span>(club.members, club.max_members)
+club.<span class="f">add_member</span>(<span class="s">&quot;Chai&quot;</span>)</pre></div>
+      <div>
+        <div class="card"><h3>Try each line</h3><p class="small"><code>club.members.append("Chai")</code><br><code>club.max_members = 300</code><br><code>Club("Go", "5")</code></p>
+          <p class="answer fragment" data-step="1"><code>AttributeError: 'tuple' object has no attribute 'append'</code> · <code>AttributeError: property 'max_members' of 'Club' object has no setter</code> · <code>ValueError: max_members must be a positive int, got '5'</code></p></div>
+        <div class="card blue mt fragment" data-step="2"><h3>Smaller interface</h3><p>Public: <code>name</code>, <code>max_members</code>, <code>members</code>, <code>add_member</code>. Everything else can change freely.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Interface vs implementation: change the representation <span class="sub">Six lines of client code, three versions of <code>Inventory</code>. Results are real (<code>check_clients.py</code>).</span></h2>
+  <div class="content top">
+    <div class="demo" data-demo="swap"><script type="application/json">{"versions": [{"label": "v1 \u00b7 list of tuples", "code": "<pre class=\"code xxs\"><span class=\"k\">class<\/span> Inventory:\n    <span class=\"k\">def<\/span> <span class=\"f\">__init__<\/span>(self):\n        self._items = []\n\n    <span class=\"k\">def<\/span> <span class=\"f\">add<\/span>(self, name, qty):\n        <span class=\"k\">for<\/span> i, (item, have) <span class=\"k\">in<\/span> <span class=\"f\">enumerate<\/span>(self._items):\n            <span class=\"k\">if<\/span> item == name:\n                self._items[i] = (name, have + qty)\n                <span class=\"k\">return<\/span>\n        self._items.<span class=\"f\">append<\/span>((name, qty))\n\n    <span class=\"k\">def<\/span> <span class=\"f\">quantity<\/span>(self, name):\n        <span class=\"k\">for<\/span> item, have <span class=\"k\">in<\/span> self._items:\n            <span class=\"k\">if<\/span> item == name:\n                <span class=\"k\">return<\/span> have\n        <span class=\"k\">return<\/span> <span class=\"n\">0<\/span>\n\n    <span class=\"k\">def<\/span> <span class=\"f\">names<\/span>(self):\n        <span class=\"k\">return<\/span> <span class=\"f\">sorted<\/span>(item <span class=\"k\">for<\/span> item, _ <span class=\"k\">in<\/span> self._items)<\/pre>", "note": "Everything works, including the three lines that reach into <code>_items<\/code>: today it happens to be a list."}, {"label": "v2 \u00b7 dict", "code": "<pre class=\"code xxs\"><span class=\"k\">class<\/span> Inventory:\n    <span class=\"k\">def<\/span> <span class=\"f\">__init__<\/span>(self):\n        self._items = {}\n\n    <span class=\"k\">def<\/span> <span class=\"f\">add<\/span>(self, name, qty):\n        self._items[name] = self._items.<span class=\"f\">get<\/span>(name, <span class=\"n\">0<\/span>) + qty\n\n    <span class=\"k\">def<\/span> <span class=\"f\">quantity<\/span>(self, name):\n        <span class=\"k\">return<\/span> self._items.<span class=\"f\">get<\/span>(name, <span class=\"n\">0<\/span>)\n\n    <span class=\"k\">def<\/span> <span class=\"f\">names<\/span>(self):\n        <span class=\"k\">return<\/span> <span class=\"f\">sorted<\/span>(self._items)<\/pre>", "note": "Faster lookups and shorter code. The <b>interface<\/b> lines don't notice; every line that touched <code>_items<\/code> breaks."}, {"label": "v3 \u00b7 SQLite", "code": "<pre class=\"code xxs\"><span class=\"k\">import<\/span> sqlite3\n\n\n<span class=\"k\">class<\/span> Inventory:\n    <span class=\"k\">def<\/span> <span class=\"f\">__init__<\/span>(self, path=<span class=\"s\">&quot;:memory:&quot;<\/span>):\n        self._db = sqlite3.<span class=\"f\">connect<\/span>(path)\n        self._db.<span class=\"f\">execute<\/span>(\n            <span class=\"s\">&quot;CREATE TABLE IF NOT EXISTS items&quot;<\/span>\n            <span class=\"s\">&quot; (name TEXT PRIMARY KEY, qty INT)&quot;<\/span>)\n\n    <span class=\"k\">def<\/span> <span class=\"f\">add<\/span>(self, name, qty):\n        self._db.<span class=\"f\">execute<\/span>(\n            <span class=\"s\">&quot;INSERT INTO items VALUES (?, ?)&quot;<\/span>\n            <span class=\"s\">&quot; ON CONFLICT(name) DO UPDATE&quot;<\/span>\n            <span class=\"s\">&quot; SET qty = qty + excluded.qty&quot;<\/span>,\n            (name, qty))\n\n    <span class=\"k\">def<\/span> <span class=\"f\">quantity<\/span>(self, name):\n        row = self._db.<span class=\"f\">execute<\/span>(\n            <span class=\"s\">&quot;SELECT qty FROM items WHERE name = ?&quot;<\/span>,\n            (name,)).<span class=\"f\">fetchone<\/span>()\n        <span class=\"k\">return<\/span> row[<span class=\"n\">0<\/span>] <span class=\"k\">if<\/span> row <span class=\"k\">else<\/span> <span class=\"n\">0<\/span>\n\n    <span class=\"k\">def<\/span> <span class=\"f\">names<\/span>(self):\n        rows = self._db.<span class=\"f\">execute<\/span>(\n            <span class=\"s\">&quot;SELECT name FROM items ORDER BY name&quot;<\/span>)\n        <span class=\"k\">return<\/span> [name <span class=\"k\">for<\/span> (name,) <span class=\"k\">in<\/span> rows]<\/pre>", "note": "Kalb's story in miniature: the storage becomes a database. <code>_items<\/code> no longer exists, and the interface lines still work."}], "clients": [{"code": "inv.add(\"pear\", 2)", "group": "uses the public interface"}, {"code": "inv.quantity(\"kiwi\")", "group": "uses the public interface"}, {"code": "inv.names()", "group": "uses the public interface"}, {"code": "inv._items.append((\"pear\", 2))", "group": "reaches into _items"}, {"code": "[n for n, q in inv._items]", "group": "reaches into _items"}, {"code": "inv._items[0][1]", "group": "reaches into _items"}], "results": [[{"ok": true, "text": "None"}, {"ok": true, "text": "5"}, {"ok": true, "text": "['apple', 'kiwi']"}, {"ok": true, "text": "None"}, {"ok": true, "text": "['apple', 'kiwi']"}, {"ok": true, "text": "3"}], [{"ok": true, "text": "None"}, {"ok": true, "text": "5"}, {"ok": true, "text": "['apple', 'kiwi']"}, {"ok": false, "text": "AttributeError: 'dict' object has no attribute 'append'"}, {"ok": false, "text": "ValueError: too many values to unpack (expected 2)"}, {"ok": false, "text": "KeyError: 0"}], [{"ok": true, "text": "None"}, {"ok": true, "text": "5"}, {"ok": true, "text": "['apple', 'kiwi']"}, {"ok": false, "text": "AttributeError: 'Inventory' object has no attribute '_items'"}, {"ok": false, "text": "AttributeError: 'Inventory' object has no attribute '_items'"}, {"ok": false, "text": "AttributeError: 'Inventory' object has no attribute '_items'"}]]}</script></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>A story from the real world <span class="sub">Kalb, <em>Object-Oriented Python</em>, Chapter 8</span></h2>
+  <div class="content">
+    <div class="flow">
+      <div class="node white">Main program<small>the client</small></div><div class="arrow"></div>
+      <div class="node blue">Database class<small>the interface: one class</small></div><div class="arrow"></div>
+      <div class="node gray">XTRA1 → XTRA2 → XTRA3<small>third-party database plug-ins</small></div>
+    </div>
+    <div class="cols c3 mt-lg">
+      <div class="card fragment"><h3>XTRA1</h3><p>Returned wrong data now and then. The vendor never fixed it.</p></div>
+      <div class="card fragment"><h3>XTRA2</h3><p>Different set-up and query details. Changes: <b>only in the Database class</b>.</p></div>
+      <div class="card fragment"><h3>XTRA3</h3><p>XTRA2's company went out of business. Same again: one class changed.</p></div>
+    </div>
+    <div class="quote mt fragment">We did not change a single line in the main program.<cite>Irv Kalb, on swapping the database plug-in</cite></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The case study on one card</h2>
+  <div class="content">
+    <div class="review-card">
+      <div><h4>Smell</h4>Public attributes (<code>membersList</code>, <code>maxMembers</code>, <code>_items</code> used from outside); failures printed; no checks in <code>__init__</code>.</div>
+      <div><h4>Why it hurts</h4>Clients skip the limit (3 in a club of 2); a bad value crashes later, far from its cause; changing list → dict breaks every client that peeked.</div>
+      <div><h4>Principle</h4><b>Encapsulation</b>: hide the representation, expose behaviour. Guard invariants at the door. Fail loudly.</div>
+      <div><h4>Refactor</h4><code>_members</code>, <code>_max_members</code>; read-only properties; <code>members</code> returns a tuple; <code>add_member</code> raises <code>ClubFullError</code>; validate in <code>__init__</code>.</div>
+      <div><h4>Trade-off</h4>More code; a tuple copy on every read; and a determined client can still write <code>_members</code>.</div>
+    </div>
+    <div class="cols mt fragment">
+      <div class="card yellow"><h3>When public is fine</h3><p>Plain data with no rules: a point's <code>x</code> and <code>y</code>, a record you only read. Next slide: <code>@dataclass</code>.</p></div>
+      <div class="card green"><h3>When to encapsulate</h3><p>As soon as there is a rule, or a representation you might change. You can switch later with a property.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CLOSE ============================== -->
+<section class="slide">
+  <h2><code>@dataclass</code>: a shortcut for records <span class="sub">It writes <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> from the field list</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start; grid-template-columns:1.7fr 1fr; gap:32px">
+      <div><pre class="code xxs" data-run><span class="k">from</span> dataclasses <span class="k">import</span> dataclass, field
+
+
+@<span class="f">dataclass</span>(frozen=<span class="k">True</span>)
+<span class="k">class</span> Entry:
+    kind: str                            <span class="c"># &quot;deposit&quot; or &quot;withdraw&quot;</span>
+    amount: float
+
+    <span class="k">def</span> <span class="f">__post_init__</span>(self):
+        <span class="k">if</span> self.kind <span class="k">not</span> <span class="k">in</span> (<span class="s">&quot;deposit&quot;</span>, <span class="s">&quot;withdraw&quot;</span>):
+            <span class="k">raise</span> <span class="f">ValueError</span>(<span class="s">f&quot;unknown kind {self.kind!r}&quot;</span>)
+        <span class="k">if</span> self.amount &lt;= <span class="n">0</span>:
+            <span class="k">raise</span> <span class="f">ValueError</span>(<span class="s">f&quot;amount must be positive, got {self.amount}&quot;</span>)
+
+
+@dataclass
+<span class="k">class</span> Statement:
+    owner: str
+    lines: list[Entry] = <span class="f">field</span>(default_factory=list)  <span class="c"># Ch1!</span>
+
+
+e = <span class="f">Entry</span>(<span class="s">&quot;deposit&quot;</span>, <span class="n">100</span>)
+<span class="f">print</span>(e, e == <span class="f">Entry</span>(<span class="s">&quot;deposit&quot;</span>, <span class="n">100</span>))
+s = <span class="f">Statement</span>(<span class="s">&quot;Ann&quot;</span>)
+s.lines.<span class="f">append</span>(e)
+<span class="f">print</span>(s)
+e.amount = 1_000_000</pre></div>
+      <div>
+        <div class="card"><h3><code>frozen=True</code></h3><p>Fields can't be reassigned: a history entry, once made, never changes.</p></div>
+        <div class="card mt"><h3><code>__post_init__</code></h3><p>Runs after the generated <code>__init__</code>: the place to check invariants.</p></div>
+        <div class="card mt"><h3><code>default_factory</code></h3><p>A new list for each object. <code>lines = []</code> would be Ch1's shared-default bug, so dataclass refuses it.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Learning check</h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card"><h3>(a)</h3><p><code>Club.members</code> returns <code>self._members</code>. A client calls <code>club.members.clear()</code>. What happens, and what is the fix?</p>
+        <p class="answer fragment" data-step="2">Every member is removed, bypassing the class. Return <code>tuple(self._members)</code>.</p></div>
+      <div class="card"><h3>(b)</h3><p><code>Bank</code> switches <code>_accounts</code> from a list to a dict. Which breaks: <code>cu.transfer(1, 2, 10)</code> or <code>cu._accounts[0].balance</code>?</p>
+        <p class="answer fragment" data-step="2">Only the second: it depended on the implementation, not the interface.</p></div>
+      <div class="card"><h3>(c)</h3><p>The Club must refuse duplicate names. Where does the check go, and what happens when it fails?</p>
+        <p class="answer fragment" data-step="2">In <code>add_member</code>, the one door that adds members. Raise (e.g. <code>ValueError</code>); don't print.</p></div>
+    </div>
+    <div class="mt fragment" data-step="1"><span class="timer" data-minutes="3"></span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Key takeaways</h2>
+  <div class="content">
+    <ol class="steps done">
+      <li class="fragment">Composition: a class is built from objects it creates, owns and delegates to.</li>
+      <li class="fragment">An invariant is checked at every door, and every other door is closed.</li>
+      <li class="fragment"><span><code>_name</code> + <code>@property</code>: same syntax for clients, rules inside. Return copies or tuples, not your lists.</span></li>
+      <li class="fragment">Clients that use only the interface survive a change of representation.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Lab 3: composition + exceptions <span class="sub">About 90 minutes, at your own pace, graded by the course grader</span></h2>
+  <div class="content top">
+    <div class="cols wide-right" style="align-items:start">
+      <div>
+        <p class="small">Build the CU Bank of today's lecture from a precise spec. The tests check behaviour, <b>invariants</b>, and that the right exception is raised.</p>
+        <ul class="clean small">
+          <li>A failed operation must change <b>nothing</b>.</li>
+          <li>Return copies or tuples, never your internal list or dict.</li>
+          <li>Keep the exact class, method and exception names.</li>
+        </ul>
+      </div>
+      <table class="dt full">
+        <tr><th>Q</th><th>You write</th><th>Practises</th></tr>
+        <tr><td>Q1</td><td><code>BankError</code> and three subclasses</td><td>exception hierarchy (Ch3)</td></tr>
+        <tr><td>Q2</td><td><code>Entry(kind, amount)</code></td><td>frozen <code>@dataclass</code>, <code>__post_init__</code></td></tr>
+        <tr><td>Q3</td><td><code>Account(owner, balance=0)</code></td><td><code>@property</code>, read-only balance, history</td></tr>
+        <tr><td>Q4</td><td><code>Bank(name)</code></td><td>composition, safe <code>transfer</code>, closing accounts</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Next week: Quiz 1, then git for teams</h2>
+  <div class="content">
+    <div class="cols">
+      <div class="think"><div class="label"><i data-icon="chat"></i> TAKE HOME</div>
+        <p>CU Bank wants a <code>SavingsAccount</code>: an <code>Account</code> that earns interest. How would you add it without copying <code>Account</code>'s code?</p>
+        <div class="hint">Ch5: inheritance and polymorphism, and when composition is the better answer.</div></div>
+      <div class="card"><h3><i data-icon="code"></i> Code from today</h3><p><code>code/ch04/</code>: <code>bank.py</code>, <code>club_kalb.py</code>, <code>club.py</code>, <code>inventory_v1–3.py</code> with <code>check_clients.py</code>, and the property and dataclass examples. Quiz 1 covers Ch1–4.</p></div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/demos-oop.js"></script>
+<script src="assets/js/slides.js"></script>
+</body>
+</html>

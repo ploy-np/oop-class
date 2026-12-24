@@ -1,0 +1,6 @@
+#25   pikachu    electric        0.4 m  6.0 kg
+#6    charizard  fire/flying     1.7 m  90.5 kg
+#1    bulbasaur  grass/poison    0.7 m  6.9 kg
+not found: pikachuu
+['mew', 'chikorita', 'bayleef', 'meganium', 'cyndaquil']
+PokeError: cannot reach PokéAPI: ConnectTimeout | caused by ConnectTimeout

@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 6 · Class Diagrams &amp; Design Patterns · 2147330</title>
+<link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body class="deck"
+      data-author="Asst Prof Dr Ploy N. Pratanwanich"
+      data-footer="2147330 · Programming Methodology · Ch 6"
+      data-pdf="pdf/ch06-patterns.pdf"
+      data-home="index.html">
+<div class="stage">
+
+<!-- ============================== TITLE ============================== -->
+<section class="slide title-slide">
+  <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
+  <div class="title-block">
+    <div class="kicker">2147330 Programming Methodology · Chapter 6 · Week 7</div>
+    <h1>Class Diagrams &amp; Design Patterns</h1>
+    <div class="subtitle">Draw the design before you argue about it; reuse designs that already have names</div>
+    <div class="rule"></div>
+    <div class="author">Asst Prof Dr Ploy N. Pratanwanich</div>
+    <div class="institute">Department of Mathematics and Computer Science, Faculty of Science, Chulalongkorn University</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>By the end of today you can…</h2>
+  <div class="content">
+    <ol class="steps">
+      <li><span>read and draw a <b>UML class diagram</b>: boxes, the six arrows, multiplicity;</span></li>
+      <li><span>turn Python code into a diagram and a diagram into code; draw an <b>object diagram</b> of one moment;</span></li>
+      <li><span>spot a <b>God class</b> and say which parts of it change for different reasons;</span></li>
+      <li><span>apply <b>Strategy</b>, <b>Observer</b> and <b>State</b>, each from <i>problem → naive code → pattern</i>;</span></li>
+      <li><span>recognise <b>Factory</b>, <b>Command</b> and <b>MVC</b>, and know when <b>not</b> to use a pattern.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== PART 1 ============================== -->
+<section class="slide divider" data-title="Class diagrams: a map of your code">
+  <p class="tagline">UML: one picture instead of ten files</p>
+</section>
+
+<section class="slide">
+  <h2>Why draw at all? <span class="sub">Code shows one line at a time; a diagram shows how the classes fit together</span></h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card"><h3><i data-icon="code"></i> Read</h3><p>A 2,000-line game is 15 boxes and 20 arrows. You see who owns whom before you read a line.</p></div>
+      <div class="card fragment"><h3>Plan</h3><p>Moving a box on paper costs seconds. Moving a class after 500 lines depend on it costs an evening.</p></div>
+      <div class="card fragment"><h3>Talk</h3><p>Your group agrees on the boxes, then each person codes one. The project asks for a class diagram in <b>week 10</b>, and a class diagram plus a sequence diagram in the presentation.</p></div>
+    </div>
+    <div class="block info mt fragment"><div class="block-title">UML: the Unified Modeling Language</div><div class="block-body">A standard set of diagrams (1997). We use two: the <b>class diagram</b> (the design) and the <b>object diagram</b> (one moment while it runs), plus a small <b>state diagram</b> later today. Sketch them; nobody needs every detail of the standard.</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>One box per class <span class="sub">Name · attributes · methods</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) 330px minmax(0,1fr)">
+      <div><pre class="code xs"><span class="k">class</span> <span class="f">Player</span>(Character):
+    <span class="k">def</span> <span class="f">__init__</span>(self, name: str):
+        <span class="f">super</span>().<span class="f">__init__</span>(name)
+        self.inventory = <span class="f">Inventory</span>()
+        self.target: Optional[Monster] = <span class="k">None</span>
+        self.score = <span class="n">0</span>
+
+    <span class="k">def</span> <span class="f">attack</span>(self) -&gt; int:
+        <span class="k">return</span> <span class="n">3</span>
+
+    <span class="k">def</span> <span class="f">save</span>(self, store: ScoreStore) -&gt; <span class="k">None</span>:
+        store.<span class="f">save</span>(self.name, self.score)</pre><div class="code-cap">code/ch06/rpg.py</div></div>
+      <div><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 334 406"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M170.0,220.0 L170.0,179.5 L170.0,139.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><rect x="20" y="10" width="300" height="129" rx="6" fill="#FFFFFF"/><path d="M20,54 v-38 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v38 z" fill="#EEF4FE"/><rect x="20" y="10" width="300" height="129" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="170.0" y="25" text-anchor="middle" font-size="11.5" fill="#5F6368">«abstract»</text><text x="170.0" y="43" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C" font-style="italic">Character</text><line x1="20" y1="54" x2="320" y2="54" stroke="#B8C2D3" stroke-width="1"/><text x="29" y="74" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ name: str</text><text x="29" y="93" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- _hp: int</text><line x1="20" y1="106" x2="320" y2="106" stroke="#B8C2D3" stroke-width="1"/><text x="29" y="126" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124" font-style="italic">+ attack(): int {abstract}</text><rect x="20" y="220" width="300" height="172" rx="6" fill="#FFFFFF"/><path d="M20,250 v-24 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="20" y="220" width="300" height="172" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="170.0" y="240" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Player</text><line x1="20" y1="250" x2="320" y2="250" stroke="#B8C2D3" stroke-width="1"/><text x="29" y="270" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ inventory: Inventory</text><text x="29" y="289" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ target: Monster | None</text><text x="29" y="308" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ score: int</text><line x1="20" y1="321" x2="320" y2="321" stroke="#B8C2D3" stroke-width="1"/><text x="29" y="341" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ __init__(name: str)</text><text x="29" y="360" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ attack(): int</text><text x="29" y="379" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ save(store: ScoreStore)</text></svg></div>
+      <div>
+        <ul class="clean small">
+          <li class="fragment"><b>Attributes:</b> <code>name: type</code>. Usually the ones set in <code>__init__</code>.</li>
+          <li class="fragment"><b>Methods:</b> <code>name(params): return type</code>. Leave out <code>self</code>.</li>
+          <li class="fragment"><b>Visibility:</b> <code>+</code> public, <code>-</code> private (our <code>_name</code>), <code>#</code> protected (rare in Python).</li>
+          <li class="fragment"><b>Abstract:</b> <i>italics</i> or «abstract» for the class; <code>{abstract}</code> after a method.</li>
+          <li class="fragment"><b>Hollow triangle</b> on the base class: inheritance.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Six arrows <span class="sub">Each one says how two classes are related</span></h2>
+  <div class="content">
+    <table class="dt full arrows"><tr><th>Arrow</th><th>Name</th><th>Means</th><th>In Python it usually looks like</th></tr><tr><td><svg class="uml bare" xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 154 30" style="width:150px"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M1.0,15.0 L75.0,15.0 L149.0,15.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/></svg></td><td><b>Inheritance</b></td><td>is-a</td><td><code>class Player(Character)</code></td></tr><tr><td><svg class="uml bare" xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 154 30" style="width:150px"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M1.0,15.0 L75.0,15.0 L149.0,15.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-tri)"/></svg></td><td><b>Realization</b></td><td>implements an interface (a <code>Protocol</code>)</td><td><code>MemoryStore</code> has <code>save</code>, so it matches <code>ScoreStore</code></td></tr><tr><td><svg class="uml bare" xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 154 30" style="width:150px"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M1.0,15.0 L75.0,15.0 L149.0,15.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/></svg></td><td><b>Composition</b></td><td>owns a part; the part lives and dies with it</td><td><code>self.inventory = Inventory()</code> in <code>__init__</code></td></tr><tr><td><svg class="uml bare" xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 154 30" style="width:150px"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M1.0,15.0 L75.0,15.0 L149.0,15.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-dia)"/></svg></td><td><b>Aggregation</b></td><td>has parts that also exist on their own</td><td><code>self.members = members</code> (made elsewhere)</td></tr><tr><td><svg class="uml bare" xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 154 30" style="width:150px"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M1.0,15.0 L75.0,15.0 L149.0,15.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/></svg></td><td><b>Association</b></td><td>knows another object, keeps a reference</td><td><code>self.target = Monster(...)</code>, set later</td></tr><tr><td><svg class="uml bare" xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 154 30" style="width:150px"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M1.0,15.0 L75.0,15.0 L149.0,15.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-open)"/></svg></td><td><b>Dependency</b></td><td>uses it for a moment; doesn't keep it</td><td><code>def save(self, store)</code>: a parameter</td></tr></table>
+    <p class="small muted mt">Draw only what helps the reader: a sketch may show class names alone. Composition vs aggregation is about <b>ownership</b>: who creates the part, and does it outlive the whole? When unsure, draw a plain association: it is never wrong, only less precise.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>From code to arrows <span class="sub">One small role-playing game uses all six</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr)">
+      <div><pre class="code xxs"><span class="k">class</span> <span class="f">Player</span>(Character):
+    <span class="k">def</span> <span class="f">__init__</span>(self, name: str):
+        <span class="f">super</span>().<span class="f">__init__</span>(name)
+        self.inventory = <span class="f">Inventory</span>()
+        self.target: Optional[Monster] = <span class="k">None</span>
+        self.score = <span class="n">0</span>
+
+    <span class="k">def</span> <span class="f">save</span>(self, store: ScoreStore) -&gt; <span class="k">None</span>:
+        store.<span class="f">save</span>(self.name, self.score)
+
+
+<span class="k">class</span> Guild:
+    <span class="k">def</span> <span class="f">__init__</span>(self, name, members: list[Player]):
+        self.name = name
+        self.members = members</pre><div class="code-cap">code/ch06/rpg.py (trimmed)</div></div>
+      <div><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 998 536"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M397.0,200.0 L397.0,167.5 L438.8,167.5 L438.8,135.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><path d="M87.0,200.0 L87.0,167.5 L438.8,167.5 L438.8,135.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><g class="fragment fade-only" data-step="1"><path d="M397.0,315.0 L397.0,367.5 L404.6,367.5 L404.6,420.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="412.6" y="402.0" font-size="13" font-weight="700" fill="#1A2B4C">1</text></g><g class="fragment fade-only" data-step="1"><path d="M479.2,471.0 L544.6,471.0 L610.0,471.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-dia)"/><text x="588.0" y="464.0" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">*</text></g><g class="fragment fade-only" data-step="2"><path d="M75.0,420.0 L75.0,286.2 L330.0,286.2" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-dia)"/><text x="83.0" y="402.0" font-size="13" font-weight="700" fill="#1A2B4C">0..*</text><text x="308.0" y="279.25" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">*</text><rect x="171.6" y="275.25" width="61.800000000000004" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="202.5" y="290.25" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">members</text></g><g class="fragment fade-only" data-step="2"><path d="M330.0,234.5 L242.0,234.5 L242.0,241.5 L154.0,241.5" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><text x="176.0" y="234.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">0..1</text><rect x="214.8" y="227.0" width="54.400000000000006" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="242.0" y="242.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">target</text></g><g class="fragment fade-only" data-step="3"><path d="M464.0,257.5 L612.0,257.5 L612.0,248.5 L760.0,248.5" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-open)"/><rect x="592.2" y="242.0" width="39.6" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="612.0" y="257.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">uses</text></g><g class="fragment fade-only" data-step="3"><path d="M902.2,420.0 L902.2,358.5 L842.2,358.5 L842.2,297.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-tri)"/></g><rect x="330" y="6" width="217.6" height="129" rx="6" fill="#FFFFFF"/><path d="M330,50 v-38 a6,6 0 0 1 6,-6 h205.6 a6,6 0 0 1 6,6 v38 z" fill="#EEF4FE"/><rect x="330" y="6" width="217.6" height="129" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="438.8" y="21" text-anchor="middle" font-size="11.5" fill="#5F6368">«abstract»</text><text x="438.8" y="39" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C" font-style="italic">Character</text><line x1="330" y1="50" x2="547.6" y2="50" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="70" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ name: str</text><text x="339" y="89" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- _hp: int</text><line x1="330" y1="102" x2="547.6" y2="102" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="122" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124" font-style="italic">+ attack(): int {abstract}</text><rect x="20" y="200" width="134.0" height="83" rx="6" fill="#FFFFFF"/><path d="M20,230 v-24 a6,6 0 0 1 6,-6 h122.0 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="20" y="200" width="134.0" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="87.0" y="220" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Monster</text><line x1="20" y1="230" x2="154.0" y2="230" stroke="#B8C2D3" stroke-width="1"/><line x1="20" y1="250" x2="154.0" y2="250" stroke="#B8C2D3" stroke-width="1"/><text x="29" y="270" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ attack(): int</text><rect x="330" y="200" width="134.0" height="115" rx="6" fill="#FFFFFF"/><path d="M330,230 v-24 a6,6 0 0 1 6,-6 h122.0 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="330" y="200" width="134.0" height="115" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="397.0" y="220" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Player</text><line x1="330" y1="230" x2="464.0" y2="230" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="250" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ score: int</text><line x1="330" y1="263" x2="464.0" y2="263" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="283" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ attack(): int</text><text x="339" y="302" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ save(store)</text><rect x="760" y="200" width="164.4" height="97" rx="6" fill="#FFFFFF"/><path d="M760,244 v-38 a6,6 0 0 1 6,-6 h152.4 a6,6 0 0 1 6,6 v38 z" fill="#FFF7D6"/><rect x="760" y="200" width="164.4" height="97" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="842.2" y="215" text-anchor="middle" font-size="11.5" fill="#5F6368">«protocol»</text><text x="842.2" y="233" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">ScoreStore</text><line x1="760" y1="244" x2="924.4" y2="244" stroke="#B8C2D3" stroke-width="1"/><line x1="760" y1="264" x2="924.4" y2="264" stroke="#B8C2D3" stroke-width="1"/><text x="769" y="284" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ save(name, score)</text><rect x="20" y="420" width="110" height="83" rx="6" fill="#FFFFFF"/><path d="M20,450 v-24 a6,6 0 0 1 6,-6 h98 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="20" y="420" width="110" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="75.0" y="440" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Guild</text><line x1="20" y1="450" x2="130" y2="450" stroke="#B8C2D3" stroke-width="1"/><text x="29" y="470" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ name: str</text><line x1="20" y1="483" x2="130" y2="483" stroke="#B8C2D3" stroke-width="1"/><rect x="330" y="420" width="149.2" height="102" rx="6" fill="#FFFFFF"/><path d="M330,450 v-24 a6,6 0 0 1 6,-6 h137.2 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="330" y="420" width="149.2" height="102" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="404.6" y="440" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Inventory</text><line x1="330" y1="450" x2="479.2" y2="450" stroke="#B8C2D3" stroke-width="1"/><line x1="330" y1="470" x2="479.2" y2="470" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="490" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ add(item: Item)</text><text x="339" y="509" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ weight(): float</text><rect x="610" y="420" width="134.0" height="102" rx="6" fill="#FFFFFF"/><path d="M610,450 v-24 a6,6 0 0 1 6,-6 h122.0 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="610" y="420" width="134.0" height="102" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="677.0" y="440" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Item</text><line x1="610" y1="450" x2="744.0" y2="450" stroke="#B8C2D3" stroke-width="1"/><text x="619" y="470" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ name: str</text><text x="619" y="489" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ weight: float</text><line x1="610" y1="502" x2="744.0" y2="502" stroke="#B8C2D3" stroke-width="1"/><rect x="820" y="420" width="164.4" height="96" rx="6" fill="#FFFFFF"/><path d="M820,450 v-24 a6,6 0 0 1 6,-6 h152.4 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="820" y="420" width="164.4" height="96" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="902.2" y="440" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">MemoryStore</text><line x1="820" y1="450" x2="984.4" y2="450" stroke="#B8C2D3" stroke-width="1"/><text x="829" y="470" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ rows: list</text><line x1="820" y1="483" x2="984.4" y2="483" stroke="#B8C2D3" stroke-width="1"/><text x="829" y="503" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ save(name, score)</text></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check: which diamond?</h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <div><pre class="code sm"><span class="k">class</span> Team:
+    <span class="k">def</span> <span class="f">__init__</span>(self, names):
+        self.roster = [<span class="f">Player</span>(n) <span class="k">for</span> n <span class="k">in</span> names]   <span class="c"># (1)</span>
+
+<span class="k">class</span> Tournament:
+    <span class="k">def</span> <span class="f">__init__</span>(self, teams):
+        self.teams = teams                          <span class="c"># (2)</span></pre></div>
+      <div class="poll">
+        <ol class="options">
+          <li><b>A</b>(1) aggregation, (2) composition</li>
+          <li class="correct fragment"><b>B</b>(1) composition, (2) aggregation</li>
+          <li><b>C</b>both composition</li>
+          <li><b>D</b>both association</li>
+        </ol>
+        <p class="small muted mt fragment">(1) The team <b>creates</b> its players: they exist only inside it (◆, <code>*</code>). (2) The teams were made elsewhere and still exist if the tournament is cancelled (◇, <code>*</code>). D is not wrong, only less precise.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Object diagrams: one moment while the program runs <span class="sub">After the last line of <code>rpg.py</code></span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:1.3fr .7fr">
+      <div><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 792 316"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M148.4,128.9 L189.2,128.9 L189.2,51.0 L230.0,51.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-dia)"/><path d="M148.4,154.1 L189.2,154.1 L189.2,261.0 L230.0,261.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-dia)"/><path d="M368.4,30.5 L414.2,30.5 L414.2,25.0 L460.0,25.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><path d="M589.2,25.0 L614.6,25.0 L614.6,30.5 L640.0,30.5" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-dia)"/><path d="M368.4,71.5 L414.2,71.5 L414.2,141.5 L460.0,141.5" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="387.0" y="95.5" width="54.400000000000006" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="414.2" y="110.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">target</text><path d="M368.4,261.0 L414.2,261.0 L414.2,251.0 L460.0,251.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><rect x="10" y="110" width="138.39999999999998" height="63" rx="6" fill="#FFFFFF"/><path d="M10,140 v-24 a6,6 0 0 1 6,-6 h126.39999999999998 a6,6 0 0 1 6,6 v24 z" fill="#F1F3F4"/><rect x="10" y="110" width="138.39999999999998" height="63" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="79.19999999999999" y="130" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C" text-decoration="underline">owls : Guild</text><line x1="10" y1="140" x2="148.39999999999998" y2="140" stroke="#B8C2D3" stroke-width="1"/><text x="19" y="160" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">name = &quot;Owls&quot;</text><rect x="230" y="10" width="138.39999999999998" height="82" rx="6" fill="#FFFFFF"/><path d="M230,40 v-24 a6,6 0 0 1 6,-6 h126.39999999999998 a6,6 0 0 1 6,6 v24 z" fill="#FCE4EC"/><rect x="230" y="10" width="138.39999999999998" height="82" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="299.2" y="30" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C" text-decoration="underline">ann : Player</text><line x1="230" y1="40" x2="368.4" y2="40" stroke="#E0006C" stroke-width="1"/><text x="239" y="60" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">name = &quot;Ann&quot;</text><text x="239" y="79" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">score = 0</text><rect x="230" y="220" width="138.39999999999998" height="82" rx="6" fill="#FFFFFF"/><path d="M230,250 v-24 a6,6 0 0 1 6,-6 h126.39999999999998 a6,6 0 0 1 6,6 v24 z" fill="#F1F3F4"/><rect x="230" y="220" width="138.39999999999998" height="82" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="299.2" y="240" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C" text-decoration="underline">ben : Player</text><line x1="230" y1="250" x2="368.4" y2="250" stroke="#B8C2D3" stroke-width="1"/><text x="239" y="270" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">name = &quot;Ben&quot;</text><text x="239" y="289" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">score = 0</text><rect x="460" y="10" width="129.2" height="30" rx="6" fill="#FFFFFF"/><path d="M460,40 v-24 a6,6 0 0 1 6,-6 h117.19999999999999 a6,6 0 0 1 6,6 v24 z" fill="#F1F3F4"/><rect x="460" y="10" width="129.2" height="30" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="524.6" y="30" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C" text-decoration="underline">: Inventory</text><rect x="640" y="10" width="138.39999999999998" height="82" rx="6" fill="#FFFFFF"/><path d="M640,40 v-24 a6,6 0 0 1 6,-6 h126.39999999999998 a6,6 0 0 1 6,6 v24 z" fill="#F1F3F4"/><rect x="640" y="10" width="138.39999999999998" height="82" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="709.2" y="30" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C" text-decoration="underline">sword : Item</text><line x1="640" y1="40" x2="778.4" y2="40" stroke="#B8C2D3" stroke-width="1"/><text x="649" y="60" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">name = &quot;sword&quot;</text><text x="649" y="79" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">weight = 3.5</text><rect x="460" y="110" width="166.0" height="63" rx="6" fill="#FFFFFF"/><path d="M460,140 v-24 a6,6 0 0 1 6,-6 h154.0 a6,6 0 0 1 6,6 v24 z" fill="#F1F3F4"/><rect x="460" y="110" width="166.0" height="63" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="543.0" y="130" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C" text-decoration="underline">troll : Monster</text><line x1="460" y1="140" x2="626.0" y2="140" stroke="#B8C2D3" stroke-width="1"/><text x="469" y="160" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">name = &quot;troll&quot;</text><rect x="460" y="236" width="138.39999999999998" height="30" rx="6" fill="#FFFFFF"/><path d="M460,266 v-24 a6,6 0 0 1 6,-6 h126.39999999999998 a6,6 0 0 1 6,6 v24 z" fill="#F1F3F4"/><rect x="460" y="236" width="138.39999999999998" height="30" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="529.2" y="256" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C" text-decoration="underline">: Inventory </text></svg></div>
+      <div>
+        <div class="card"><h3>Underlined <code>name : Class</code></h3><p>Each box is one <b>object</b>, with its values. No methods: they belong to the class.</p></div>
+        <div class="card mt fragment"><h3>Multiplicity becomes real links</h3><p>"A Guild has <code>*</code> Players" becomes <b>two</b> links today. Each player has exactly <b>one</b> inventory, as the <code>1</code> promised.</p></div>
+        <div class="card blue mt fragment"><h3>Seen before</h3><p>The names → objects demos of Ch1–2 were object diagrams.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Your turn: last week's enemies <span class="sub">The Ch5 take-home: which arrows are is-a, which are has-a?</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:.8fr 1.2fr">
+      <div>
+        <div class="think"><div class="label"><i data-icon="chat"></i> 2 MIN · ON PAPER</div>
+          <p><code>Enemy(name, mover, weapon)</code>. Movers: <code>Walk</code>, <code>Fly</code> (method <code>move(x)</code>). Weapons: <code>Bite</code>, <code>Shoot</code> (method <code>attack()</code>).</p>
+          <div class="hint">Five classes, plus two interfaces nobody wrote down.</div></div>
+        <p class="answer fragment" data-step="1">No inheritance at all: Enemy <b>has</b> one mover and one weapon (association), and the parts <b>realize</b> two small interfaces.</p>
+      </div>
+      <div class="fragment" data-step="1"><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 738 487"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M279.7,125.0 L279.7,162.5 L103.2,162.5 L103.2,200.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><text x="111.19999999999999" y="182.0" font-size="13" font-weight="700" fill="#1A2B4C">1</text><rect x="167.95" y="151.5" width="47.0" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="191.45" y="166.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">mover</text><path d="M339.1,125.0 L339.1,162.5 L537.0,162.5 L537.0,200.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><text x="545.0" y="182.0" font-size="13" font-weight="700" fill="#1A2B4C">1</text><rect x="410.84999999999997" y="151.5" width="54.400000000000006" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="438.04999999999995" y="166.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">weapon</text><path d="M63.2,390.0 L63.2,343.5 L103.2,343.5 L103.2,297.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-tri)"/><path d="M233.2,390.0 L233.2,343.5 L103.2,343.5 L103.2,297.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-tri)"/><path d="M487.0,390.0 L487.0,343.5 L537.0,343.5 L537.0,297.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-tri)"/><path d="M657.0,390.0 L657.0,343.5 L537.0,343.5 L537.0,297.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-tri)"/><rect x="250" y="10" width="118.8" height="115" rx="6" fill="#FFFFFF"/><path d="M250,40 v-24 a6,6 0 0 1 6,-6 h106.8 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="250" y="10" width="118.8" height="115" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="309.4" y="30" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Enemy</text><line x1="250" y1="40" x2="368.8" y2="40" stroke="#B8C2D3" stroke-width="1"/><text x="259" y="60" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ name: str</text><text x="259" y="79" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ x: int</text><line x1="250" y1="92" x2="368.8" y2="92" stroke="#B8C2D3" stroke-width="1"/><text x="259" y="112" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ turn(): str</text><rect x="40" y="200" width="126.39999999999999" height="97" rx="6" fill="#FFFFFF"/><path d="M40,244 v-38 a6,6 0 0 1 6,-6 h114.39999999999999 a6,6 0 0 1 6,6 v38 z" fill="#FFF7D6"/><rect x="40" y="200" width="126.39999999999999" height="97" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="103.19999999999999" y="215" text-anchor="middle" font-size="11.5" fill="#5F6368">«protocol»</text><text x="103.19999999999999" y="233" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Mover</text><line x1="40" y1="244" x2="166.39999999999998" y2="244" stroke="#B8C2D3" stroke-width="1"/><line x1="40" y1="264" x2="166.39999999999998" y2="264" stroke="#B8C2D3" stroke-width="1"/><text x="49" y="284" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ move(x): int</text><rect x="470" y="200" width="134.0" height="97" rx="6" fill="#FFFFFF"/><path d="M470,244 v-38 a6,6 0 0 1 6,-6 h122.0 a6,6 0 0 1 6,6 v38 z" fill="#FFF7D6"/><rect x="470" y="200" width="134.0" height="97" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="537.0" y="215" text-anchor="middle" font-size="11.5" fill="#5F6368">«protocol»</text><text x="537.0" y="233" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Weapon</text><line x1="470" y1="244" x2="604.0" y2="244" stroke="#B8C2D3" stroke-width="1"/><line x1="470" y1="264" x2="604.0" y2="264" stroke="#B8C2D3" stroke-width="1"/><text x="479" y="284" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ attack(): str</text><rect x="0" y="390" width="126.39999999999999" height="83" rx="6" fill="#FFFFFF"/><path d="M0,420 v-24 a6,6 0 0 1 6,-6 h114.39999999999999 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="0" y="390" width="126.39999999999999" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="63.199999999999996" y="410" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Walk</text><line x1="0" y1="420" x2="126.39999999999999" y2="420" stroke="#B8C2D3" stroke-width="1"/><line x1="0" y1="440" x2="126.39999999999999" y2="440" stroke="#B8C2D3" stroke-width="1"/><text x="9" y="460" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ move(x): int</text><rect x="170" y="390" width="126.39999999999999" height="83" rx="6" fill="#FFFFFF"/><path d="M170,420 v-24 a6,6 0 0 1 6,-6 h114.39999999999999 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="170" y="390" width="126.39999999999999" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="233.2" y="410" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Fly</text><line x1="170" y1="420" x2="296.4" y2="420" stroke="#B8C2D3" stroke-width="1"/><line x1="170" y1="440" x2="296.4" y2="440" stroke="#B8C2D3" stroke-width="1"/><text x="179" y="460" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ move(x): int</text><rect x="420" y="390" width="134.0" height="83" rx="6" fill="#FFFFFF"/><path d="M420,420 v-24 a6,6 0 0 1 6,-6 h122.0 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="420" y="390" width="134.0" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="487.0" y="410" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Bite</text><line x1="420" y1="420" x2="554.0" y2="420" stroke="#B8C2D3" stroke-width="1"/><line x1="420" y1="440" x2="554.0" y2="440" stroke="#B8C2D3" stroke-width="1"/><text x="429" y="460" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ attack(): str</text><rect x="590" y="390" width="134.0" height="83" rx="6" fill="#FFFFFF"/><path d="M590,420 v-24 a6,6 0 0 1 6,-6 h122.0 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="590" y="390" width="134.0" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="657.0" y="410" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Shoot</text><line x1="590" y1="420" x2="724.0" y2="420" stroke="#B8C2D3" stroke-width="1"/><line x1="590" y1="440" x2="724.0" y2="440" stroke="#B8C2D3" stroke-width="1"/><text x="599" y="460" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ attack(): str</text></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Read a real design: a platformer <span class="sub">The 2025 course's 455-line game with moving platforms, as a diagram only: no code today</span></h2>
+  <div class="content top">
+    <div style="width:880px;max-width:100%;margin:0 auto"><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1004 397"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M425.0,300.0 L425.0,247.5 L447.5,247.5 L447.5,195.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><path d="M605.0,300.0 L605.0,247.5 L582.5,247.5 L582.5,195.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><path d="M870.0,170.0 L870.0,128.5 L870.0,87.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><path d="M650.0,38.4 L710.0,38.4 L710.0,45.5 L770.0,45.5" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-dia)"/><text x="748.0" y="38.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">*</text><path d="M254.0,148.2 L317.0,148.2 L317.0,109.0 L380.0,109.0" fill="none" stroke="#E0006C" stroke-width="2.4" marker-end="url(#u-open-hot)"/><rect x="293.5" y="117.625" width="47.0" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="317.0" y="132.625" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#E0006C">level</text><path d="M380.0,156.8 L317.0,156.8 L317.0,224.6 L254.0,224.6" fill="none" stroke="#E0006C" stroke-width="2.4" marker-end="url(#u-open-hot)"/><rect x="289.8" y="179.7" width="54.400000000000006" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="317.0" y="194.7" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#E0006C">player</text><path d="M870.0,323.0 L870.0,312.0 L129.0,312.0 L129.0,301.0" fill="none" stroke="#E0006C" stroke-width="2.4" marker-end="url(#u-open-hot)"/><rect x="472.3" y="301.0" width="54.400000000000006" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="499.5" y="316.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#E0006C">player</text><path d="M750.0,215.9 L700.0,215.9 L700.0,156.8 L650.0,156.8" fill="none" stroke="#E0006C" stroke-width="2.4" marker-end="url(#u-open-hot)"/><rect x="676.5" y="175.35000000000002" width="47.0" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="700.0" y="190.35000000000002" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#E0006C">level</text><path d="M129.0,60.0 L129.0,85.0 L129.0,110.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><path d="M4,4 h236 l14,14 v42 h-250 z" fill="#FFFBEB" stroke="#C9B458" stroke-width="1.2"/><text x="13" y="25" font-size="13.5" fill="#1A2B4C">the loop, keys, scrolling,</text><text x="13" y="44" font-size="13.5" fill="#1A2B4C">level switching</text><rect x="4" y="110" width="250" height="191" rx="6" fill="#FFFFFF"/><path d="M4,140 v-24 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v24 z" fill="#FCE4EC"/><rect x="4" y="110" width="250" height="191" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="129.0" y="130" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Player</text><line x1="4" y1="140" x2="254" y2="140" stroke="#E0006C" stroke-width="1"/><text x="13" y="160" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ change_x, change_y</text><text x="13" y="179" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ level: Level</text><line x1="4" y1="192" x2="254" y2="192" stroke="#E0006C" stroke-width="1"/><text x="13" y="212" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update()</text><text x="13" y="231" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ calc_grav()</text><text x="13" y="250" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ jump()</text><text x="13" y="269" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ go_left() / go_right()</text><text x="13" y="288" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ stop()</text><rect x="380" y="4" width="270" height="191" rx="6" fill="#FFFFFF"/><path d="M380,34 v-24 a6,6 0 0 1 6,-6 h258 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="380" y="4" width="270" height="191" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="515.0" y="24" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Level</text><line x1="380" y1="34" x2="650" y2="34" stroke="#B8C2D3" stroke-width="1"/><text x="389" y="54" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ platform_list: Group</text><text x="389" y="73" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ player: Player</text><text x="389" y="92" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ world_shift: int</text><text x="389" y="111" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ level_limit: int</text><line x1="380" y1="124" x2="650" y2="124" stroke="#B8C2D3" stroke-width="1"/><text x="389" y="144" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update()</text><text x="389" y="163" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ draw(screen)</text><text x="389" y="182" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ shift_world(shift_x)</text><rect x="350" y="300" width="150" height="83" rx="6" fill="#FFFFFF"/><path d="M350,330 v-24 a6,6 0 0 1 6,-6 h138 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="350" y="300" width="150" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="425.0" y="320" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Level_01</text><line x1="350" y1="330" x2="500" y2="330" stroke="#B8C2D3" stroke-width="1"/><text x="359" y="350" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">data in __init__</text><line x1="350" y1="363" x2="500" y2="363" stroke="#B8C2D3" stroke-width="1"/><rect x="530" y="300" width="150" height="83" rx="6" fill="#FFFFFF"/><path d="M530,330 v-24 a6,6 0 0 1 6,-6 h138 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="530" y="300" width="150" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="605.0" y="320" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Level_02</text><line x1="530" y1="330" x2="680" y2="330" stroke="#B8C2D3" stroke-width="1"/><text x="539" y="350" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">data in __init__</text><line x1="530" y1="363" x2="680" y2="363" stroke="#B8C2D3" stroke-width="1"/><rect x="770" y="4" width="200" height="83" rx="6" fill="#FFFFFF"/><path d="M770,34 v-24 a6,6 0 0 1 6,-6 h188 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="770" y="4" width="200" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="870.0" y="24" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Platform</text><line x1="770" y1="34" x2="970" y2="34" stroke="#B8C2D3" stroke-width="1"/><text x="779" y="54" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ image, rect</text><line x1="770" y1="67" x2="970" y2="67" stroke="#B8C2D3" stroke-width="1"/><rect x="750" y="170" width="240" height="153" rx="6" fill="#FFFFFF"/><path d="M750,200 v-24 a6,6 0 0 1 6,-6 h228 a6,6 0 0 1 6,6 v24 z" fill="#FCE4EC"/><rect x="750" y="170" width="240" height="153" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="870.0" y="190" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">MovingPlatform</text><line x1="750" y1="200" x2="990" y2="200" stroke="#E0006C" stroke-width="1"/><text x="759" y="220" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ change_x, change_y</text><text x="759" y="239" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ boundary_…: 4 ints</text><text x="759" y="258" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ player: Player</text><text x="759" y="277" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ level: Level</text><line x1="750" y1="290" x2="990" y2="290" stroke="#E0006C" stroke-width="1"/><text x="759" y="310" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update()</text></svg></div>
+    <div class="cols c3 mt compact-cards">
+      <div class="card fragment"><p><b>Good:</b> <code>MovingPlatform</code> is-a <code>Platform</code>; a <code>Level</code> holds its platforms (<code>*</code>).</p></div>
+      <div class="card fragment"><p><b>Look:</b> <code>Player</code> → <code>Level</code> → <code>Player</code>, and <code>MovingPlatform</code> → both. Everything knows everything.</p></div>
+      <div class="card fragment"><p><b>And:</b> <code>Level_01</code> and <code>Level_02</code> add no methods, only numbers. Why are they classes?</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The same game, redesigned <span class="sub">One-way arrows only; its code is in Ch7's self-study appendix</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
+      <div style="width:620px;max-width:100%"><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 924 398"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M254.0,80.5 L292.0,80.5 L292.0,71.0 L330.0,71.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="308.0" y="64.0" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">2</text><rect x="264.8" y="64.75" width="54.400000000000006" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="292.0" y="79.75" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">levels</text><path d="M129.0,157.0 L129.0,203.5 L129.0,250.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="137.0" y="232.0" font-size="13" font-weight="700" fill="#1A2B4C">1</text><path d="M254.0,126.4 L380.0,126.4 L380.0,250.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="388.0" y="232.0" font-size="13" font-weight="700" fill="#1A2B4C">1</text><path d="M580.0,71.0 L630.0,71.0 L630.0,55.0 L680.0,55.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="658.0" y="48.0" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">*</text><path d="M785.0,210.0 L785.0,158.0 L785.0,106.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><path d="M660.0,258.0 L620.0,258.0 L620.0,317.0 L580.0,317.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-open)"/><rect x="563.2" y="276.5" width="113.60000000000001" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="620.0" y="291.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">update(player)</text><rect x="4" y="4" width="250" height="153" rx="6" fill="#FFFFFF"/><path d="M4,34 v-24 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v24 z" fill="#FCE4EC"/><rect x="4" y="4" width="250" height="153" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="129.0" y="24" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Game</text><line x1="4" y1="34" x2="254" y2="34" stroke="#E0006C" stroke-width="1"/><text x="13" y="54" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- number: int</text><text x="13" y="73" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ level: Level {property}</text><line x1="4" y1="86" x2="254" y2="86" stroke="#E0006C" stroke-width="1"/><text x="13" y="106" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ handle_event(event)</text><text x="13" y="125" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update()</text><text x="13" y="144" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ draw(screen)</text><rect x="4" y="250" width="250" height="115" rx="6" fill="#FFFFFF"/><path d="M4,280 v-24 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v24 z" fill="#FCE4EC"/><rect x="4" y="250" width="250" height="115" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="129.0" y="270" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Camera</text><line x1="4" y1="280" x2="254" y2="280" stroke="#E0006C" stroke-width="1"/><text x="13" y="300" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ x: int</text><line x1="4" y1="313" x2="254" y2="313" stroke="#E0006C" stroke-width="1"/><text x="13" y="333" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ follow(target)</text><text x="13" y="352" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ apply(rect): Rect</text><rect x="330" y="250" width="250" height="134" rx="6" fill="#FFFFFF"/><path d="M330,280 v-24 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="330" y="250" width="250" height="134" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="455.0" y="270" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Player</text><line x1="330" y1="280" x2="580" y2="280" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="300" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ change_x, change_y</text><line x1="330" y1="313" x2="580" y2="313" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="333" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update(platforms)</text><text x="339" y="352" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ jump(platforms)</text><text x="339" y="371" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ go(direction)</text><rect x="330" y="4" width="250" height="134" rx="6" fill="#FFFFFF"/><path d="M330,34 v-24 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="330" y="4" width="250" height="134" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="455.0" y="24" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Level</text><line x1="330" y1="34" x2="580" y2="34" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="54" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ end_x: int</text><text x="339" y="73" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ platforms: Group</text><line x1="330" y1="86" x2="580" y2="86" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="106" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update(player)</text><text x="339" y="125" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ draw(screen, camera)</text><rect x="680" y="4" width="210" height="102" rx="6" fill="#FFFFFF"/><path d="M680,34 v-24 a6,6 0 0 1 6,-6 h198 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="680" y="4" width="210" height="102" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="785.0" y="24" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Platform</text><line x1="680" y1="34" x2="890" y2="34" stroke="#B8C2D3" stroke-width="1"/><text x="689" y="54" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ image, rect</text><text x="689" y="73" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ change_x, change_y</text><line x1="680" y1="86" x2="890" y2="86" stroke="#B8C2D3" stroke-width="1"/><rect x="660" y="210" width="250" height="96" rx="6" fill="#FFFFFF"/><path d="M660,240 v-24 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="660" y="210" width="250" height="96" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="785.0" y="230" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">MovingPlatform</text><line x1="660" y1="240" x2="910" y2="240" stroke="#B8C2D3" stroke-width="1"/><text x="669" y="260" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ left, right, top, bottom</text><line x1="660" y1="273" x2="910" y2="273" stroke="#B8C2D3" stroke-width="1"/><text x="669" y="293" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update(player)</text></svg></div>
+      <div><ul class="clean small">
+        <li class="fragment"><b>Game</b> owns the levels, the player and a <b>Camera</b>: nobody else holds them.</li>
+        <li class="fragment"><b>Player</b> gets the platforms as an argument, <code>update(platforms)</code>, instead of keeping a <code>level</code>.</li>
+        <li class="fragment"><b>MovingPlatform</b> only <i>uses</i> the player during <code>update</code>: a dashed dependency, not a stored link.</li>
+        <li class="fragment">Levels are <b>data</b> (one <code>Level</code> class, a list of numbers), so a third level needs no new class.</li>
+      </ul>
+        <div class="think mt"><div class="label"><i data-icon="chat"></i> THINK</div>
+          <p class="small">The 2025 version moves every platform to scroll the screen. Which new box here suggests a different way?</p></div>
+        <p class="answer fragment small"><code>Camera</code>: platforms keep their place in the world; only the view moves (Ch7).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Tools <span class="sub">Paper first; then a tool that lives next to your code</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div>
+        <div class="card"><h3>Whiteboard or paper</h3><p>Fastest for design talks. Take a photo.</p></div>
+        <div class="card mt"><h3>Mermaid in your README</h3><p>Text that GitHub draws as a diagram. It lives in git, next to the code, so it gets updated.</p></div>
+        <div class="card mt"><h3>Generated from code</h3><p><code>pyreverse</code> (part of pylint) or your IDE can draw boxes from existing classes. Good for reading; they draw everything, so trim.</p></div>
+      </div>
+      <div><div class="code-title">README.md</div><pre class="code xs">```mermaid
+classDiagram
+    Character &lt;|-- Player
+    Character &lt;|-- Monster
+    Player *-- &quot;1&quot; Inventory
+    Inventory o-- &quot;*&quot; Item
+    Guild o-- &quot;*&quot; Player : members
+    Player --&gt; &quot;0..1&quot; Monster : target
+    Player ..&gt; ScoreStore : uses
+    ScoreStore &lt;|.. MemoryStore
+```</pre>
+        <p class="small muted mt"><code>&lt;|--</code> inheritance · <code>*--</code> composition · <code>o--</code> aggregation · <code>--&gt;</code> association · <code>..&gt;</code> dependency · <code>&lt;|..</code> realization</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== HOOK ============================== -->
+<section class="slide divider" data-title="Design patterns">
+  <p class="tagline">Named solutions to problems that keep coming back</p>
+</section>
+
+<section class="slide">
+  <h2>The God class <span class="sub">A game whose <code>Game</code> class does everything (shortened from a real 600-line project)</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:.62fr 1.38fr">
+      <div><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 354 386"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><rect x="10" y="10" width="330" height="362" rx="6" fill="#FFFFFF"/><path d="M10,40 v-24 a6,6 0 0 1 6,-6 h318 a6,6 0 0 1 6,6 v24 z" fill="#FCE4EC"/><rect x="10" y="10" width="330" height="362" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="175.0" y="30" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Game</text><line x1="10" y1="40" x2="340" y2="40" stroke="#E0006C" stroke-width="1"/><text x="19" y="60" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ mode</text><text x="19" y="79" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ player_x</text><text x="19" y="98" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ lives</text><text x="19" y="117" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ score</text><text x="19" y="136" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ high_score</text><text x="19" y="155" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ enemies</text><text x="19" y="174" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ messages</text><text x="19" y="193" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ achievements</text><text x="19" y="212" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ sound_on</text><text x="19" y="231" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ save_path</text><line x1="10" y1="244" x2="340" y2="244" stroke="#E0006C" stroke-width="1"/><text x="19" y="264" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ __init__()</text><text x="19" y="283" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ handle_key()</text><text x="19" y="302" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ move_enemies()</text><text x="19" y="321" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ attack()</text><text x="19" y="340" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ lose_life()</text><text x="19" y="359" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ draw()</text></svg></div>
+      <div>
+        <div class="diffcount">
+          <div class="card"><div class="num">93</div><p>lines in one class, 10 attributes, 6 methods</p></div>
+          <div class="card"><div class="num">11</div><p>type checks: <code>self.mode ==</code> ×8, <code>e["ai"] ==</code> ×3</p></div>
+        </div>
+        <div class="think mt"><div class="label"><i data-icon="chat"></i> THINK · 2 MIN</div>
+          <p>What would its class diagram look like? Name <b>four different people</b> who could ask for a change to this one class.</p></div>
+        <p class="answer fragment">One box, no arrows: the diagram tells you nothing. Changes come from game design (a new enemy brain), UX (a pause menu), audio, achievements, saving…</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Three smells, three patterns <span class="sub">Each part of the God class changes for its own reason</span></h2>
+  <div class="content">
+    <table class="dt full compare">
+      <tr><th>What the code does</th><th>Where</th><th>The smell</th><th>Pattern</th></tr>
+      <tr class="fragment"><td>3 kinds of enemy brain</td><td><code>move_enemies</code></td><td>an <code>if</code> per kind of behaviour, and patrol fields on every enemy</td><td><b>Strategy</b></td></tr>
+      <tr class="fragment"><td>score → message, sound, achievement, file</td><td><code>attack</code></td><td>scoring calls everyone who cares, by name</td><td><b>Observer</b></td></tr>
+      <tr class="fragment"><td>input for 4 modes; drawing for 4 modes</td><td><code>handle_key</code>, <code>draw</code></td><td>the same <code>if self.mode ==</code> chain in two methods</td><td><b>State</b></td></tr>
+    </table>
+    <div class="block info mt fragment"><div class="block-title">What is a design pattern?</div><div class="block-body">A named, proven design for a problem that keeps coming back. Gamma, Helm, Johnson and Vlissides catalogued 23 in <i>Design Patterns</i> (1994, the "Gang of Four"). The name is half the value: "use a Strategy here" says a whole design in three words.</div></div>
+  </div>
+</section>
+
+<!-- ============================== STRATEGY ============================== -->
+<section class="slide">
+  <h2>Strategy · the problem <span class="sub">Enemies with different brains</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><div class="code-title"><span class="pill red">Naive</span> one class, one branch per brain</div><pre class="code xs"><span class="k">class</span> Enemy:
+    <span class="k">def</span> <span class="f">__init__</span>(self, name, x, ai, left=<span class="n">0</span>, right=<span class="n">9</span>):
+        self.name, self.x, self.ai = name, x, ai
+        self.left, self.right, self.step = left, right, <span class="n">1</span>     <span class="c"># only patrollers use these</span>
+
+    <span class="k">def</span> <span class="f">take_turn</span>(self, player_x):
+        <span class="k">if</span> self.ai == <span class="s">&quot;chase&quot;</span>:
+            self.x += <span class="n">1</span> <span class="k">if</span> player_x &gt; self.x <span class="k">else</span> -<span class="n">1</span> <span class="k">if</span> player_x &lt; self.x <span class="k">else</span> <span class="n">0</span>
+        <span class="k">elif</span> self.ai == <span class="s">&quot;patrol&quot;</span>:
+            <span class="k">if</span> <span class="k">not</span> self.left &lt;= self.x + self.step &lt;= self.right:
+                self.step = -self.step
+            self.x += self.step
+        <span class="k">elif</span> self.ai == <span class="s">&quot;flee&quot;</span>:
+            self.x += -<span class="n">1</span> <span class="k">if</span> player_x &gt; self.x <span class="k">else</span> <span class="n">1</span></pre><div class="code-cap">code/ch06/strategy_naive.py</div></div>
+      <div>
+        <div class="card"><h3>Look closely</h3><p>Every enemy carries <code>left</code>, <code>right</code>, <code>step</code>, though only patrollers use them.</p></div>
+        <div class="card mt fragment"><h3>Change requests</h3><p>A new brain "ambush" = edit <code>take_turn</code> again. A goblin that <b>flees when hurt</b> = code that rewrites the string <code>self.ai</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Strategy · the pattern <span class="sub">Put each behaviour in its own object; the enemy <b>has</b> one and can swap it</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.26fr) minmax(0,.58fr)">
+      <div><div class="code-title">The brains</div><pre class="code xxs"><span class="k">class</span> Chase:
+    <span class="k">def</span> <span class="f">next_x</span>(self, me, player):
+        <span class="k">if</span> player &gt; me:
+            <span class="k">return</span> me + <span class="n">1</span>
+        <span class="k">if</span> player &lt; me:
+            <span class="k">return</span> me - <span class="n">1</span>
+        <span class="k">return</span> me
+
+<span class="k">class</span> Flee:
+    <span class="k">def</span> <span class="f">next_x</span>(self, me, player):
+        <span class="k">return</span> me - <span class="n">1</span> <span class="k">if</span> player &gt; me <span class="k">else</span> me + <span class="n">1</span>
+
+<span class="k">class</span> Patrol:
+    <span class="k">def</span> <span class="f">__init__</span>(self, lo, hi):
+        self.lo, self.hi = lo, hi
+        self.step = <span class="n">1</span>
+
+    <span class="k">def</span> <span class="f">next_x</span>(self, me, player):
+        <span class="k">if</span> <span class="k">not</span> self.lo &lt;= me + self.step &lt;= self.hi:
+            self.step = -self.step
+        <span class="k">return</span> me + self.step</pre></div>
+      <div><div class="code-title">The enemy that has one</div><pre class="code xxs"><span class="k">class</span> Enemy:
+    <span class="k">def</span> <span class="f">__init__</span>(self, name, x, brain: Brain):
+        self.name, self.x, self.brain = name, x, brain
+        self.hp = <span class="n">3</span>
+
+    <span class="k">def</span> <span class="f">take_turn</span>(self, player_x):
+        self.x = self.brain.<span class="f">next_x</span>(self.x, player_x)
+
+    <span class="k">def</span> <span class="f">hit</span>(self):
+        self.hp -= <span class="n">1</span>
+        <span class="k">if</span> self.hp == <span class="n">1</span>:
+            self.brain = <span class="f">Flee</span>()
+
+
+goblin = <span class="f">Enemy</span>(<span class="s">&quot;goblin&quot;</span>, <span class="n">6</span>, <span class="f">Chase</span>())
+<span class="k">for</span> turn <span class="k">in</span> <span class="f">range</span>(<span class="n">5</span>):
+    <span class="k">if</span> turn == <span class="n">2</span>:
+        goblin.<span class="f">hit</span>()
+        goblin.<span class="f">hit</span>()
+    goblin.<span class="f">take_turn</span>(player_x=<span class="n">2</span>)
+    brain = <span class="f">type</span>(goblin.brain).__name__
+    <span class="f">print</span>(<span class="s">f&quot;turn {turn}: x={goblin.x} hp={goblin.hp}&quot;</span>, brain)</pre><div class="code-cap">code/ch06/strategy.py</div></div>
+      <div><div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:12.5px">turn 0: x=5 hp=3 Chase
+turn 1: x=4 hp=3 Chase
+turn 2: x=5 hp=1 Flee
+turn 3: x=6 hp=1 Flee
+turn 4: x=7 hp=1 Flee</pre>
+        <p class="small mt fragment"><b>What changed:</b> <code>take_turn</code> has no <code>if</code>; <code>Patrol</code> keeps its own <code>step</code>; a new brain is a new class; <code>hit()</code> swaps the brain at run time.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: swap a Strategy <span class="sub">The Enemy's code stays the same; the object it asks changes</span></h2>
+  <div class="content top">
+    <div class="demo" data-demo="strategy"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>In Python, a strategy can be a function <span class="sub">You have used Strategy since week 1: <code>sorted(…, key=…)</code></span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xxs" data-run>words = [<span class="s">&quot;kiwi&quot;</span>, <span class="s">&quot;fig&quot;</span>, <span class="s">&quot;banana&quot;</span>, <span class="s">&quot;apple&quot;</span>]
+<span class="f">print</span>(<span class="f">sorted</span>(words))                                <span class="c"># default: alphabetical</span>
+<span class="f">print</span>(<span class="f">sorted</span>(words, key=len))                       <span class="c"># strategy: by length</span>
+<span class="f">print</span>(<span class="f">sorted</span>(words, key=<span class="k">lambda</span> w: w[-<span class="n">1</span>]))           <span class="c"># strategy: by last letter</span>
+
+
+<span class="k">def</span> <span class="f">chase</span>(me, player):
+    <span class="k">return</span> me + <span class="n">1</span> <span class="k">if</span> player &gt; me <span class="k">else</span> me - <span class="n">1</span> <span class="k">if</span> player &lt; me <span class="k">else</span> me
+
+
+<span class="k">def</span> <span class="f">stand_still</span>(me, player):
+    <span class="k">return</span> me
+
+
+<span class="k">class</span> Enemy:
+    <span class="k">def</span> <span class="f">__init__</span>(self, x, brain):
+        self.x, self.brain = x, brain       <span class="c"># any function (me, player) -&gt; x</span>
+
+    <span class="k">def</span> <span class="f">take_turn</span>(self, player_x):
+        self.x = self.<span class="f">brain</span>(self.x, player_x)
+
+
+e = <span class="f">Enemy</span>(<span class="n">5</span>, chase)
+e.<span class="f">take_turn</span>(<span class="n">0</span>)
+e.brain = stand_still
+e.<span class="f">take_turn</span>(<span class="n">0</span>)
+<span class="f">print</span>(e.x)</pre></div>
+      <div>
+        <div class="card"><h3>A function is enough…</h3><p>…when the behaviour has no state of its own: <code>key=len</code>, <code>chase</code>.</p></div>
+        <div class="card mt fragment"><h3>Use a class when…</h3><p>it keeps state (<code>Patrol</code>'s <code>step</code>), or has several methods that belong together.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Strategy on one card <span class="sub">The diagram is the enemies diagram from earlier, with one interface</span></h2>
+  <div class="content">
+    <div style="width:760px;max-width:100%;margin:0 auto"><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 856 330"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M189.6,98.2 L259.8,98.2 L259.8,58.5 L330.0,58.5" fill="none" stroke="#E0006C" stroke-width="2.4" marker-end="url(#u-open-hot)"/><text x="308.0" y="51.5" text-anchor="middle" font-size="13" font-weight="700" fill="#E0006C">1</text><rect x="236.3" y="67.375" width="47.0" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="259.8" y="82.375" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#E0006C">brain</text><path d="M336.0,220.0 L336.0,163.5 L435.0,163.5 L435.0,107.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-tri)"/><path d="M546.0,220.0 L546.0,163.5 L435.0,163.5 L435.0,107.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-tri)"/><path d="M756.0,220.0 L756.0,163.5 L435.0,163.5 L435.0,107.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-tri)"/><rect x="10" y="60" width="179.6" height="153" rx="6" fill="#FFFFFF"/><path d="M10,90 v-24 a6,6 0 0 1 6,-6 h167.6 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="10" y="60" width="179.6" height="153" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="99.8" y="80" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Enemy</text><line x1="10" y1="90" x2="189.6" y2="90" stroke="#B8C2D3" stroke-width="1"/><text x="19" y="110" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ name: str</text><text x="19" y="129" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ x: int</text><text x="19" y="148" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ hp: int</text><line x1="10" y1="161" x2="189.6" y2="161" stroke="#B8C2D3" stroke-width="1"/><text x="19" y="181" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ take_turn(player_x)</text><text x="19" y="200" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ hit()</text><rect x="330" y="10" width="210.0" height="97" rx="6" fill="#FFFFFF"/><path d="M330,54 v-38 a6,6 0 0 1 6,-6 h198.0 a6,6 0 0 1 6,6 v38 z" fill="#FCE4EC"/><rect x="330" y="10" width="210.0" height="97" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="435.0" y="25" text-anchor="middle" font-size="11.5" fill="#5F6368">«protocol»</text><text x="435.0" y="43" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Brain</text><line x1="330" y1="54" x2="540.0" y2="54" stroke="#E0006C" stroke-width="1"/><line x1="330" y1="74" x2="540.0" y2="74" stroke="#E0006C" stroke-width="1"/><text x="339" y="94" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ next_x(me, player): int</text><rect x="250" y="220" width="172.0" height="83" rx="6" fill="#FFFFFF"/><path d="M250,250 v-24 a6,6 0 0 1 6,-6 h160.0 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="250" y="220" width="172.0" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="336.0" y="240" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Chase</text><line x1="250" y1="250" x2="422.0" y2="250" stroke="#B8C2D3" stroke-width="1"/><line x1="250" y1="270" x2="422.0" y2="270" stroke="#B8C2D3" stroke-width="1"/><text x="259" y="290" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ next_x(me, player)</text><rect x="460" y="220" width="172.0" height="96" rx="6" fill="#FFFFFF"/><path d="M460,250 v-24 a6,6 0 0 1 6,-6 h160.0 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="460" y="220" width="172.0" height="96" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="546.0" y="240" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Patrol</text><line x1="460" y1="250" x2="632.0" y2="250" stroke="#B8C2D3" stroke-width="1"/><text x="469" y="270" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- lo, hi, step</text><line x1="460" y1="283" x2="632.0" y2="283" stroke="#B8C2D3" stroke-width="1"/><text x="469" y="303" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ next_x(me, player)</text><rect x="670" y="220" width="172.0" height="83" rx="6" fill="#FFFFFF"/><path d="M670,250 v-24 a6,6 0 0 1 6,-6 h160.0 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="670" y="220" width="172.0" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="756.0" y="240" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Flee</text><line x1="670" y1="250" x2="842.0" y2="250" stroke="#B8C2D3" stroke-width="1"/><line x1="670" y1="270" x2="842.0" y2="270" stroke="#B8C2D3" stroke-width="1"/><text x="679" y="290" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ next_x(me, player)</text></svg></div>
+    <div class="review-card mt">
+      <div><h4>Smell</h4><code>if self.ai == "chase" … elif "patrol" …</code> in <code>take_turn</code>; fields only some objects use.</div>
+      <div><h4>Why it hurts</h4>Each new behaviour edits tested code; behaviour can't be swapped cleanly while running.</div>
+      <div><h4>Principle</h4>Open/closed; composition over inheritance; polymorphism.</div>
+      <div><h4>Refactor</h4><b>Strategy</b>: a <code>Brain</code> interface, one class (or function) per behaviour, injected into <code>Enemy</code>.</div>
+      <div><h4>Trade-off</h4>More small classes; the behaviour is in another file. Not worth it for two fixed branches that never change.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== OBSERVER ============================== -->
+<section class="slide">
+  <h2>Observer · the problem <span class="sub">When the score changes, many things must react</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><div class="code-title"><span class="pill red">Naive</span> Score calls every listener by name</div><pre class="code xs"><span class="k">class</span> Score:
+    <span class="k">def</span> <span class="f">__init__</span>(self, hud, sound, achievements):     <span class="c"># grows with every new feature</span>
+        self.points = <span class="n">0</span>
+        self.hud, self.sound, self.achievements = hud, sound, achievements
+
+    <span class="k">def</span> <span class="f">add</span>(self, n):
+        self.points += n
+        self.hud.<span class="f">show</span>(self.points)                    <span class="c"># Score must know every listener,</span>
+        self.sound.<span class="f">play</span>(<span class="s">&quot;ding&quot;</span>)                       <span class="c"># what each method is called,</span>
+        self.achievements.<span class="f">check</span>(self.points)</pre><div class="code-cap">code/ch06/observer_naive.py</div></div>
+      <div>
+        <pre class="run-out" style="max-height:none">add(10)
+  HUD    score 10
+  Sound  ♪ ding
+add(10)
+  HUD    score 20
+  Sound  ♪ ding
+  Achv   ★ hunter</pre>
+        <div class="card mt fragment"><h3>Change requests</h3><p>An online leaderboard; a combo counter; "sound off" in settings. Each one edits <code>Score</code> again, though scoring didn't change.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Observer · the pattern <span class="sub">The subject publishes events; observers subscribe; neither knows the other</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)">
+      <div><div class="code-title">The bus, and the subject</div><pre class="code xxs"><span class="k">class</span> EventBus:
+    <span class="k">def</span> <span class="f">__init__</span>(self):
+        self._subs = <span class="f">defaultdict</span>(list)
+
+    <span class="k">def</span> <span class="f">subscribe</span>(self, event, callback):
+        self._subs[event].<span class="f">append</span>(callback)
+
+    <span class="k">def</span> <span class="f">unsubscribe</span>(self, event, callback):
+        self._subs[event].<span class="f">remove</span>(callback)
+
+    <span class="k">def</span> <span class="f">publish</span>(self, event, **data):
+        <span class="k">for</span> callback <span class="k">in</span> <span class="f">list</span>(self._subs[event]):
+            <span class="f">callback</span>(**data)
+
+<span class="k">class</span> Score:
+    <span class="k">def</span> <span class="f">__init__</span>(self, bus):
+        self.points = <span class="n">0</span>
+        self._bus = bus
+
+    <span class="k">def</span> <span class="f">add</span>(self, n):
+        self.points += n
+        self._bus.<span class="f">publish</span>(<span class="s">&quot;score&quot;</span>, gained=n,
+                          points=self.points)</pre></div>
+      <div><div class="code-title">Observers</div><pre class="code xxs"><span class="k">class</span> Hud:
+    <span class="k">def</span> <span class="f">on_score</span>(self, points, gained):
+        <span class="f">print</span>(<span class="s">f&quot;  HUD    score {points}&quot;</span>)
+
+<span class="k">class</span> Achievements:
+    <span class="k">def</span> <span class="f">__init__</span>(self):
+        self.unlocked = <span class="k">False</span>
+
+    <span class="k">def</span> <span class="f">on_score</span>(self, points, gained):
+        <span class="k">if</span> points &gt;= <span class="n">20</span> <span class="k">and</span> <span class="k">not</span> self.unlocked:
+            self.unlocked = <span class="k">True</span>
+            <span class="f">print</span>(<span class="s">&quot;  Achv   ★ hunter&quot;</span>)
+
+<span class="k">def</span> <span class="f">ding</span>(points, gained):                              <span class="c"># a plain function works too</span>
+    <span class="f">print</span>(<span class="s">&quot;  Sound  ♪ ding&quot;</span>)</pre>
+        <p class="small mt fragment"><b>What changed:</b> <code>Score</code> knows only the bus. A new listener is one <code>subscribe</code>; sound off is one <code>unsubscribe</code>.</p></div>
+      <div><div class="code-title">The wiring</div><pre class="code xxs">bus = <span class="f">EventBus</span>()
+score = <span class="f">Score</span>(bus)
+hud, achievements = <span class="f">Hud</span>(), <span class="f">Achievements</span>()
+bus.<span class="f">subscribe</span>(<span class="s">&quot;score&quot;</span>, hud.on_score)
+bus.<span class="f">subscribe</span>(<span class="s">&quot;score&quot;</span>, ding)
+bus.<span class="f">subscribe</span>(<span class="s">&quot;score&quot;</span>, achievements.on_score)
+
+<span class="f">print</span>(<span class="s">&quot;add(10)&quot;</span>)
+score.<span class="f">add</span>(<span class="n">10</span>)
+bus.<span class="f">unsubscribe</span>(<span class="s">&quot;score&quot;</span>, ding)                         <span class="c"># the player turns the sound off</span>
+<span class="f">print</span>(<span class="s">&quot;add(10)&quot;</span>)
+score.<span class="f">add</span>(<span class="n">10</span>)</pre><div class="code-cap">code/ch06/observer.py</div>
+        <div class="code-title mt">output</div><pre class="run-out" style="max-height:none">add(10)
+  HUD    score 10
+  Sound  ♪ ding
+add(10)
+  HUD    score 20
+  Achv   ★ hunter</pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: watch an Observer subscription</h2>
+  <div class="content top">
+    <div class="demo" data-demo="observer"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Observer: three pitfalls</h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card"><h3>Forgetting to unsubscribe</h3><p>The bus keeps a reference, so a "closed" screen keeps reacting and is never freed (Ch5's reference counts).</p></div>
+      <div class="card fragment"><h3>Relying on order</h3><p>Callbacks run in subscription order. If the HUD must update before the save, make that explicit.</p></div>
+      <div class="card fragment"><h3>One callback raises</h3><p>The loop stops; later observers never hear the event. Decide: catch and log, or let it crash.</p></div>
+    </div>
+    <div class="block info mt fragment"><div class="block-title">You will meet it again</div><div class="block-body">pygame's event queue and button callbacks (Ch7), the asyncio event loop (Ch10), and every GUI toolkit and web page: <code>button.addEventListener("click", f)</code> is Observer.</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Observer on one card</h2>
+  <div class="content">
+    <div style="width:760px;max-width:100%;margin:0 auto"><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 806 370"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M128.8,68.4 L199.4,68.4 L199.4,43.5 L270.0,43.5" fill="none" stroke="#E0006C" stroke-width="2.4" marker-end="url(#u-open-hot)"/><rect x="168.5" y="44.95" width="61.800000000000004" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="199.4" y="59.95" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#E0006C">publish</text><path d="M319.6,144.0 L319.6,202.0 L138.8,202.0 L138.8,260.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)" marker-start="url(#u-dia)"/><text x="146.8" y="242.0" font-size="13" font-weight="700" fill="#1A2B4C">*</text><path d="M394.0,144.0 L394.0,202.0 L438.8,202.0 L438.8,260.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)" marker-start="url(#u-dia)"/><text x="446.8" y="242.0" font-size="13" font-weight="700" fill="#1A2B4C">*</text><path d="M468.4,144.0 L468.4,207.0 L720.8,207.0 L720.8,270.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)" marker-start="url(#u-dia)"/><text x="728.8" y="252.0" font-size="13" font-weight="700" fill="#1A2B4C">*</text><rect x="10" y="30" width="118.8" height="96" rx="6" fill="#FFFFFF"/><path d="M10,60 v-24 a6,6 0 0 1 6,-6 h106.8 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="10" y="30" width="118.8" height="96" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="69.4" y="50" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Score</text><line x1="10" y1="60" x2="128.8" y2="60" stroke="#B8C2D3" stroke-width="1"/><text x="19" y="80" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ points: int</text><line x1="10" y1="93" x2="128.8" y2="93" stroke="#B8C2D3" stroke-width="1"/><text x="19" y="113" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ add(n)</text><rect x="270" y="10" width="248.0" height="134" rx="6" fill="#FFFFFF"/><path d="M270,40 v-24 a6,6 0 0 1 6,-6 h236.0 a6,6 0 0 1 6,6 v24 z" fill="#FCE4EC"/><rect x="270" y="10" width="248.0" height="134" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="394.0" y="30" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">EventBus</text><line x1="270" y1="40" x2="518.0" y2="40" stroke="#E0006C" stroke-width="1"/><text x="279" y="60" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- _subs: dict</text><line x1="270" y1="73" x2="518.0" y2="73" stroke="#E0006C" stroke-width="1"/><text x="279" y="93" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ subscribe(event, callback)</text><text x="279" y="112" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ unsubscribe(event, callback)</text><text x="279" y="131" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ publish(event, **data)</text><rect x="30" y="260" width="217.6" height="83" rx="6" fill="#FFFFFF"/><path d="M30,290 v-24 a6,6 0 0 1 6,-6 h205.6 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="30" y="260" width="217.6" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="138.8" y="280" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Hud</text><line x1="30" y1="290" x2="247.6" y2="290" stroke="#B8C2D3" stroke-width="1"/><line x1="30" y1="310" x2="247.6" y2="310" stroke="#B8C2D3" stroke-width="1"/><text x="39" y="330" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ on_score(points, gained)</text><rect x="330" y="260" width="217.6" height="96" rx="6" fill="#FFFFFF"/><path d="M330,290 v-24 a6,6 0 0 1 6,-6 h205.6 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="330" y="260" width="217.6" height="96" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="438.8" y="280" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Achievements</text><line x1="330" y1="290" x2="547.6" y2="290" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="310" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ unlocked: bool</text><line x1="330" y1="323" x2="547.6" y2="323" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="343" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ on_score(points, gained)</text><path d="M650,270 h127.6 l14,14 v42 h-141.6 z" fill="#FFFBEB" stroke="#C9B458" stroke-width="1.2"/><text x="659" y="291" font-size="13.5" fill="#1A2B4C">a plain function</text><text x="659" y="310" font-size="13.5" fill="#1A2B4C">(points, gained)</text></svg></div>
+    <div class="review-card mt">
+      <div><h4>Smell</h4><code>Score.add</code> calls <code>hud.show</code>, <code>sound.play</code>, <code>achievements.check</code>…</div>
+      <div><h4>Why it hurts</h4>Every new reaction edits Score; Score can't be tested or reused alone.</div>
+      <div><h4>Principle</h4>Single responsibility; depend on an abstraction (a callback).</div>
+      <div><h4>Refactor</h4><b>Observer</b>: an <code>EventBus</code>; listeners <code>subscribe</code>; Score <code>publish</code>es.</div>
+      <div><h4>Trade-off</h4>The flow is harder to follow: who reacts is decided at run time. Debug with a logging subscriber.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== STATE ============================== -->
+<section class="slide">
+  <h2>State · the problem <span class="sub">The same key means different things on different screens</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr) minmax(0,.75fr)">
+      <div><div class="code-title"><span class="pill red">Naive</span> a mode string</div><pre class="code xxs"><span class="k">class</span> Game:
+    <span class="k">def</span> <span class="f">__init__</span>(self):
+        self.mode = <span class="s">&quot;menu&quot;</span>
+        self.score = <span class="n">0</span>
+
+    <span class="k">def</span> <span class="f">handle_key</span>(self, key):
+        <span class="k">if</span> self.mode == <span class="s">&quot;menu&quot;</span>:
+            <span class="k">if</span> key == <span class="s">&quot;enter&quot;</span>:
+                self.mode = <span class="s">&quot;playing&quot;</span>
+        <span class="k">elif</span> self.mode == <span class="s">&quot;playing&quot;</span>:
+            <span class="k">if</span> key == <span class="s">&quot;space&quot;</span>:
+                self.score += <span class="n">10</span>
+            <span class="k">elif</span> key == <span class="s">&quot;p&quot;</span>:
+                self.mode = <span class="s">&quot;paused&quot;</span>
+            <span class="k">elif</span> key == <span class="s">&quot;x&quot;</span>:
+                self.mode = <span class="s">&quot;over&quot;</span>
+        <span class="k">elif</span> self.mode == <span class="s">&quot;paused&quot;</span>:
+            <span class="k">if</span> key == <span class="s">&quot;p&quot;</span>:
+                self.mode = <span class="s">&quot;playing&quot;</span>
+        <span class="k">elif</span> self.mode == <span class="s">&quot;over&quot;</span>:
+            <span class="k">if</span> key == <span class="s">&quot;enter&quot;</span>:
+                self.mode, self.score = <span class="s">&quot;menu&quot;</span>, <span class="n">0</span></pre></div>
+      <div><div class="code-title">&nbsp;</div><pre class="code xxs">    <span class="k">def</span> <span class="f">draw</span>(self):
+        <span class="k">if</span> self.mode == <span class="s">&quot;menu&quot;</span>:
+            <span class="k">return</span> <span class="s">&quot;MENU  press enter&quot;</span>
+        <span class="k">elif</span> self.mode == <span class="s">&quot;playing&quot;</span>:
+            <span class="k">return</span> <span class="s">f&quot;PLAYING  score {self.score}&quot;</span>
+        <span class="k">elif</span> self.mode == <span class="s">&quot;paused&quot;</span>:
+            <span class="k">return</span> <span class="s">&quot;PAUSED&quot;</span>
+        <span class="k">elif</span> self.mode == <span class="s">&quot;over&quot;</span>:
+            <span class="k">return</span> <span class="s">f&quot;GAME OVER  score {self.score}&quot;</span></pre><div class="code-cap">code/ch06/state_naive.py</div></div>
+      <div>
+        <div class="card"><h3>Count</h3><p><code>if self.mode ==</code> appears 8 times, in two methods. Add <code>update()</code> and it's 12.</p></div>
+        <div class="card mt fragment"><h3>Change request</h3><p>A "settings" screen: a new branch in <b>every</b> method. Miss one, and that method silently does nothing.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>State · the pattern <span class="sub">Each scene is an object; <code>handle</code> returns the scene that comes next</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.17fr) minmax(0,1.13fr) minmax(0,.64fr)">
+      <div><pre class="code xxs"><span class="k">class</span> <span class="f">Scene</span>(ABC):
+    @abstractmethod
+    <span class="k">def</span> <span class="f">handle</span>(self, key: str) -&gt; <span class="s">&quot;Scene&quot;</span>: ...
+
+    @abstractmethod
+    <span class="k">def</span> <span class="f">draw</span>(self) -&gt; str: ...
+
+<span class="k">class</span> <span class="f">Menu</span>(Scene):
+    <span class="k">def</span> <span class="f">handle</span>(self, key):
+        <span class="k">return</span> <span class="f">Playing</span>() <span class="k">if</span> key == <span class="s">&quot;enter&quot;</span> <span class="k">else</span> self
+
+    <span class="k">def</span> <span class="f">draw</span>(self):
+        <span class="k">return</span> <span class="s">&quot;MENU  press enter&quot;</span>
+
+<span class="k">class</span> <span class="f">Playing</span>(Scene):
+    <span class="k">def</span> <span class="f">__init__</span>(self):
+        self.score = <span class="n">0</span>                                 <span class="c"># state that only this scene needs</span>
+
+    <span class="k">def</span> <span class="f">handle</span>(self, key):
+        <span class="k">if</span> key == <span class="s">&quot;space&quot;</span>:
+            self.score += <span class="n">10</span>
+        <span class="k">elif</span> key == <span class="s">&quot;p&quot;</span>:
+            <span class="k">return</span> <span class="f">Paused</span>(self)                        <span class="c"># remember where to come back to</span>
+        <span class="k">elif</span> key == <span class="s">&quot;x&quot;</span>:
+            <span class="k">return</span> <span class="f">GameOver</span>(self.score)
+        <span class="k">return</span> self
+
+    <span class="k">def</span> <span class="f">draw</span>(self):
+        <span class="k">return</span> <span class="s">f&quot;PLAYING  score {self.score}&quot;</span></pre></div>
+      <div><pre class="code xxs"><span class="k">class</span> <span class="f">Paused</span>(Scene):
+    <span class="k">def</span> <span class="f">__init__</span>(self, game: Playing):
+        self.game = game
+
+    <span class="k">def</span> <span class="f">handle</span>(self, key):
+        <span class="k">return</span> self.game <span class="k">if</span> key == <span class="s">&quot;p&quot;</span> <span class="k">else</span> self
+
+    <span class="k">def</span> <span class="f">draw</span>(self):
+        <span class="k">return</span> <span class="s">&quot;PAUSED&quot;</span>
+
+<span class="k">class</span> <span class="f">GameOver</span>(Scene):
+    <span class="k">def</span> <span class="f">__init__</span>(self, score):
+        self.score = score
+
+    <span class="k">def</span> <span class="f">handle</span>(self, key):
+        <span class="k">return</span> <span class="f">Menu</span>() <span class="k">if</span> key == <span class="s">&quot;enter&quot;</span> <span class="k">else</span> self
+
+    <span class="k">def</span> <span class="f">draw</span>(self):
+        <span class="k">return</span> <span class="s">f&quot;GAME OVER  score {self.score}&quot;</span></pre>
+        <pre class="code xxs" style="margin-top:12px"><span class="k">class</span> Game:
+    <span class="k">def</span> <span class="f">__init__</span>(self):
+        self.scene: Scene = <span class="f">Menu</span>()
+
+    <span class="k">def</span> <span class="f">press</span>(self, key):                              <span class="c"># the only switch</span>
+        self.scene = self.scene.<span class="f">handle</span>(key)</pre><div class="code-cap">code/ch06/state.py</div></div>
+      <div><div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:12.5px">enter  PLAYING  score 0
+space  PLAYING  score 10
+p      PAUSED
+space  PAUSED
+p      PLAYING  score 10
+space  PLAYING  score 20
+x      GAME OVER  score 20
+enter  MENU  press enter</pre>
+        <p class="small mt fragment"><b>No mode string:</b> <code>press</code> has one line; each scene answers only for itself.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Two diagrams of the same design</h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div><div class="code-title">State diagram: what happens</div><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 504 234"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M32.0,30.0 L61.0,30.0 L90.0,30.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><path d="M220.0,30.0 L290.0,30.0 L360.0,30.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="301.5" y="19.0" width="47.0" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="325.0" y="34.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">enter</text><path d="M392.5,50.0 L392.5,115.0 L392.5,180.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="369.8" y="136.5" width="17.4" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="378.5" y="151.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">p</text><path d="M457.5,180.0 L457.5,115.0 L457.5,50.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="462.8" y="71.5" width="17.4" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="471.5" y="86.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">p</text><path d="M425.0,50.0 L425.0,200.0 L220.0,200.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="313.8" y="189.0" width="17.4" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="322.5" y="204.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">x</text><path d="M155.0,180.0 L155.0,115.0 L155.0,50.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="131.5" y="71.5" width="47.0" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="155.0" y="86.5" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">enter</text><circle cx="21" cy="30" r="10" fill="#1A2B4C"/><rect x="90" y="10" width="130" height="40" rx="18" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.5"/><text x="155.0" y="36" text-anchor="middle" font-size="16" font-weight="700" fill="#1A2B4C">Menu</text><rect x="360" y="10" width="130" height="40" rx="18" fill="#FCE4EC" stroke="#E0006C" stroke-width="2.6"/><text x="425.0" y="36" text-anchor="middle" font-size="16" font-weight="700" fill="#1A2B4C">Playing</text><rect x="360" y="180" width="130" height="40" rx="18" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.5"/><text x="425.0" y="206" text-anchor="middle" font-size="16" font-weight="700" fill="#1A2B4C">Paused</text><rect x="90" y="180" width="130" height="40" rx="18" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.5"/><text x="155.0" y="206" text-anchor="middle" font-size="16" font-weight="700" fill="#1A2B4C">GameOver</text></svg>
+        <p class="small muted mt">Rounded boxes are states; arrows are transitions, labelled with the key. ● is the start.</p></div>
+      <div><div class="code-title">Class diagram: how it is built</div><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 669 287"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M121.2,51.5 L210.6,51.5 L210.6,62.0 L300.0,62.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><text x="278.0" y="55.0" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">1</text><rect x="187.1" y="45.75" width="47.0" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="210.6" y="60.75" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">scene</text><path d="M202.5,190.0 L202.5,155.0 L427.8,155.0 L427.8,120.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><path d="M332.5,190.0 L332.5,155.0 L427.8,155.0 L427.8,120.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><path d="M462.5,190.0 L462.5,155.0 L427.8,155.0 L427.8,120.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><path d="M595.0,190.0 L595.0,155.0 L427.8,155.0 L427.8,120.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><rect x="10" y="10" width="111.19999999999999" height="83" rx="6" fill="#FFFFFF"/><path d="M10,40 v-24 a6,6 0 0 1 6,-6 h99.19999999999999 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="10" y="10" width="111.19999999999999" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="65.6" y="30" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Game</text><line x1="10" y1="40" x2="121.19999999999999" y2="40" stroke="#B8C2D3" stroke-width="1"/><line x1="10" y1="60" x2="121.19999999999999" y2="60" stroke="#B8C2D3" stroke-width="1"/><text x="19" y="80" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ press(key)</text><rect x="300" y="4" width="255.6" height="116" rx="6" fill="#FFFFFF"/><path d="M300,48 v-38 a6,6 0 0 1 6,-6 h243.6 a6,6 0 0 1 6,6 v38 z" fill="#FCE4EC"/><rect x="300" y="4" width="255.6" height="116" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="427.8" y="19" text-anchor="middle" font-size="11.5" fill="#5F6368">«abstract»</text><text x="427.8" y="37" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C" font-style="italic">Scene</text><line x1="300" y1="48" x2="555.6" y2="48" stroke="#E0006C" stroke-width="1"/><line x1="300" y1="68" x2="555.6" y2="68" stroke="#E0006C" stroke-width="1"/><text x="309" y="88" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124" font-style="italic">+ handle(key): Scene {abstract}</text><text x="309" y="107" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124" font-style="italic">+ draw(): str {abstract}</text><rect x="150" y="190" width="105" height="70" rx="6" fill="#FFFFFF"/><path d="M150,220 v-24 a6,6 0 0 1 6,-6 h93 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="150" y="190" width="105" height="70" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="202.5" y="210" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Menu</text><line x1="150" y1="220" x2="255" y2="220" stroke="#B8C2D3" stroke-width="1"/><line x1="150" y1="240" x2="255" y2="240" stroke="#B8C2D3" stroke-width="1"/><rect x="275" y="190" width="115" height="83" rx="6" fill="#FFFFFF"/><path d="M275,220 v-24 a6,6 0 0 1 6,-6 h103 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="275" y="190" width="115" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="332.5" y="210" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Playing</text><line x1="275" y1="220" x2="390" y2="220" stroke="#B8C2D3" stroke-width="1"/><text x="284" y="240" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ score</text><line x1="275" y1="253" x2="390" y2="253" stroke="#B8C2D3" stroke-width="1"/><rect x="410" y="190" width="105" height="83" rx="6" fill="#FFFFFF"/><path d="M410,220 v-24 a6,6 0 0 1 6,-6 h93 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="410" y="190" width="105" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="462.5" y="210" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Paused</text><line x1="410" y1="220" x2="515" y2="220" stroke="#B8C2D3" stroke-width="1"/><text x="419" y="240" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ game</text><line x1="410" y1="253" x2="515" y2="253" stroke="#B8C2D3" stroke-width="1"/><rect x="535" y="190" width="120" height="83" rx="6" fill="#FFFFFF"/><path d="M535,220 v-24 a6,6 0 0 1 6,-6 h108 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="535" y="190" width="120" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="595.0" y="210" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">GameOver</text><line x1="535" y1="220" x2="655" y2="220" stroke="#B8C2D3" stroke-width="1"/><text x="544" y="240" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ score</text><line x1="535" y1="253" x2="655" y2="253" stroke="#B8C2D3" stroke-width="1"/></svg>
+        <p class="small muted mt">One class per state; the <code>Game</code> holds the current one.</p></div>
+    </div>
+    <div class="block info mt fragment"><div class="block-title">Draw the state diagram first</div><div class="block-body">Each rounded box becomes a class, each arrow a <code>return</code> in that class's <code>handle</code>. Missing arrows (what does <code>p</code> do on the menu?) show up on paper.</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check: Strategy or State?</h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <div class="card"><p>Their class diagrams look the same: an object holds another object behind an interface and delegates to it. What is the <b>difference</b>?</p></div>
+      <div class="poll">
+        <ol class="options">
+          <li><b>A</b>State uses inheritance; Strategy can't</li>
+          <li class="correct fragment"><b>B</b>Who switches: a strategy is chosen from outside; a state chooses the next state itself</li>
+          <li><b>C</b>Strategy is for games only</li>
+          <li><b>D</b>There is no difference</li>
+        </ol>
+        <p class="small muted mt fragment">The goblin's brain is set by the game (<code>hit()</code>); <code>Playing.handle</code> returns <code>Paused</code> by itself. Same structure, different <b>intent</b>: the name tells the reader which.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>State on one card</h2>
+  <div class="content">
+    <div class="review-card">
+      <div><h4>Smell</h4>The same <code>if self.mode == …</code> chain in <code>handle_key</code> and <code>draw</code> (and later <code>update</code>).</div>
+      <div><h4>Why it hurts</h4>A new screen edits every method; data of one mode (score) lives on the whole game.</div>
+      <div><h4>Principle</h4>Polymorphism; single responsibility; open/closed.</div>
+      <div><h4>Refactor</h4><b>State</b>: an abstract <code>Scene</code>; one class per scene; <code>handle</code> returns the next scene.</div>
+      <div><h4>Trade-off</h4>Transitions are spread over classes: keep the state diagram in the README.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== ZOO ============================== -->
+<section class="slide">
+  <h2>A short pattern zoo <span class="sub">Three more you will meet this term</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.8fr)">
+      <div class="card"><h3>Factory</h3><p class="small">One place turns data into the right object (Ch5's shapes from a file).</p><pre class="code xxs">KINDS = {<span class="s">&quot;circle&quot;</span>: Circle, <span class="s">&quot;square&quot;</span>: Square}
+
+<span class="k">def</span> <span class="f">make_shape</span>(spec):
+    fields = {k: v <span class="k">for</span> k, v <span class="k">in</span> spec.<span class="f">items</span>() <span class="k">if</span> k != <span class="s">&quot;kind&quot;</span>}
+    <span class="k">return</span> KINDS[spec[<span class="s">&quot;kind&quot;</span>]](**fields)</pre></div>
+      <div class="card"><h3>Command</h3><p class="small">An action as an object with <code>do</code>/<code>undo</code>: undo stacks, key bindings, replays.</p><pre class="code xxs" data-run><span class="k">class</span> Move:
+    <span class="k">def</span> <span class="f">__init__</span>(self, piece, dx):
+        self.piece, self.dx = piece, dx
+
+    <span class="k">def</span> <span class="f">do</span>(self):
+        self.piece[<span class="s">&quot;x&quot;</span>] += self.dx
+
+    <span class="k">def</span> <span class="f">undo</span>(self):
+        self.piece[<span class="s">&quot;x&quot;</span>] -= self.dx
+
+
+hero = {<span class="s">&quot;x&quot;</span>: <span class="n">0</span>}
+done = []
+<span class="k">for</span> dx <span class="k">in</span> (<span class="n">3</span>, <span class="n">2</span>, -<span class="n">1</span>):
+    move = <span class="f">Move</span>(hero, dx)
+    move.<span class="f">do</span>()
+    done.<span class="f">append</span>(move)
+done.<span class="f">pop</span>().<span class="f">undo</span>()
+<span class="f">print</span>(hero[<span class="s">&quot;x&quot;</span>])</pre></div>
+      <div class="card"><h3>Model–View–Controller</h3><p class="small">Game rules (model) don't draw; drawing (view) doesn't decide; input (controller) turns keys into calls.</p><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 309 257"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M71.0,160.0 L71.0,134.0 L105.0,134.0 L105.0,108.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-open)"/><rect x="64.5" y="123.0" width="47.0" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="88.0" y="138.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">reads</text><path d="M230.0,160.0 L230.0,134.0 L195.0,134.0 L195.0,108.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><rect x="181.6" y="123.0" width="61.800000000000004" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="212.5" y="138.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">updates</text><rect x="75" y="6" width="150" height="102" rx="6" fill="#FFFFFF"/><path d="M75,36 v-24 a6,6 0 0 1 6,-6 h138 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="75" y="6" width="150" height="102" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="150.0" y="26" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Model</text><line x1="75" y1="36" x2="225" y2="36" stroke="#B8C2D3" stroke-width="1"/><line x1="75" y1="56" x2="225" y2="56" stroke="#B8C2D3" stroke-width="1"/><text x="84" y="76" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">rules + data</text><text x="84" y="95" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">no drawing</text><rect x="6" y="160" width="130" height="83" rx="6" fill="#FFFFFF"/><path d="M6,190 v-24 a6,6 0 0 1 6,-6 h118 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="6" y="160" width="130" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="71.0" y="180" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">View</text><line x1="6" y1="190" x2="136" y2="190" stroke="#B8C2D3" stroke-width="1"/><line x1="6" y1="210" x2="136" y2="210" stroke="#B8C2D3" stroke-width="1"/><text x="15" y="230" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">draws it</text><rect x="165" y="160" width="130" height="83" rx="6" fill="#FFFFFF"/><path d="M165,190 v-24 a6,6 0 0 1 6,-6 h118 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="165" y="160" width="130" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="230.0" y="180" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Controller</text><line x1="165" y1="190" x2="295" y2="190" stroke="#B8C2D3" stroke-width="1"/><line x1="165" y1="210" x2="295" y2="210" stroke="#B8C2D3" stroke-width="1"/><text x="174" y="230" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">keys → calls</text></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The God class, refactored <span class="sub">The same game as three patterns around a much smaller <code>Game</code></span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:1.35fr .65fr">
+      <div><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 510"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M330.0,57.0 L113.6,57.0 L113.6,150.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><text x="121.6" y="132.0" font-size="13" font-weight="700" fill="#1A2B4C">1</text><path d="M385.6,108.0 L385.6,134.0 L412.2,134.0 L412.2,160.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)" marker-start="url(#u-dia)"/><text x="420.2" y="142.0" font-size="13" font-weight="700" fill="#1A2B4C">*</text><path d="M441.2,57.0 L675.0,57.0 L675.0,160.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)" marker-start="url(#u-fdia)"/><text x="683.0" y="142.0" font-size="13" font-weight="700" fill="#1A2B4C">1</text><path d="M412.2,243.0 L412.2,271.5 L408.4,271.5 L408.4,300.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><text x="416.4" y="282.0" font-size="13" font-weight="700" fill="#1A2B4C">1</text><path d="M675.0,243.0 L675.0,271.5 L675.0,300.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><text x="683.0" y="282.0" font-size="13" font-weight="700" fill="#1A2B4C">1</text><rect x="330" y="6" width="111.19999999999999" height="102" rx="6" fill="#FFFFFF"/><path d="M330,36 v-24 a6,6 0 0 1 6,-6 h99.19999999999999 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="330" y="6" width="111.19999999999999" height="102" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="385.6" y="26" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Game</text><line x1="330" y1="36" x2="441.2" y2="36" stroke="#B8C2D3" stroke-width="1"/><line x1="330" y1="56" x2="441.2" y2="56" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="76" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ press(key)</text><text x="339" y="95" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ tick()</text><rect x="20" y="150" width="187.2" height="116" rx="6" fill="#FFFFFF"/><path d="M20,194 v-38 a6,6 0 0 1 6,-6 h175.2 a6,6 0 0 1 6,6 v38 z" fill="#FCE4EC"/><rect x="20" y="150" width="187.2" height="116" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="113.6" y="165" text-anchor="middle" font-size="11.5" fill="#5F6368">«abstract»</text><text x="113.6" y="183" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C" font-style="italic">Scene</text><line x1="20" y1="194" x2="207.2" y2="194" stroke="#E0006C" stroke-width="1"/><line x1="20" y1="214" x2="207.2" y2="214" stroke="#E0006C" stroke-width="1"/><text x="29" y="234" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124" font-style="italic">handle(key) {abstract}</text><text x="29" y="253" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124" font-style="italic">draw() {abstract}</text><rect x="330" y="160" width="164.4" height="83" rx="6" fill="#FFFFFF"/><path d="M330,190 v-24 a6,6 0 0 1 6,-6 h152.4 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="330" y="160" width="164.4" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="412.2" y="180" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Enemy</text><line x1="330" y1="190" x2="494.4" y2="190" stroke="#B8C2D3" stroke-width="1"/><line x1="330" y1="210" x2="494.4" y2="210" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="230" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">take_turn(player_x)</text><rect x="330" y="300" width="156.79999999999998" height="97" rx="6" fill="#FFFFFF"/><path d="M330,344 v-38 a6,6 0 0 1 6,-6 h144.79999999999998 a6,6 0 0 1 6,6 v38 z" fill="#FCE4EC"/><rect x="330" y="300" width="156.79999999999998" height="97" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="408.4" y="315" text-anchor="middle" font-size="11.5" fill="#5F6368">«protocol»</text><text x="408.4" y="333" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Brain</text><line x1="330" y1="344" x2="486.79999999999995" y2="344" stroke="#E0006C" stroke-width="1"/><line x1="330" y1="364" x2="486.79999999999995" y2="364" stroke="#E0006C" stroke-width="1"/><text x="339" y="384" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">next_x(me, player)</text><rect x="620" y="160" width="110" height="83" rx="6" fill="#FFFFFF"/><path d="M620,190 v-24 a6,6 0 0 1 6,-6 h98 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="620" y="160" width="110" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="675.0" y="180" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Score</text><line x1="620" y1="190" x2="730" y2="190" stroke="#B8C2D3" stroke-width="1"/><line x1="620" y1="210" x2="730" y2="210" stroke="#B8C2D3" stroke-width="1"/><text x="629" y="230" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">add(n)</text><rect x="620" y="300" width="110" height="102" rx="6" fill="#FFFFFF"/><path d="M620,330 v-24 a6,6 0 0 1 6,-6 h98 a6,6 0 0 1 6,6 v24 z" fill="#FCE4EC"/><rect x="620" y="300" width="110" height="102" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="675.0" y="320" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">EventBus</text><line x1="620" y1="330" x2="730" y2="330" stroke="#E0006C" stroke-width="1"/><line x1="620" y1="350" x2="730" y2="350" stroke="#E0006C" stroke-width="1"/><text x="629" y="370" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">subscribe()</text><text x="629" y="389" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">publish()</text><path d="M20,300 h236 l14,14 v42 h-250 z" fill="#FFFBEB" stroke="#C9B458" stroke-width="1.2"/><text x="29" y="321" font-size="13.5" fill="#1A2B4C">State</text><text x="29" y="340" font-size="13.5" fill="#1A2B4C">Menu, Playing, Paused, GameOver</text><path d="M330,440 h216 l14,14 v42 h-230 z" fill="#FFFBEB" stroke="#C9B458" stroke-width="1.2"/><text x="339" y="461" font-size="13.5" fill="#1A2B4C">Strategy</text><text x="339" y="480" font-size="13.5" fill="#1A2B4C">Chase, Patrol, Flee</text><path d="M620,440 h216 l14,14 v42 h-230 z" fill="#FFFBEB" stroke="#C9B458" stroke-width="1.2"/><text x="629" y="461" font-size="13.5" fill="#1A2B4C">Observer</text><text x="629" y="480" font-size="13.5" fill="#1A2B4C">Hud, Sound, Achievements</text></svg></div>
+      <div>
+        <div class="block alert"><div class="block-title">Don't pattern everything</div><div class="block-body small">A pattern is worth its extra classes only where change <b>actually</b> happens. Two branches that never grow are fine as an <code>if</code>.</div></div>
+        <div class="card mt"><h3>Ask first</h3><p>What changes often here? Who asks for the change? Then pick the pattern whose name fits the answer.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CLOSE ============================== -->
+<section class="slide">
+  <h2>Learning check</h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card"><h3>(a)</h3><p>A <code>Car</code> creates its <code>Engine</code> in <code>__init__</code>; a <code>Driver</code> is passed in. Which two arrows?</p>
+        <p class="answer fragment" data-step="2">Car ◆─ Engine (composition, 1). Car ─→ Driver or ◇ (association/aggregation, 0..1).</p></div>
+      <div class="card"><h3>(b)</h3><p>A text editor needs Ctrl-Z for every action. Which pattern?</p>
+        <p class="answer fragment" data-step="2">Command: each action is an object with <code>do</code> and <code>undo</code>, kept on a stack.</p></div>
+      <div class="card"><h3>(c)</h3><p>A <code>Download</code> must tell a progress bar, a log and a sound player when it finishes. Which pattern, and what does <code>Download</code> know?</p>
+        <p class="answer fragment" data-step="2">Observer. Download knows only the bus (or a list of callbacks), not the progress bar.</p></div>
+    </div>
+    <div class="mt fragment" data-step="1"><span class="timer" data-minutes="2"></span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Key takeaways</h2>
+  <div class="content">
+    <ol class="steps done">
+      <li class="fragment"><span>A class diagram is a map: boxes for classes, six arrows, multiplicity at the far end. Sketch it before coding.</span></li>
+      <li class="fragment"><span>An object diagram is one moment: underlined objects, real values, real links.</span></li>
+      <li class="fragment"><span>A God class has many reasons to change. Split it where the changes come from.</span></li>
+      <li class="fragment"><span><b>Strategy</b> swaps a behaviour; <b>Observer</b> broadcasts an event; <b>State</b> lets a mode choose what comes next.</span></li>
+      <li class="fragment"><span>Patterns are polymorphism + composition with a name. Use one where change really happens.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Lab 4: PIE, the core lab <span class="sub">About 90 minutes, at your own pace, graded by the course grader</span></h2>
+  <div class="content top">
+    <div class="cols wide-right" style="align-items:start">
+      <div>
+        <p class="small">A payroll program written with <code>if kind ==</code> chains and raw dicts. You rebuild it with <b>P</b>olymorphism, <b>I</b>nheritance and <b>E</b>ncapsulation, and give the sales staff a commission <b>Strategy</b>.</p>
+        <ul class="clean small">
+          <li>Your classes must pay exactly what the old code paid.</li>
+          <li>All state is private (<code>_name</code>); read it through properties.</li>
+          <li>A bad value raises <code>ValueError</code> and changes nothing.</li>
+          <li>Draw the class diagram first (in class, not graded).</li>
+        </ul>
+      </div>
+      <table class="dt full">
+        <tr><th>Q</th><th>You write</th><th>Practises</th></tr>
+        <tr><td>Q1</td><td>abstract <code>Employee</code></td><td>ABC, read-only properties, validation</td></tr>
+        <tr><td>Q2</td><td><code>HourlyEmployee</code></td><td>inheritance, a validated setter, overtime</td></tr>
+        <tr><td>Q3</td><td><code>SalariedEmployee</code></td><td>overriding, <code>give_raise</code></td></tr>
+        <tr><td>Q4</td><td><code>CommissionPlan</code>, <code>FlatRate</code>, <code>Tiered</code>, <code>SalesEmployee</code></td><td>Strategy, <code>super()</code>, swapping a plan</td></tr>
+        <tr><td>Q5</td><td><code>Payroll</code></td><td>polymorphism: no type checks, open to new kinds</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Next: midterm week, then Quiz 2</h2>
+  <div class="content">
+    <div class="cols">
+      <div class="think"><div class="label"><i data-icon="chat"></i> TAKE HOME</div>
+        <p>Pick a game you might build for the project. Draw its <b>state diagram</b> (screens) and a first <b>class diagram</b>. Where would a Strategy or an Observer fit?</p>
+        <div class="hint">Week 9: pygame. These diagrams become your game's scenes, sprites and event handlers.</div></div>
+      <div class="card"><h3><i data-icon="code"></i> Code from today</h3><p><code>code/ch06/</code>: <code>rpg.py</code> (six arrows), <code>god_game.py</code>, the naive and pattern versions of Strategy, Observer and State, <code>strategy_functions.py</code> and <code>command_undo.py</code>.</p></div>
+    </div>
+    <div class="block info mt"><div class="block-title">Quiz 2 · week 8 · Ch5–6</div><div class="block-body">Polymorphism, inheritance, encapsulation, SOLID, class diagrams, the three patterns. Expect code to read, a diagram to draw, and Code Review Cards to fill in.</div></div>
+  </div>
+</section>
+
+</div>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/demos-oop.js"></script>
+<script src="assets/js/slides.js"></script>
+</body>
+</html>

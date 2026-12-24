@@ -1,0 +1,2 @@
+Bangkok: 28.6 °C
+ValueError: Latitude must be in range of -90 to 90°. Given: 200.0.

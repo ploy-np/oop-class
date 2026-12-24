@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 9 · Concurrency I: Threads &amp; Processes · 2147330</title>
+<link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body class="deck"
+      data-author="Asst Prof Dr Ploy N. Pratanwanich"
+      data-footer="2147330 · Programming Methodology · Ch 9"
+      data-pdf="pdf/ch09-concurrency.pdf"
+      data-home="index.html">
+<div class="stage">
+
+<!-- ============================== TITLE ============================== -->
+<section class="slide title-slide">
+  <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
+  <div class="title-block">
+    <div class="kicker">2147330 Programming Methodology · Chapter 9 · Week 11</div>
+    <h1>Concurrency I: Threads &amp; Processes</h1>
+    <div class="subtitle">Do many things at once, without losing money, freezing the game or fooling yourself about speed</div>
+    <div class="rule"></div>
+    <div class="author">Asst Prof Dr Ploy N. Pratanwanich</div>
+    <div class="institute">Department of Mathematics and Computer Science, Faculty of Science, Chulalongkorn University</div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>By the end of today you can…</h2>
+  <div class="content">
+    <ol class="steps">
+      <li><span>tell <b>concurrency</b> from <b>parallelism</b>, and an <b>I/O-bound</b> job from a <b>CPU-bound</b> one;</span></li>
+      <li><span>start and join <b>threads</b>, and explain why a thread can make a program faster without making anything run faster;</span></li>
+      <li><span>find a <b>race condition</b> (lost update, check-then-act) and fix it with a <b>Lock</b> inside the class that owns the data;</span></li>
+      <li><span>pass work between threads with a <b>Queue</b>, and debug them with <b>logging</b>;</span></li>
+      <li><span>choose between a <b>thread pool</b> and a <b>process pool</b> by measuring, and explain the result with the <b>GIL</b>.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== HOOK ============================== -->
+<section class="slide">
+  <h2>Thirty Pokémon, one at a time <span class="sub">Each request to the web API takes 0.2 s</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
+      <div><pre class="code xs"><span class="k">import</span> time
+
+<span class="k">from</span> pokeapi_fake <span class="k">import</span> get_pokemon
+
+start, cpu_start = time.<span class="f">perf_counter</span>(), time.<span class="f">process_time</span>()
+pokedex = []
+<span class="k">for</span> pokemon_id <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, <span class="n">31</span>):
+    pokemon = <span class="f">get_pokemon</span>(pokemon_id)      <span class="c"># wait 0.2 s, then the next</span>
+    pokedex.<span class="f">append</span>(pokemon[<span class="s">&quot;name&quot;</span>])
+elapsed = time.<span class="f">perf_counter</span>() - start
+cpu = time.<span class="f">process_time</span>() - cpu_start
+
+<span class="f">print</span>(<span class="s">&quot;, &quot;</span>.<span class="f">join</span>(pokedex[:<span class="n">4</span>]), <span class="s">&quot;…&quot;</span>, pokedex[-<span class="n">1</span>])
+<span class="f">print</span>(<span class="s">f&quot;{len(pokedex)} Pokémon in {elapsed:.2f} s&quot;</span>)
+<span class="f">print</span>(<span class="s">f&quot;CPU busy for {cpu:.3f} s: the rest was waiting&quot;</span>)</pre><div class="code-cap">code/ch09/hook_sequential.py</div></div>
+      <div>
+        <div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:13px">bulbasaur, ivysaur, venusaur, charmander … nidorina
+30 Pokémon in 6.22 s
+CPU busy for 0.001 s: the rest was waiting</pre>
+        <div class="think mt"><div class="label"><i data-icon="chat"></i> THINK · 1 MIN</div>
+          <p class="small">The program took 6.2 s, but the CPU was busy for 0.001 s. What was it doing the rest of the time? How would you make it faster?</p></div>
+        <p class="answer fragment small">Waiting for the server, 30 times in a row. A faster CPU won't help; <b>waiting for all 30 at the same time</b> will.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The same requests, all waiting together <span class="sub">One thread per request</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
+      <div><pre class="code xs"><span class="k">import</span> threading
+<span class="k">import</span> time
+
+<span class="k">from</span> pokeapi_fake <span class="k">import</span> get_pokemon
+
+pokedex = [<span class="k">None</span>] * <span class="n">30</span>
+
+
+<span class="k">def</span> <span class="f">fetch</span>(pokemon_id):
+    <span class="c"># each thread fills its own slot of the list</span>
+    pokedex[pokemon_id - <span class="n">1</span>] = <span class="f">get_pokemon</span>(pokemon_id)[<span class="s">&quot;name&quot;</span>]
+
+
+start = time.<span class="f">perf_counter</span>()
+threads = [threading.<span class="f">Thread</span>(target=fetch, args=(i,)) <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, <span class="n">31</span>)]
+<span class="k">for</span> t <span class="k">in</span> threads:
+    t.<span class="f">start</span>()            <span class="c"># returns at once</span>
+<span class="k">for</span> t <span class="k">in</span> threads:
+    t.<span class="f">join</span>()             <span class="c"># wait for that thread to finish</span>
+elapsed = time.<span class="f">perf_counter</span>() - start
+
+<span class="f">print</span>(<span class="s">&quot;, &quot;</span>.<span class="f">join</span>(pokedex[:<span class="n">4</span>]), <span class="s">&quot;…&quot;</span>, pokedex[-<span class="n">1</span>])
+<span class="f">print</span>(<span class="s">f&quot;{len(pokedex)} Pokémon in {elapsed:.2f} s&quot;</span>)</pre><div class="code-cap">code/ch09/hook_threads.py</div></div>
+      <div>
+        <div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:13px">bulbasaur, ivysaur, venusaur, charmander … nidorina
+30 Pokémon in 0.21 s</pre>
+        <div class="diffcount mt">
+          <div class="card"><div class="num">6.2 s</div><p class="small">one at a time</p></div>
+          <div class="card good"><div class="num">0.21 s</div><p class="small">30 threads: 30× sooner</p></div>
+        </div>
+        <div class="block alert mt fragment"><div class="block-title">Nothing ran faster</div><div class="block-body">Each request still takes 0.2 s. We just stopped waiting for them <b>one after another</b>. Today: when that works, when it doesn't, and how threads lose money.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 1 ============================== -->
+<section class="slide divider" data-title="Concurrency vs parallelism">
+  <p class="tagline">Dealing with many things at once, or doing many things at once</p>
+</section>
+
+<section class="slide">
+  <h2>One cook, three dishes <span class="sub">Pink = the cook is working · dashed = a pot is working, the cook is free</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><svg class="uml bare" viewBox="0 0 560 158" xmlns="http://www.w3.org/2000/svg" font-family="inherit"><text x="0" y="18" font-size="15" font-weight="700" fill="#1A2B4C">One cook, one dish at a time: 10 min</text><line x1="120.0" y1="30" x2="120.0" y2="138" stroke="#E3E6EA"/><text x="120.0" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">0′</text><line x1="162.6" y1="30" x2="162.6" y2="138" stroke="#E3E6EA"/><text x="162.6" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">1′</text><line x1="205.2" y1="30" x2="205.2" y2="138" stroke="#E3E6EA"/><text x="205.2" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">2′</text><line x1="247.8" y1="30" x2="247.8" y2="138" stroke="#E3E6EA"/><text x="247.8" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">3′</text><line x1="290.4" y1="30" x2="290.4" y2="138" stroke="#E3E6EA"/><text x="290.4" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">4′</text><line x1="333.0" y1="30" x2="333.0" y2="138" stroke="#E3E6EA"/><text x="333.0" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">5′</text><line x1="375.6" y1="30" x2="375.6" y2="138" stroke="#E3E6EA"/><text x="375.6" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">6′</text><line x1="418.2" y1="30" x2="418.2" y2="138" stroke="#E3E6EA"/><text x="418.2" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">7′</text><line x1="460.8" y1="30" x2="460.8" y2="138" stroke="#E3E6EA"/><text x="460.8" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">8′</text><line x1="503.4" y1="30" x2="503.4" y2="138" stroke="#E3E6EA"/><text x="503.4" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">9′</text><line x1="546.0" y1="30" x2="546.0" y2="138" stroke="#E3E6EA"/><text x="546.0" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">10′</text><text x="0" y="51" font-size="14" fill="#202124">rice</text><rect x="120" y="34" width="426.0" height="24" rx="4" fill="#F5F7FA"/><rect x="120.0" y="34" width="41.6" height="24" rx="4" fill="#E0006C"/><text x="141.3" y="51" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">wash</text><rect x="162.6" y="39" width="169.4" height="14" rx="3" fill="#FFFFFF" stroke="#9AA0A6" stroke-dasharray="3 2"/><text x="247.8" y="50" text-anchor="middle" font-size="11.5" fill="#5F6368">cooking…</text><text x="0" y="85" font-size="14" fill="#202124">soup</text><rect x="120" y="68" width="426.0" height="24" rx="4" fill="#F5F7FA"/><rect x="333.0" y="68" width="41.6" height="24" rx="4" fill="#E0006C"/><text x="354.3" y="85" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">chop</text><rect x="375.6" y="73" width="84.2" height="14" rx="3" fill="#FFFFFF" stroke="#9AA0A6" stroke-dasharray="3 2"/><text x="418.2" y="84" text-anchor="middle" font-size="11.5" fill="#5F6368">boil…</text><text x="0" y="119" font-size="14" fill="#202124">salad</text><rect x="120" y="102" width="426.0" height="24" rx="4" fill="#F5F7FA"/><rect x="460.8" y="102" width="84.2" height="24" rx="4" fill="#E0006C"/><text x="503.4" y="119" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">make</text></svg><div class="fragment mt"><svg class="uml bare" viewBox="0 0 560 158" xmlns="http://www.w3.org/2000/svg" font-family="inherit"><text x="0" y="18" font-size="15" font-weight="700" fill="#1A2B4C">Concurrent: one cook switches while pots wait: 5 min</text><line x1="120.0" y1="30" x2="120.0" y2="138" stroke="#E3E6EA"/><text x="120.0" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">0′</text><line x1="162.6" y1="30" x2="162.6" y2="138" stroke="#E3E6EA"/><text x="162.6" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">1′</text><line x1="205.2" y1="30" x2="205.2" y2="138" stroke="#E3E6EA"/><text x="205.2" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">2′</text><line x1="247.8" y1="30" x2="247.8" y2="138" stroke="#E3E6EA"/><text x="247.8" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">3′</text><line x1="290.4" y1="30" x2="290.4" y2="138" stroke="#E3E6EA"/><text x="290.4" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">4′</text><line x1="333.0" y1="30" x2="333.0" y2="138" stroke="#E3E6EA"/><text x="333.0" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">5′</text><line x1="375.6" y1="30" x2="375.6" y2="138" stroke="#E3E6EA"/><text x="375.6" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">6′</text><line x1="418.2" y1="30" x2="418.2" y2="138" stroke="#E3E6EA"/><text x="418.2" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">7′</text><line x1="460.8" y1="30" x2="460.8" y2="138" stroke="#E3E6EA"/><text x="460.8" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">8′</text><line x1="503.4" y1="30" x2="503.4" y2="138" stroke="#E3E6EA"/><text x="503.4" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">9′</text><line x1="546.0" y1="30" x2="546.0" y2="138" stroke="#E3E6EA"/><text x="546.0" y="153" text-anchor="middle" font-size="11.5" fill="#5F6368">10′</text><text x="0" y="51" font-size="14" fill="#202124">rice</text><rect x="120" y="34" width="426.0" height="24" rx="4" fill="#F5F7FA"/><rect x="120.0" y="34" width="41.6" height="24" rx="4" fill="#E0006C"/><text x="141.3" y="51" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">wash</text><rect x="162.6" y="39" width="169.4" height="14" rx="3" fill="#FFFFFF" stroke="#9AA0A6" stroke-dasharray="3 2"/><text x="247.8" y="50" text-anchor="middle" font-size="11.5" fill="#5F6368">cooking…</text><text x="0" y="85" font-size="14" fill="#202124">soup</text><rect x="120" y="68" width="426.0" height="24" rx="4" fill="#F5F7FA"/><rect x="162.6" y="68" width="41.6" height="24" rx="4" fill="#E0006C"/><text x="183.9" y="85" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">chop</text><rect x="205.2" y="73" width="84.2" height="14" rx="3" fill="#FFFFFF" stroke="#9AA0A6" stroke-dasharray="3 2"/><text x="247.8" y="84" text-anchor="middle" font-size="11.5" fill="#5F6368">boil…</text><text x="0" y="119" font-size="14" fill="#202124">salad</text><rect x="120" y="102" width="426.0" height="24" rx="4" fill="#F5F7FA"/><rect x="205.2" y="102" width="84.2" height="24" rx="4" fill="#E0006C"/><text x="247.8" y="119" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">make</text></svg></div></div>
+      <div>
+        <div class="card fragment"><h3>Concurrency</h3><p>Several tasks <b>in progress</b> at once. One worker switches to another task while one waits. Helps when tasks <b>wait</b>.</p></div>
+        <div class="fragment mt"><svg class="uml bare" viewBox="0 0 330 124" xmlns="http://www.w3.org/2000/svg" font-family="inherit"><text x="0" y="18" font-size="15" font-weight="700" fill="#1A2B4C">Parallel: two cooks at the same instant</text><line x1="110.0" y1="30" x2="110.0" y2="104" stroke="#E3E6EA"/><text x="110.0" y="119" text-anchor="middle" font-size="11.5" fill="#5F6368">0′</text><line x1="161.5" y1="30" x2="161.5" y2="104" stroke="#E3E6EA"/><text x="161.5" y="119" text-anchor="middle" font-size="11.5" fill="#5F6368">1′</text><line x1="213.0" y1="30" x2="213.0" y2="104" stroke="#E3E6EA"/><text x="213.0" y="119" text-anchor="middle" font-size="11.5" fill="#5F6368">2′</text><line x1="264.5" y1="30" x2="264.5" y2="104" stroke="#E3E6EA"/><text x="264.5" y="119" text-anchor="middle" font-size="11.5" fill="#5F6368">3′</text><line x1="316.0" y1="30" x2="316.0" y2="104" stroke="#E3E6EA"/><text x="316.0" y="119" text-anchor="middle" font-size="11.5" fill="#5F6368">4′</text><text x="0" y="51" font-size="14" fill="#202124">cook 1: salad</text><rect x="110" y="34" width="206.0" height="24" rx="4" fill="#F5F7FA"/><rect x="110.0" y="34" width="102.0" height="24" rx="4" fill="#E0006C"/><text x="161.5" y="51" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">make</text><text x="0" y="85" font-size="14" fill="#202124">cook 2: salad</text><rect x="110" y="68" width="206.0" height="24" rx="4" fill="#F5F7FA"/><rect x="110.0" y="68" width="102.0" height="24" rx="4" fill="#E0006C"/><text x="161.5" y="85" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">make</text></svg></div>
+        <div class="card blue mt fragment"><h3>Parallelism</h3><p>Several tasks <b>running</b> at the same instant, on several workers (CPU cores). Helps when tasks <b>compute</b>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>I/O-bound or CPU-bound? <span class="sub">Ask: is it mostly <b>waiting</b>, or mostly <b>computing</b>?</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div>
+        <table class="dt full compare">
+          <tr><th></th><th>I/O-bound</th><th>CPU-bound</th></tr>
+          <tr><td><b>Time goes to</b></td><td>waiting: network, disk, a user, a database</td><td>the processor: loops, maths</td></tr>
+          <tr><td><b>Signs</b></td><td>CPU time ≪ wall time (the hook: 0.001 of 6.2 s)</td><td>one core at 100 % in Activity Monitor</td></tr>
+          <tr class="fragment" data-step="2"><td><b>Use</b></td><td>threads (today), <code>asyncio</code> (Ch10)</td><td>processes (today), or a library in C (NumPy)</td></tr>
+        </table>
+      </div>
+      <div class="poll">
+        <p class="small"><b>Classify each job.</b></p>
+        <ol class="options">
+          <li><b>1</b>download 100 Pokémon sprites <span class="fragment" data-step="1"><span class="pill blue">I/O</span></span></li>
+          <li><b>2</b>resize those 100 images <span class="fragment" data-step="1"><span class="pill pink">CPU</span></span></li>
+          <li><b>3</b>path-finding for 200 enemies <span class="fragment" data-step="1"><span class="pill pink">CPU</span></span></li>
+          <li><b>4</b>wait for a high-score server <span class="fragment" data-step="1"><span class="pill blue">I/O</span></span></li>
+          <li><b>5</b>check 10 million passwords against a hash <span class="fragment" data-step="1"><span class="pill pink">CPU</span></span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Processes and threads <span class="sub">What the operating system gives you</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)">
+      <div><svg class="uml bare" viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" font-family="inherit">
+<rect x="4" y="4" width="380" height="240" rx="12" fill="#EEF4FE" stroke="#1A2B4C" stroke-width="1.6"/>
+<text x="18" y="28" font-size="15" font-weight="700" fill="#1A2B4C">process: python game.py</text>
+<rect x="24" y="44" width="340" height="62" rx="8" fill="#FFFFFF" stroke="#9AA0A6"/>
+<text x="36" y="66" font-size="13" fill="#5F6368">memory: shared by all its threads</text>
+<text x="36" y="90" font-size="14" font-family="monospace" fill="#202124">account.balance  pokedex  scores</text>
+<g font-size="13" font-weight="700" fill="#FFFFFF">
+<rect x="34" y="170" width="96" height="34" rx="17" fill="#1A2B4C"/><text x="82" y="192" text-anchor="middle">MainThread</text>
+<rect x="146" y="170" width="96" height="34" rx="17" fill="#E0006C"/><text x="194" y="192" text-anchor="middle">thread 1</text>
+<rect x="258" y="170" width="96" height="34" rx="17" fill="#E0006C"/><text x="306" y="192" text-anchor="middle">thread 2</text></g>
+<g stroke="#5F6368" stroke-width="1.5" fill="none"><path d="M82,168 L120,108"/><path d="M194,168 L194,108"/><path d="M306,168 L268,108"/></g>
+<text x="194" y="232" text-anchor="middle" font-size="12.5" fill="#5F6368">all read and write the same objects</text>
+<rect x="410" y="4" width="226" height="240" rx="12" fill="#FCE4EC" stroke="#E0006C" stroke-width="1.6"/>
+<text x="424" y="28" font-size="15" font-weight="700" fill="#1A2B4C">another process</text>
+<rect x="428" y="44" width="190" height="62" rx="8" fill="#FFFFFF" stroke="#9AA0A6"/>
+<text x="440" y="66" font-size="13" fill="#5F6368">its own memory</text>
+<text x="440" y="90" font-size="14" font-family="monospace" fill="#202124">a COPY, not shared</text>
+<rect x="475" y="170" width="96" height="34" rx="17" fill="#1A2B4C"/><text x="523" y="192" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">MainThread</text>
+<path d="M523,168 L523,108" stroke="#5F6368" stroke-width="1.5"/>
+<text x="523" y="232" text-anchor="middle" font-size="12.5" fill="#5F6368">talks to others by messages</text>
+</svg></div>
+      <table class="dt full compare">
+        <tr><th></th><th>Threads</th><th>Processes</th></tr>
+        <tr><td><b>Memory</b></td><td>shared: fast, and <b>dangerous</b></td><td>separate copies</td></tr>
+        <tr class="fragment"><td><b>Start-up</b></td><td>cheap (≈ 0.1 ms)</td><td>costly (a new Python: ≈ 0.1 s)</td></tr>
+        <tr class="fragment"><td><b>Talk by</b></td><td>shared objects, queues</td><td>messages (pickled copies)</td></tr>
+        <tr class="fragment"><td><b>If one crashes</b></td><td>it can corrupt the others' data</td><td>the others carry on</td></tr>
+        <tr class="fragment"><td><b>Python code in parallel?</b></td><td>No: one at a time (the GIL, Part 5)</td><td>Yes</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 2 ============================== -->
+<section class="slide divider" data-title="Threads">
+  <p class="tagline"><code>Thread(target=…)</code>, <code>start()</code>, <code>join()</code></p>
+</section>
+
+<section class="slide">
+  <h2>Start, then join <span class="sub">Two dishes at once: 1 "minute" = 0.1 s</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
+      <div><pre class="code xs"><span class="k">import</span> threading
+<span class="k">import</span> time
+
+
+<span class="k">def</span> <span class="f">cook</span>(dish, minutes):
+    me = threading.<span class="f">current_thread</span>().name
+    <span class="f">print</span>(<span class="s">f&quot;{me}: start {dish}&quot;</span>)
+    time.<span class="f">sleep</span>(minutes / <span class="n">10</span>)        <span class="c"># the pot works; the cook waits</span>
+    <span class="f">print</span>(<span class="s">f&quot;{me}: {dish} ready&quot;</span>)
+
+
+start = time.<span class="f">perf_counter</span>()
+rice = threading.<span class="f">Thread</span>(target=cook, args=(<span class="s">&quot;rice&quot;</span>, <span class="n">3</span>), name=<span class="s">&quot;T-rice&quot;</span>)
+soup = threading.<span class="f">Thread</span>(target=cook, args=(<span class="s">&quot;soup&quot;</span>, <span class="n">2</span>), name=<span class="s">&quot;T-soup&quot;</span>)
+rice.<span class="f">start</span>()
+soup.<span class="f">start</span>()
+<span class="f">print</span>(<span class="s">&quot;main: both started, now I wait&quot;</span>)
+rice.<span class="f">join</span>()
+soup.<span class="f">join</span>()
+<span class="f">print</span>(<span class="s">f&quot;main: dinner after {time.perf_counter() - start:.1f} s, not 0.5 s&quot;</span>)</pre><div class="code-cap">code/ch09/kitchen.py</div></div>
+      <div>
+        <div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:13px">T-rice: start rice
+T-soup: start soup
+main: both started, now I wait
+T-soup: soup ready
+T-rice: rice ready
+main: dinner after 0.3 s, not 0.5 s</pre>
+        <ul class="clean small mt">
+          <li class="fragment"><code>start()</code> returns at once; the function runs <b>in the new thread</b>.</li>
+          <li class="fragment"><code>join()</code> waits for that thread to finish. Forget it and <code>main</code> carries on without the result.</li>
+          <li class="fragment">The order of lines from different threads is <b>not guaranteed</b>: run it again and "main: both started" may come first.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>A Thread is an object <span class="sub">Subclass it (Ch5), or hand it a function (composition)</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xs"><span class="k">import</span> threading
+
+<span class="k">from</span> pokeapi_fake <span class="k">import</span> get_pokemon
+
+
+<span class="k">class</span> <span class="f">Fetcher</span>(threading.Thread):
+    <span class="k">def</span> <span class="f">__init__</span>(self, pokemon_id):
+        <span class="f">super</span>().<span class="f">__init__</span>(name=<span class="s">f&quot;fetch-{pokemon_id}&quot;</span>)
+        self.pokemon_id = pokemon_id
+        self.result = <span class="k">None</span>           <span class="c"># set by run(); read after join()</span>
+
+    <span class="k">def</span> <span class="f">run</span>(self):                   <span class="c"># start() calls run() in the new thread</span>
+        self.result = <span class="f">get_pokemon</span>(self.pokemon_id)[<span class="s">&quot;name&quot;</span>]
+
+
+fetchers = [<span class="f">Fetcher</span>(i) <span class="k">for</span> i <span class="k">in</span> (<span class="n">1</span>, <span class="n">4</span>, <span class="n">7</span>)]
+<span class="k">for</span> f <span class="k">in</span> fetchers:
+    f.<span class="f">start</span>()
+<span class="k">for</span> f <span class="k">in</span> fetchers:
+    f.<span class="f">join</span>()
+<span class="f">print</span>([(f.name, f.result) <span class="k">for</span> f <span class="k">in</span> fetchers])</pre><div class="code-cap">code/ch09/thread_subclass.py</div></div>
+      <div>
+        <div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:12px">[(&#x27;fetch-1&#x27;, &#x27;bulbasaur&#x27;), (&#x27;fetch-4&#x27;, &#x27;charmander&#x27;), (&#x27;fetch-7&#x27;, &#x27;squirtle&#x27;)]</pre>
+        <div class="card mt"><h3>Template method</h3><p><code>Thread.start()</code> sets up a new thread and then calls <b>your</b> <code>run()</code>: the same hook-method idea as Ch5's base classes.</p></div>
+        <div class="card mt fragment"><h3>Prefer <code>target=</code></h3><p>Subclassing ties "what to do" to "how to run it". A plain function can run in a thread, a pool or a process, unchanged. Pools (Part 5) also hand back results for you.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 3 ============================== -->
+<section class="slide divider" data-title="Race conditions and locks">
+  <p class="tagline">When two threads change the same object, the order decides the answer</p>
+</section>
+
+<section class="slide">
+  <h2>Four threads, one account <span class="sub">Each thread deposits 1 baht, 100,000 times</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xxs"><span class="k">class</span> Account:
+    <span class="k">def</span> <span class="f">__init__</span>(self, balance=<span class="n">0</span>):
+        self.balance = balance
+
+    <span class="k">def</span> <span class="f">deposit</span>(self, amount):
+        new_balance = self.balance + amount         <span class="c"># 1. read</span>
+        self.balance = self.<span class="f">_checked</span>(new_balance)   <span class="c"># 2. write</span>
+
+    @staticmethod
+    <span class="k">def</span> <span class="f">_checked</span>(balance):
+        <span class="k">if</span> balance &lt; <span class="n">0</span>:
+            <span class="k">raise</span> <span class="f">ValueError</span>(<span class="s">&quot;balance cannot be negative&quot;</span>)
+        <span class="k">return</span> balance
+
+
+<span class="k">def</span> <span class="f">depositor</span>(account, times):
+    <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(times):
+        account.<span class="f">deposit</span>(<span class="n">1</span>)
+
+
+<span class="k">def</span> <span class="f">run_once</span>():
+    account = <span class="f">Account</span>()
+    threads = [threading.<span class="f">Thread</span>(target=depositor, args=(account, 100_000))
+               <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(<span class="n">4</span>)]
+    <span class="k">for</span> t <span class="k">in</span> threads:
+        t.<span class="f">start</span>()
+    <span class="k">for</span> t <span class="k">in</span> threads:
+        t.<span class="f">join</span>()
+    <span class="k">return</span> account.balance</pre><div class="code-cap">code/ch09/race_account.py</div></div>
+      <div>
+        <div class="code-title">three runs of the same program</div><pre class="run-out" style="max-height:none;font-size:12.5px">run 1: balance = 355,231   expected 400,000   lost 44,769
+run 2: balance = 400,000   expected 400,000   lost 0
+run 3: balance = 368,899   expected 400,000   lost 31,101</pre>
+        <div class="think mt"><div class="label"><i data-icon="chat"></i> THINK · PAIRS · 2 MIN</div>
+          <p class="small">No error, no exception, a different wrong answer each time. Where can money vanish in a two-line method?</p></div>
+        <p class="answer fragment small">Between the read and the write. Two threads read the same balance, both add 1, both write: one deposit is overwritten. A <b>lost update</b>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>One line is not one step <span class="sub">Python runs bytecode; another thread can run between any two of them</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><pre class="code xs" data-run><span class="k">import</span> dis
+
+<span class="k">class</span> Account:
+    <span class="k">def</span> <span class="f">deposit</span>(self, amount):
+        new_balance = self.balance + amount
+        self.balance = self.<span class="f">_checked</span>(new_balance)
+
+dis.<span class="f">dis</span>(Account.deposit)</pre>
+        <div class="code-title mt">the four instructions that matter</div><pre class="run-out" style="max-height:none;font-size:12.5px">LOAD_ATTR                0 (balance)
+BINARY_OP                0 (+)
+CALL                     1
+STORE_ATTR               0 (balance)</pre></div>
+      <div>
+        <div class="code-title">One bad order (balance starts at 1000, each deposits 100)</div>
+        <table class="dt full">
+          <tr><th>Thread 1</th><th>Thread 2</th><th><code>balance</code></th></tr>
+          <tr><td>read 1000</td><td></td><td>1000</td></tr><tr><td></td><td>read 1000</td><td>1000</td></tr><tr><td>add → 1100</td><td></td><td>1000</td></tr><tr><td>write 1100</td><td></td><td>1100</td></tr><tr><td></td><td>add → 1100</td><td>1100</td></tr><tr><td></td><td>write 1100</td><td><b>1100</b> ✗</td></tr>
+        </table>
+        <p class="small mt fragment">Two deposits, one counted. The scheduler picks the order, and it is different every run.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: be the scheduler</h2>
+  <div class="content top">
+    <div class="demo" data-demo="race"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The fix: a Lock <span class="sub">Only one thread at a time between <code>acquire</code> and <code>release</code></span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xs"><span class="k">class</span> Account:
+    <span class="k">def</span> <span class="f">__init__</span>(self, balance=<span class="n">0</span>):
+        self._balance = balance
+        self._lock = threading.<span class="f">Lock</span>()     <span class="c"># private, next to the data</span>
+
+    @property
+    <span class="k">def</span> <span class="f">balance</span>(self):
+        <span class="k">return</span> self._balance
+
+    <span class="k">def</span> <span class="f">deposit</span>(self, amount):
+        <span class="k">with</span> self._lock:                  <span class="c"># one thread at a time</span>
+            new_balance = self._balance + amount
+            self._balance = self.<span class="f">_checked</span>(new_balance)</pre><div class="code-cap">code/ch09/safe_account.py</div></div>
+      <div>
+        <div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:12.5px">run 1: balance = 400,000   in 0.08 s
+run 2: balance = 400,000   in 0.08 s
+run 3: balance = 400,000   in 0.08 s</pre>
+        <ul class="clean small mt">
+          <li class="fragment"><code>with self._lock:</code> is a <b>context manager</b> (Ch3): the lock is released even if <code>_checked</code> raises.</li>
+          <li class="fragment">The lock is <b>private</b>, next to the data it protects. Because <code>_balance</code> is encapsulated (Ch4), no caller can touch it without the lock.</li>
+          <li class="fragment">Cost: deposits now run one at a time. Keep the locked part short.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Check, then act <span class="sub">Two ATMs withdraw 800 from the same 1,000-baht account at the same moment</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><div class="code-title"><span class="pill red">unsafe</span> UnsafeAccount</div><pre class="code xs">    <span class="k">def</span> <span class="f">withdraw</span>(self, amount):
+        <span class="k">if</span> self.balance &lt; amount:            <span class="c"># check</span>
+            <span class="k">raise</span> <span class="f">InsufficientFunds</span>(self.balance)
+        <span class="f">approve</span>(amount)                      <span class="c"># time passes…</span>
+        self.balance -= amount</pre></div>
+      <div><div class="code-title"><span class="pill green">safe</span> SafeAccount</div><pre class="code xs">    <span class="k">def</span> <span class="f">withdraw</span>(self, amount):
+        <span class="f">approve</span>(amount)              <span class="c"># slow: not locked</span>
+        <span class="k">with</span> self._lock:             <span class="c"># check + act together</span>
+            <span class="k">if</span> self._balance &lt; amount:
+                <span class="k">raise</span> <span class="f">InsufficientFunds</span>(self._balance)
+            self._balance -= amount</pre><div class="code-cap">code/ch09/atm.py</div></div>
+    </div>
+    <div class="cols mt" style="align-items:start;grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr)">
+      <div><pre class="run-out" style="max-height:none;font-size:12px">UnsafeAccount:
+  ATM-1: paid 800
+  ATM-2: paid 800
+  balance = -600
+SafeAccount:
+  ATM-1: paid 800
+  ATM-2: refused (balance 200)
+  balance = 200</pre></div>
+      <div class="block info fragment"><div class="block-title">Lock the whole invariant</div><div class="block-body">Ch4's rule "balance ≥ 0" needs the <b>check and the change in one locked step</b>. A lock around only the subtraction would still pay twice. The slow fraud check stays <b>outside</b> the lock, so other withdrawals don't queue behind it.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Think · pair: two locks <span class="sub">A transfer locks both accounts</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><pre class="code xs"><span class="k">def</span> <span class="f">transfer</span>(src, dst, amount):
+    <span class="k">with</span> src.lock:
+        time.<span class="f">sleep</span>(<span class="n">0.1</span>)              <span class="c"># write an audit record</span>
+        <span class="k">with</span> dst.lock:
+            src.balance -= amount
+            dst.balance += amount</pre>
+        <div class="think mt"><div class="label"><i data-icon="chat"></i> PAIRS · 3 MIN</div>
+          <p>Thread 1 runs <code>transfer(a, b, 100)</code> while thread 2 runs <code>transfer(b, a, 50)</code>. What can happen?</p></div></div>
+      <div>
+        <div class="fragment" data-step="1"><div class="code-title">output of code/ch09/deadlock.py</div><pre class="run-out" style="max-height:none;font-size:12.5px">transfer          after 2 s: both threads still waiting: DEADLOCK
+transfer_ordered  after 2 s: done, a = 450, b = 550</pre>
+          <p class="small mt">T1 holds <code>a</code> and waits for <code>b</code>; T2 holds <code>b</code> and waits for <code>a</code>. Neither will ever let go: a <b>deadlock</b>.</p></div>
+        <div class="fragment" data-step="2"><div class="code-title mt">Fix: always take locks in the same order</div><pre class="code xxs"><span class="k">def</span> <span class="f">transfer_ordered</span>(src, dst, amount):
+    <span class="c"># always lock the lower account number first</span>
+    first, second = <span class="f">sorted</span>([src, dst], key=<span class="k">lambda</span> a: a.number)
+    <span class="k">with</span> first.lock:
+        time.<span class="f">sleep</span>(<span class="n">0.1</span>)
+        <span class="k">with</span> second.lock:
+            src.balance -= amount
+            dst.balance += amount</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Shared state, on one card</h2>
+  <div class="content">
+    <div class="review-card">
+      <div><h4>Smell</h4>Several threads change the same object with no lock; a check and an act on shared data that are separate steps.</div>
+      <div><h4>Why it hurts</h4>Wrong answers <b>sometimes</b>, with no error. Tests pass, the bug shows up under load, and you can't reproduce it.</div>
+      <div><h4>Principle</h4>Each invariant has one owner; that object guards it. A critical section must be atomic.</div>
+      <div><h4>Refactor</h4>Private state + a private <code>Lock</code> + <code>with self._lock:</code> around the whole read-check-write. Slow work outside.</div>
+      <div><h4>Trade-off</h4>Locked code runs one at a time; two locks can deadlock. Better still: share nothing (next).</div>
+    </div>
+    <p class="small muted mt">Then the 10-minute break.</p>
+  </div>
+</section>
+
+<!-- ============================== PART 4 ============================== -->
+<section class="slide divider" data-title="Queues and logging">
+  <p class="tagline">Pass work along instead of sharing it</p>
+</section>
+
+<section class="slide">
+  <h2>Producer / consumer <span class="sub">Threads hand objects to each other through a <code>queue.Queue</code></span></h2>
+  <div class="content top">
+    <div style="width:820px;max-width:100%;margin:0 auto"><svg class="uml bare" viewBox="0 0 820 200" xmlns="http://www.w3.org/2000/svg" font-family="inherit"><defs><marker id="pc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1A2B4C"/></marker></defs><rect x="4" y="74" width="110" height="46" rx="23" fill="#1A2B4C"/><text x="59" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF">MainThread</text><text x="59" y="110" text-anchor="middle" font-size="11.5" fill="#FFF">put(id)</text><rect x="150" y="74" width="136" height="46" rx="8" fill="#FFF8E1" stroke="#F9A825" stroke-width="1.6"/><rect x="158" y="82" width="26" height="30" rx="3" fill="#FFFFFF" stroke="#1A2B4C"/><text x="171" y="102" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#202124">4</text><rect x="188" y="82" width="26" height="30" rx="3" fill="#FFFFFF" stroke="#1A2B4C"/><text x="201" y="102" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#202124">5</text><rect x="218" y="82" width="26" height="30" rx="3" fill="#FFFFFF" stroke="#1A2B4C"/><text x="231" y="102" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#202124">6</text><rect x="248" y="82" width="26" height="30" rx="3" fill="#FFFFFF" stroke="#1A2B4C"/><text x="261" y="102" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#202124">∅</text><text x="218.0" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">jobs: Queue</text><rect x="352" y="20" width="120" height="40" rx="20" fill="#E0006C"/><text x="412" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF">worker-1</text><rect x="352" y="80" width="120" height="40" rx="20" fill="#E0006C"/><text x="412" y="105" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF">worker-2</text><rect x="352" y="140" width="120" height="40" rx="20" fill="#E0006C"/><text x="412" y="165" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF">worker-3</text><rect x="508" y="74" width="136" height="46" rx="8" fill="#FFF8E1" stroke="#F9A825" stroke-width="1.6"/><rect x="516" y="82" width="26" height="30" rx="3" fill="#FFFFFF" stroke="#1A2B4C"/><text x="529" y="102" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#202124">◆</text><rect x="546" y="82" width="26" height="30" rx="3" fill="#FFFFFF" stroke="#1A2B4C"/><text x="559" y="102" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#202124">◆</text><rect x="576" y="82" width="26" height="30" rx="3" fill="#FFFFFF" stroke="#1A2B4C"/><text x="589" y="102" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#202124"></text><rect x="606" y="82" width="26" height="30" rx="3" fill="#FFFFFF" stroke="#1A2B4C"/><text x="619" y="102" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#202124"></text><text x="576.0" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">results: Queue</text><rect x="706" y="74" width="110" height="46" rx="23" fill="#1A2B4C"/><text x="761" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF">MainThread</text><text x="761" y="110" text-anchor="middle" font-size="11.5" fill="#FFF">get() → save</text><g stroke="#1A2B4C" stroke-width="1.6" fill="none" marker-end="url(#pc-a)"><path d="M114,97 L148,97"/><path d="M296,97 L350,40"/><path d="M296,97 L350,100"/><path d="M296,97 L350,160"/><path d="M472,40 L506,97"/><path d="M472,100 L506,97"/><path d="M472,160 L506,97"/><path d="M654,97 L704,97"/></g></svg></div>
+    <div class="cols mt" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)">
+      <div><pre class="code xxs"><span class="k">def</span> <span class="f">worker</span>(jobs, results):
+    <span class="k">while</span> <span class="k">True</span>:
+        pokemon_id = jobs.<span class="f">get</span>()     <span class="c"># waits for a job</span>
+        <span class="k">if</span> pokemon_id <span class="k">is</span> STOP:
+            <span class="k">break</span>
+        pokemon = <span class="f">get_pokemon</span>(pokemon_id)
+        log.<span class="f">info</span>(<span class="s">&quot;fetched #%d&quot;</span>, pokemon_id)
+        results.<span class="f">put</span>(pokemon)</pre></div>
+      <div><pre class="code xxs"><span class="k">def</span> <span class="f">main</span>():
+    jobs, results = queue.<span class="f">Queue</span>(), queue.<span class="f">Queue</span>()   <span class="c"># thread-safe</span>
+    workers = [threading.<span class="f">Thread</span>(target=worker, args=(jobs, results),
+                                name=<span class="s">f&quot;worker-{i}&quot;</span>) <span class="k">for</span> i <span class="k">in</span> (<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>)]
+    <span class="k">for</span> w <span class="k">in</span> workers:
+        w.<span class="f">start</span>()
+    <span class="k">for</span> pokemon_id <span class="k">in</span> <span class="f">range</span>(<span class="n">1</span>, <span class="n">7</span>):
+        jobs.<span class="f">put</span>(pokemon_id)
+    <span class="k">for</span> _ <span class="k">in</span> workers:
+        jobs.<span class="f">put</span>(STOP)                <span class="c"># one STOP per worker</span>
+    <span class="k">for</span> _ <span class="k">in</span> <span class="f">range</span>(<span class="n">6</span>):
+        pokemon = results.<span class="f">get</span>()
+        log.<span class="f">info</span>(<span class="s">&quot;saved %s&quot;</span>, pokemon[<span class="s">&quot;name&quot;</span>])
+    <span class="k">for</span> w <span class="k">in</span> workers:
+        w.<span class="f">join</span>()
+    log.<span class="f">info</span>(<span class="s">&quot;all done&quot;</span>)</pre><div class="code-cap">code/ch09/producer_consumer.py</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Debug threads with logging <span class="sub">Who did what, and when</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)">
+      <div><pre class="code xxs">logging.<span class="f">basicConfig</span>(
+    level=logging.INFO,
+    format=<span class="s">&quot;%(relativeCreated)4.0f ms  %(threadName)-10s %(message)s&quot;</span>)
+log = logging.<span class="f">getLogger</span>(<span class="s">&quot;pokedex&quot;</span>)
+STOP = <span class="k">None</span>                     <span class="c"># a &quot;sentinel&quot;: no more work</span></pre>
+        <ul class="clean small mt">
+          <li><code>%(threadName)s</code> and <code>%(relativeCreated)d</code> on every line, for free.</li>
+          <li class="fragment">Thread-safe: lines never get mixed up halfway, as <code>print</code> output from threads can.</li>
+          <li class="fragment">Turn it down without deleting it: <code>level=logging.WARNING</code>.</li>
+        </ul></div>
+      <div><div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:12px"> 208 ms  worker-2   fetched #2
+ 209 ms  MainThread saved ivysaur
+ 210 ms  worker-1   fetched #1
+ 210 ms  worker-3   fetched #3
+ 210 ms  MainThread saved bulbasaur
+ 211 ms  MainThread saved venusaur
+ 412 ms  worker-3   fetched #6
+ 412 ms  MainThread saved charizard
+ 413 ms  worker-2   fetched #4
+ 413 ms  MainThread saved charmander
+ 418 ms  worker-1   fetched #5
+ 419 ms  MainThread saved charmeleon
+ 419 ms  MainThread all done</pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>In your game: never block the loop <span class="sub">Ch7's rule, with a worker thread and a queue</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)">
+      <div><pre class="code xxs">    <span class="k">while</span> time.<span class="f">perf_counter</span>() - start &lt; seconds:
+        <span class="k">if</span> frames == <span class="n">5</span>:                       <span class="c"># the player opens the leaderboard</span>
+            <span class="k">if</span> background:
+                worker = threading.<span class="f">Thread</span>(target=fetch_into, args=(inbox,), daemon=<span class="k">True</span>)
+                worker.<span class="f">start</span>()
+            <span class="k">else</span>:
+                <span class="f">fetch_into</span>(inbox)                 <span class="c"># the loop waits here</span>
+        <span class="k">try</span>:
+            scores = inbox.<span class="f">get_nowait</span>()       <span class="c"># never wait: just look</span>
+            arrived = frames
+        <span class="k">except</span> queue.Empty:
+            <span class="k">pass</span>
+        frames += <span class="n">1</span>
+        time.<span class="f">sleep</span>(<span class="n">1</span> / FPS)                   <span class="c"># update + draw + tick</span>
+        now = time.<span class="f">perf_counter</span>()
+        longest, last = <span class="f">max</span>(longest, now - last), now</pre><div class="code-cap">code/ch09/game_fetch.py (a 30-fps loop without pygame)</div>
+        <div class="code-title mt">output</div><pre class="run-out" style="max-height:none;font-size:11.5px">fetch in the loop   frames in 1 s: 10   longest frame: 641 ms   scores at frame 5
+background thread   frames in 1 s: 25   longest frame:  43 ms   scores at frame 21</pre></div>
+      <div>
+        <ul class="clean small">
+          <li class="fragment">In the loop: one frame lasts 641 ms, and the game freezes.</li>
+          <li class="fragment">In a thread: frames keep coming; the loop <b>looks</b> with <code>get_nowait()</code> and never waits.</li>
+          <li class="fragment">The worker only <b>puts</b> data in the queue. Drawing and pygame calls stay in the main thread.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 5 ============================== -->
+<section class="slide divider" data-title="Pools and the GIL">
+  <p class="tagline"><code>concurrent.futures</code>: the same interface for threads and processes</p>
+</section>
+
+<section class="slide">
+  <h2><code>ThreadPoolExecutor</code> <span class="sub">A fixed team of threads takes jobs from a queue for you</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
+      <div><pre class="code xxs"><span class="k">import</span> time
+<span class="k">from</span> concurrent.futures <span class="k">import</span> ThreadPoolExecutor, as_completed
+
+<span class="k">from</span> pokeapi_fake <span class="k">import</span> get_pokemon
+
+
+<span class="k">def</span> <span class="f">name_of</span>(pokemon_id):
+    <span class="k">return</span> <span class="f">get_pokemon</span>(pokemon_id)[<span class="s">&quot;name&quot;</span>]
+
+
+start = time.<span class="f">perf_counter</span>()
+<span class="k">with</span> <span class="f">ThreadPoolExecutor</span>(max_workers=<span class="n">10</span>) <span class="k">as</span> pool:      <span class="c"># 10 threads, reused</span>
+    names = <span class="f">list</span>(pool.<span class="f">map</span>(name_of, <span class="f">range</span>(<span class="n">1</span>, <span class="n">31</span>)))     <span class="c"># in input order</span>
+elapsed = time.<span class="f">perf_counter</span>() - start
+<span class="f">print</span>(<span class="s">f&quot;map: {len(names)} names in {elapsed:.2f} s, {names[0]} … {names[-1]}&quot;</span>)
+
+<span class="k">with</span> <span class="f">ThreadPoolExecutor</span>(max_workers=<span class="n">10</span>) <span class="k">as</span> pool:
+    futures = {pool.<span class="f">submit</span>(get_pokemon, i): i <span class="k">for</span> i <span class="k">in</span> [<span class="n">25</span>, <span class="n">999</span>, <span class="n">6</span>]}
+    <span class="k">for</span> future <span class="k">in</span> <span class="f">as_completed</span>(futures):              <span class="c"># as they finish</span>
+        pokemon_id = futures[future]
+        <span class="k">try</span>:
+            <span class="f">print</span>(<span class="s">f&quot;submit: #{pokemon_id} → {future.result()[&#x27;name&#x27;]}&quot;</span>)
+        <span class="k">except</span> LookupError <span class="k">as</span> e:                      <span class="c"># raised in the worker</span>
+            <span class="f">print</span>(<span class="s">f&quot;submit: #{pokemon_id} failed: {e}&quot;</span>)</pre><div class="code-cap">code/ch09/pool_io.py</div></div>
+      <div>
+        <div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:12px">map: 30 names in 0.63 s, bulbasaur … nidorina
+submit: #6 → charizard
+submit: #25 → pikachu
+submit: #999 failed: 404 Not Found: pokemon/999</pre>
+        <ul class="clean small mt">
+          <li class="fragment"><code>map</code>: results in <b>input</b> order. <code>submit</code> returns a <b>Future</b>, a result that will exist later.</li>
+          <li class="fragment">An exception in a worker comes back when you call <code>result()</code> (Ch3: errors are not lost).</li>
+          <li class="fragment"><code>max_workers</code> also protects the server: 1,000 ids should not mean 1,000 requests at once (Ch8's rate limits).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2><code>ProcessPoolExecutor</code> <span class="sub">Same methods; each worker is a separate Python process</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
+      <div><pre class="code xxs"><span class="k">from</span> concurrent.futures <span class="k">import</span> ProcessPoolExecutor
+
+hits = <span class="n">0</span>
+
+
+<span class="k">def</span> <span class="f">square</span>(n):
+    <span class="k">return</span> n * n
+
+
+<span class="k">def</span> <span class="f">hit</span>(_):
+    <span class="k">global</span> hits
+    hits += <span class="n">1</span>                        <span class="c"># this process&#x27;s own copy</span>
+    <span class="k">return</span> hits
+
+
+<span class="k">if</span> __name__ == <span class="s">&quot;__main__&quot;</span>:                    <span class="c"># rule 1</span>
+    <span class="k">with</span> <span class="f">ProcessPoolExecutor</span>(max_workers=<span class="n">2</span>) <span class="k">as</span> pool:
+        <span class="f">print</span>(<span class="s">&quot;square:&quot;</span>, <span class="f">list</span>(pool.<span class="f">map</span>(square, <span class="f">range</span>(<span class="n">6</span>))))
+        <span class="k">try</span>:
+            <span class="f">print</span>(<span class="f">list</span>(pool.<span class="f">map</span>(<span class="k">lambda</span> n: n * n, <span class="f">range</span>(<span class="n">6</span>))))
+        <span class="k">except</span> Exception <span class="k">as</span> e:                <span class="c"># rule 2</span>
+            <span class="f">print</span>(<span class="s">&quot;lambda:&quot;</span>, <span class="f">type</span>(e).__name__)
+        <span class="f">print</span>(<span class="s">&quot;hit:   &quot;</span>, <span class="f">list</span>(pool.<span class="f">map</span>(hit, <span class="f">range</span>(<span class="n">6</span>))))      <span class="c"># rule 3</span>
+        <span class="f">print</span>(<span class="s">&quot;main&#x27;s hits =&quot;</span>, hits)</pre><div class="code-cap">code/ch09/process_rules.py</div></div>
+      <div>
+        <div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:12px">square: [0, 1, 4, 9, 16, 25]
+lambda: PicklingError
+hit:    [1, 1, 2, 3, 2, 4]
+main&#x27;s hits = 0</pre>
+        <ol class="steps compact mt">
+          <li><span><b><code>if __name__ == "__main__":</code></b> Workers import your file; without the guard they would start pools too.</span></li>
+          <li class="fragment"><span><b>Top-level functions only.</b> The job and its arguments are <b>pickled</b> (turned into bytes) and sent; a lambda can't be.</span></li>
+          <li class="fragment"><span><b>Nothing is shared.</b> Each worker changed its own <code>hits</code>; main's is still 0. Return results instead.</span></li>
+        </ol>
+        <p class="small mt fragment"><b>One interface, two implementations:</b> swapping <code>ThreadPoolExecutor</code> for <code>ProcessPoolExecutor</code> is one word (Ch5's programming to an interface).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The GIL <span class="sub">Why threads don't make Python's own computing faster</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <div>
+        <div class="card"><h3>Global Interpreter Lock</h3><p>In standard CPython, a thread must hold one global lock to run Python bytecode. So only <b>one thread runs Python at a time</b>, on one core.</p></div>
+        <div class="card mt fragment"><h3>Why threads still help I/O</h3><p>A thread lets go of the GIL while it <b>waits</b> (network, disk, <code>sleep</code>), and NumPy lets go while it computes in C. The hook was all waiting.</p></div>
+        <div class="card mt fragment"><h3>Not a lock for your data</h3><p>The GIL keeps the interpreter consistent, not your invariants. The account still lost money.</p></div>
+      </div>
+      <div>
+        <div class="card pink fragment"><h3>Free-threaded Python</h3>
+          <p class="small">Python 3.13 added an experimental build with no GIL (<code>python3.13t</code>); in 3.14 it is officially supported, but not yet the default. Check with <code>sys._is_gil_enabled()</code>.</p>
+          <ul class="clean small">
+            <li>Threads can then compute on many cores at once.</li>
+            <li>Races show up <b>more</b>, not less: every lock from today is still needed.</li>
+            <li>Some libraries with C code are still catching up.</li>
+          </ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 6 ============================== -->
+<section class="slide divider" data-title="Share nothing">
+  <p class="tagline">No shared changes, nothing to race on</p>
+</section>
+
+<section class="slide">
+  <h2>Pure functions don't race <span class="sub">Count the types on several pages of Pokémon</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)">
+      <div><div class="code-title"><span class="pill red">A</span> every thread updates one dict</div><pre class="code xxs">totals = {}
+totals_lock = threading.<span class="f">Lock</span>()
+
+
+<span class="k">def</span> <span class="f">count_into_totals</span>(page):
+    <span class="k">for</span> _name, types <span class="k">in</span> page:
+        <span class="k">for</span> t <span class="k">in</span> types:
+            <span class="k">with</span> totals_lock:
+                totals[t] = totals.<span class="f">get</span>(t, <span class="n">0</span>) + <span class="n">1</span></pre>
+        <div class="code-title mt">output of code/ch09/pure_style.py</div><pre class="run-out" style="max-height:none;font-size:11px">A shared dict: {&#x27;bug&#x27;: 1, &#x27;electric&#x27;: 1, &#x27;fire&#x27;: 2, &#x27;flying&#x27;: 1, &#x27;grass&#x27;: 2, &#x27;normal&#x27;: 1, &#x27;poison&#x27;: 4, &#x27;water&#x27;: 1}
+B pure + merge: {&#x27;bug&#x27;: 1, &#x27;electric&#x27;: 1, &#x27;fire&#x27;: 2, &#x27;flying&#x27;: 1, &#x27;grass&#x27;: 2, &#x27;normal&#x27;: 1, &#x27;poison&#x27;: 4, &#x27;water&#x27;: 1}</pre></div>
+      <div><div class="code-title"><span class="pill green">B</span> each call returns a new Counter; then merge</div>
+        <script type="text/plain" id="pure-pages">from collections import Counter
+PAGES = [
+    [(&quot;bulbasaur&quot;, (&quot;grass&quot;, &quot;poison&quot;)), (&quot;charmander&quot;, (&quot;fire&quot;,)), (&quot;squirtle&quot;, (&quot;water&quot;,))],
+    [(&quot;pidgey&quot;, (&quot;normal&quot;, &quot;flying&quot;)), (&quot;weedle&quot;, (&quot;bug&quot;, &quot;poison&quot;)), (&quot;ekans&quot;, (&quot;poison&quot;,))],
+    [(&quot;pikachu&quot;, (&quot;electric&quot;,)), (&quot;vulpix&quot;, (&quot;fire&quot;,)), (&quot;oddish&quot;, (&quot;grass&quot;, &quot;poison&quot;))],
+]</script>
+        <pre class="code xxs" data-run data-setup="pure-pages"><span class="k">def</span> <span class="f">count_types</span>(page):
+    <span class="k">return</span> <span class="f">Counter</span>(t <span class="k">for</span> _name, types <span class="k">in</span> page <span class="k">for</span> t <span class="k">in</span> types)
+
+
+<span class="k">def</span> <span class="f">merge</span>(counts):
+    <span class="k">return</span> <span class="f">sum</span>(counts, <span class="f">Counter</span>())
+
+
+per_page = <span class="f">list</span>(<span class="f">map</span>(count_types, PAGES))     <span class="c"># or pool.map(…): same result</span>
+<span class="f">print</span>(per_page[<span class="n">0</span>])
+<span class="f">print</span>(<span class="f">merge</span>(per_page).<span class="f">most_common</span>(<span class="n">3</span>))</pre>
+        <ul class="clean small mt">
+          <li class="fragment">B's functions read their input and return a value: no lock, any order, any number of workers.</li>
+          <li class="fragment">The same <code>count_types</code> runs in <code>map</code>, a thread pool or a process pool, unchanged.</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>A functional style for concurrent code <span class="sub">Ch1's map of styles: one more tool</span></h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card"><h3>Immutable data</h3><p>Tuples, <code>frozenset</code>, <code>@dataclass(frozen=True)</code>. An object nobody can change is safe to share with every thread.</p></div>
+      <div class="card fragment"><h3>Return, don't mutate</h3><p>A job returns its result; the main thread combines them. Workers never write to shared lists or dicts.</p></div>
+      <div class="card fragment"><h3>Hand over, don't share</h3><p>If data must move between threads, pass it through a <code>Queue</code>: one owner at a time.</p></div>
+    </div>
+    <div class="block info mt fragment"><div class="block-title">The order to try</div><div class="block-body">1. Share nothing (pure functions) · 2. pass messages (queues) · 3. share with a lock, inside the owning class. Each step down needs more care.</div></div>
+  </div>
+</section>
+
+<!-- ============================== CASE STUDY ============================== -->
+<section class="slide divider" data-title="Case study: measure it">
+  <p class="tagline">Sequential vs threads vs processes, on a waiting job and a computing job</p>
+</section>
+
+<section class="slide">
+  <h2>The experiment <span class="sub">Same jobs, three ways to run them, timed with <code>time.perf_counter</code></span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div><pre class="code xxs"><span class="k">def</span> <span class="f">io_job</span>(i):
+    time.<span class="f">sleep</span>(<span class="n">0.2</span>)
+    <span class="k">return</span> i
+
+
+<span class="k">def</span> <span class="f">count_primes</span>(lo, hi):
+    count = <span class="n">0</span>
+    <span class="k">for</span> n <span class="k">in</span> <span class="f">range</span>(<span class="f">max</span>(lo, <span class="n">2</span>), hi):
+        <span class="k">if</span> <span class="f">all</span>(n % d <span class="k">for</span> d <span class="k">in</span> <span class="f">range</span>(<span class="n">2</span>, <span class="f">int</span>(n ** <span class="n">0.5</span>) + <span class="n">1</span>)):
+            count += <span class="n">1</span>
+    <span class="k">return</span> count
+
+
+<span class="k">def</span> <span class="f">cpu_job</span>(i):
+    <span class="k">return</span> <span class="f">count_primes</span>(i * 100_000, (i + <span class="n">1</span>) * 100_000)</pre>
+        <div class="code-title mt">the only difference between threads and processes</div><pre class="code xxs">Pool = ThreadPoolExecutor <span class="k">if</span> mode == <span class="s">&quot;threads&quot;</span> <span class="k">else</span> ProcessPoolExecutor
+<span class="k">with</span> <span class="f">Pool</span>(max_workers=WORKERS) <span class="k">as</span> pool:
+    rows = <span class="f">list</span>(pool.<span class="f">map</span>(timed, [job] * n, <span class="f">range</span>(n)))</pre><div class="code-cap">code/ch09/case_study.py</div></div>
+      <div>
+        <div class="think"><div class="label"><i data-icon="chat"></i> PREDICT FIRST · 3 MIN</div>
+          <p class="small">Sequential takes about 3 s for each job. Pools have 8 workers on a 8-core laptop. Guess the other four times.</p></div>
+        <table class="dt full mt">
+          <tr><th></th><th>sequential</th><th>threads</th><th>processes</th></tr>
+          <tr><td>I/O: 16 × wait 0.2 s</td><td>3.32 s</td><td><span class="fragment" data-step="1">0.42 s</span></td><td><span class="fragment" data-step="1">0.54 s</span></td></tr>
+          <tr><td>CPU: 8 × count primes</td><td>2.89 s</td><td><span class="fragment" data-step="2">3.34 s</span></td><td><span class="fragment" data-step="2">0.82 s</span></td></tr>
+        </table>
+        <p class="small muted mt">All six runs give the same answers; the script checks.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: when did each job run?</h2>
+  <div class="content top">
+    <div class="demo" data-demo="gantt"><script type="application/json">{"io_job/sequential":{"total":3.3238,"bars":[[0,0.0,0.2101],[0,0.2101,0.4202],[0,0.4202,0.6256],[0,0.6256,0.8356],[0,0.8356,1.0457],[0,1.0457,1.2476],[0,1.2476,1.4529],[0,1.4529,1.6629],[0,1.6629,1.8726],[0,1.8726,2.0777],[0,2.0777,2.2878],[0,2.2878,2.4934],[0,2.4934,2.6937],[0,2.6938,2.9038],[0,2.9038,3.1138],[0,3.1138,3.3238]]},"io_job/threads":{"total":0.416,"bars":[[0,0.0002,0.2074],[1,0.0003,0.2036],[2,0.0003,0.2074],[3,0.0004,0.2074],[4,0.0004,0.2075],[5,0.0005,0.2074],[6,0.0005,0.2074],[7,0.0006,0.2074],[1,0.2036,0.4116],[0,0.2074,0.4156],[2,0.2074,0.4115],[5,0.2074,0.4115],[6,0.2074,0.4115],[7,0.2074,0.4116],[3,0.2074,0.4115],[4,0.2075,0.4116]]},"io_job/processes":{"total":0.5369,"bars":[[0,0.0839,0.288],[1,0.0854,0.2917],[2,0.0855,0.2861],[3,0.1021,0.3041],[4,0.1043,0.3088],[5,0.1054,0.315],[6,0.1062,0.3088],[7,0.1103,0.3149],[2,0.2863,0.4913],[0,0.2881,0.4981],[1,0.2918,0.4982],[3,0.3042,0.5142],[4,0.3089,0.519],[6,0.309,0.5172],[7,0.315,0.519],[5,0.3151,0.5191]]},"cpu_job/sequential":{"total":2.8908,"bars":[[0,0.0,0.1537],[0,0.1537,0.3992],[0,0.3992,0.708],[0,0.708,1.0759],[0,1.0759,1.4743],[0,1.4743,1.9112],[0,1.9112,2.3828],[0,2.3828,2.8908]]},"cpu_job/threads":{"total":3.3368,"bars":[[0,0.0001,1.2727],[1,0.0152,1.4909],[2,0.0228,2.5625],[3,0.0454,2.9281],[4,0.0872,2.9557],[5,0.0947,3.3197],[6,0.1456,3.3363],[7,0.1531,3.304]]},"cpu_job/processes":{"total":0.8222,"bars":[[0,0.0851,0.3221],[1,0.0899,0.5006],[2,0.0933,0.5977],[3,0.095,0.6815],[4,0.099,0.7182],[5,0.1095,0.7556],[6,0.1103,0.8046],[7,0.1136,0.8047]]}}</script></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>What the measurements say</h2>
+  <div class="content">
+    <table class="dt full compare">
+      <tr><th>Result</th><th>Why</th></tr>
+      <tr><td>I/O + threads: 3.32 s → 0.42 s</td><td>Waiting releases the GIL, so 8 threads wait together: 16 jobs in 2 rounds.</td></tr>
+      <tr class="fragment"><td>I/O + processes: 0.54 s, slower than threads</td><td>The same waiting, plus starting 8 Python processes.</td></tr>
+      <tr class="fragment"><td>CPU + threads: 2.89 s → 3.34 s</td><td>One thread runs Python at a time (the GIL). Switching costs a little, too.</td></tr>
+      <tr class="fragment"><td>CPU + processes: 2.89 s → 0.82 s</td><td>One interpreter per core, really in parallel. Not 8×: start-up, uneven jobs, mixed cores.</td></tr>
+    </table>
+    <div class="review-card mt fragment">
+      <div><h4>Smell</h4>"Add threads to make it faster", without knowing where the time goes.</div>
+      <div><h4>Why it hurts</h4>More code and more races for no speed-up, or a slow-down.</div>
+      <div><h4>Principle</h4>Measure first: wall time vs CPU time tells you I/O-bound or CPU-bound.</div>
+      <div><h4>Refactor</h4>I/O → thread pool (or asyncio, Ch10). CPU → process pool. Pure job functions either way.</div>
+      <div><h4>Trade-off</h4>Processes cost start-up and copying; threads need locks for anything shared.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CLOSE ============================== -->
+<section class="slide">
+  <h2>Learning check</h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card"><h3>(a)</h3><p>Your game resizes 300 sprite images at start-up and takes 6 s. A friend adds a <code>ThreadPoolExecutor</code>. What happens, and what would you use?</p>
+        <p class="answer fragment" data-step="2">Almost no change: resizing in Python is CPU-bound and the GIL lets one thread run. Use a <code>ProcessPoolExecutor</code> (or a library that works in C).</p></div>
+      <div class="card"><h3>(b)</h3><p><code>if seat not in booked: booked.add(seat)</code> runs in many threads. What can go wrong, and how do you fix it?</p>
+        <p class="answer fragment" data-step="2">Check-then-act: two threads both see the seat free and both book it. Put the check and the add under one lock, inside a <code>Booking</code> class.</p></div>
+      <div class="card"><h3>(c)</h3><p>Why does a worker thread in a pygame game send its result through a <code>Queue</code> instead of drawing it?</p>
+        <p class="answer fragment" data-step="2">pygame must be used from the main thread, and a queue hands the data over safely. The loop takes it with <code>get_nowait()</code> and never blocks.</p></div>
+    </div>
+    <div class="mt fragment" data-step="1"><span class="timer" data-minutes="3"></span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Key takeaways</h2>
+  <div class="content">
+    <ol class="steps done">
+      <li class="fragment"><span>Concurrency is about <b>waiting well</b>; parallelism is about <b>computing at once</b>. Find out which your job needs: compare wall time with CPU time.</span></li>
+      <li class="fragment"><span>Threads share memory. When two threads change the same object, results depend on timing: a <b>race</b>.</span></li>
+      <li class="fragment"><span>Protect each invariant with a <b>Lock</b> inside the class that owns it, around the whole check-and-change. Take several locks in a fixed order.</span></li>
+      <li class="fragment"><span>Better: hand data over with a <b>Queue</b>, or share nothing (pure functions that return results).</span></li>
+      <li class="fragment"><span><b>Thread pool</b> for I/O, <b>process pool</b> for CPU (the GIL), and keep the game loop free.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Next: asyncio</h2>
+  <div class="content">
+    <div class="cols">
+      <div class="card"><h3>Ch10 · week 12</h3><p>Thousands of downloads on <b>one</b> thread: coroutines, <code>async</code>/<code>await</code>, an event loop like Ch7's, timeouts, and a semaphore that respects rate limits. Then <b>Lab 5</b>, on a given example: a client class, a thread pool, a lock, asyncio, and a game loop that never freezes.</p></div>
+      <div class="card"><h3><i data-icon="code"></i> Code from today</h3><p><code>code/ch09/</code>: the fake API, both hooks, <code>kitchen.py</code>, the race and the lock, <code>atm.py</code>, <code>deadlock.py</code>, <code>producer_consumer.py</code>, <code>game_fetch.py</code>, the two pools, <code>pure_style.py</code>, <code>case_study.py</code>, and <code>pokedex_real.py</code> for the real PokéAPI.</p></div>
+    </div>
+    <div class="block alert mt"><div class="block-title">Project · week 12</div><div class="block-body">Choose your concurrency or API feature after Lab 5. Ask: is it waiting or computing? What does it share with the game loop, and how does the result get back?</div></div>
+  </div>
+</section>
+
+</div>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/demos-oop.js"></script>
+<script src="assets/js/slides.js"></script>
+</body>
+</html>

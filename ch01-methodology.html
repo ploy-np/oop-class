@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch 1 · Programming Methodology &amp; Python through Code Reading · 2147330</title>
+<link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body class="deck"
+      data-author="Asst Prof Dr Ploy N. Pratanwanich"
+      data-footer="2147330 · Programming Methodology · Ch 1"
+      data-pdf="pdf/ch01-methodology.pdf"
+      data-home="index.html">
+<div class="stage">
+
+<!-- ============================== TITLE ============================== -->
+<section class="slide title-slide">
+  <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
+  <div class="title-block">
+    <div class="kicker">2147330 Programming Methodology · Chapter 1 · Week 1</div>
+    <h1>Programming Methodology &amp; Python through Code Reading</h1>
+    <div class="subtitle">Working code is the start, not the finish</div>
+    <div class="rule"></div>
+    <div class="author">Asst Prof Dr Ploy N. Pratanwanich</div>
+    <div class="institute">Department of Mathematics and Computer Science, Faculty of Science, Chulalongkorn University</div>
+  </div>
+</section>
+
+<!-- ============================== HOOK ============================== -->
+<section class="slide">
+  <h2>Two programs, one report <span class="sub">Both read <code>scores.csv</code> and print each student's total and grade.</span></h2>
+  <div class="content">
+    <div class="cols stretch">
+      <div><div class="code-title"><span class="pill red">Version A</span> 25 lines</div><pre class="run-out" style="max-height:none">Ann 84.4 A
+Ben 63.7 C
+Chai 55.3 D
+Dao 92.0 A
+Earn 46.400000000000006 F
+Fah 72.6 B
+average 69.06666666666668
+number of A 2</pre></div>
+      <div><div class="code-title"><span class="pill green">Version B</span> 42 lines with docstrings</div><pre class="run-out" style="max-height:none">Ann     84.4  A
+Ben     63.7  C
+Chai    55.3  D
+Dao     92.0  A
+Earn    46.4  F
+Fah     72.6  B
+average 69.1 {&#x27;A&#x27;: 2, &#x27;B&#x27;: 1, &#x27;C&#x27;: 1, &#x27;D&#x27;: 1, &#x27;F&#x27;: 1}</pre></div>
+    </div>
+    <div class="think mt fragment">
+      <div class="label"><i data-icon="chat"></i> THINK · 1 MIN</div>
+      <p>Both are correct. You will look after one of them all semester. Which one, and why?</p>
+      <div class="hint">Keep your answer: we test it with a change request in five minutes.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Version A <span class="sub">A typical first solution: everything at the top level, top to bottom</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs">f = <span class="f">open</span>(<span class="s">&quot;scores.csv&quot;</span>)
+lines = f.<span class="f">readlines</span>()
+data = []
+<span class="k">for</span> l <span class="k">in</span> lines[<span class="n">1</span>:]:
+    x = l.<span class="f">strip</span>().<span class="f">split</span>(<span class="s">&quot;,&quot;</span>)
+    data.<span class="f">append</span>([x[<span class="n">0</span>], <span class="f">float</span>(x[<span class="n">1</span>])*<span class="n">0.3</span> + <span class="f">float</span>(x[<span class="n">2</span>])*<span class="n">0.3</span> + <span class="f">float</span>(x[<span class="n">3</span>])*<span class="n">0.4</span>])
+total = <span class="n">0</span>
+<span class="k">for</span> d <span class="k">in</span> data:
+    total = total + d[<span class="n">1</span>]
+    <span class="k">if</span> d[<span class="n">1</span>] &gt;= <span class="n">80</span>:
+        <span class="f">print</span>(d[<span class="n">0</span>], d[<span class="n">1</span>], <span class="s">&quot;A&quot;</span>)
+    <span class="k">elif</span> d[<span class="n">1</span>] &gt;= <span class="n">70</span>:
+        <span class="f">print</span>(d[<span class="n">0</span>], d[<span class="n">1</span>], <span class="s">&quot;B&quot;</span>)
+    <span class="k">elif</span> d[<span class="n">1</span>] &gt;= <span class="n">60</span>:
+        <span class="f">print</span>(d[<span class="n">0</span>], d[<span class="n">1</span>], <span class="s">&quot;C&quot;</span>)
+    <span class="k">elif</span> d[<span class="n">1</span>] &gt;= <span class="n">50</span>:
+        <span class="f">print</span>(d[<span class="n">0</span>], d[<span class="n">1</span>], <span class="s">&quot;D&quot;</span>)
+    <span class="k">else</span>:
+        <span class="f">print</span>(d[<span class="n">0</span>], d[<span class="n">1</span>], <span class="s">&quot;F&quot;</span>)
+<span class="f">print</span>(<span class="s">&quot;average&quot;</span>, total/<span class="f">len</span>(data))
+count = <span class="n">0</span>
+<span class="k">for</span> d <span class="k">in</span> data:
+    <span class="k">if</span> d[<span class="n">1</span>] &gt;= <span class="n">80</span>:
+        count = count + <span class="n">1</span>
+<span class="f">print</span>(<span class="s">&quot;number of A&quot;</span>, count)</pre><div class="code-cap">code/ch01/grades_messy.py</div></div>
+      <div>
+        <div class="card"><h3>Read it like a reviewer</h3><p>What is <code>x[3]</code>? What is <code>d[1]</code>? Where would you change the weight of the final exam?</p></div>
+        <div class="card yellow mt fragment"><h3>It works</h3><p>It gives the right grades today. That is the minimum, not the goal.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Version B <span class="sub">The same report, split into small named pieces</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs"><span class="k">import</span> csv
+<span class="k">from</span> collections <span class="k">import</span> Counter
+<span class="k">from</span> statistics <span class="k">import</span> mean
+
+WEIGHTS = {<span class="s">&quot;homework&quot;</span>: <span class="n">0.3</span>, <span class="s">&quot;midterm&quot;</span>: <span class="n">0.3</span>, <span class="s">&quot;final&quot;</span>: <span class="n">0.4</span>}
+CUTOFFS = [(<span class="n">80</span>, <span class="s">&quot;A&quot;</span>), (<span class="n">70</span>, <span class="s">&quot;B&quot;</span>), (<span class="n">60</span>, <span class="s">&quot;C&quot;</span>), (<span class="n">50</span>, <span class="s">&quot;D&quot;</span>), (<span class="n">0</span>, <span class="s">&quot;F&quot;</span>)]
+
+<span class="k">def</span> <span class="f">read_scores</span>(path: str) -&gt; dict[str, float]:
+    <span class="k">with</span> <span class="f">open</span>(path, newline=<span class="s">&quot;&quot;</span>) <span class="k">as</span> f:
+        <span class="k">return</span> {row[<span class="s">&quot;name&quot;</span>]: <span class="f">weighted_total</span>(row) <span class="k">for</span> row <span class="k">in</span> csv.<span class="f">DictReader</span>(f)}
+
+<span class="k">def</span> <span class="f">weighted_total</span>(row: dict[str, str]) -&gt; float:
+    <span class="k">return</span> <span class="f">sum</span>(<span class="f">float</span>(row[part]) * w <span class="k">for</span> part, w <span class="k">in</span> WEIGHTS.<span class="f">items</span>())
+
+<span class="k">def</span> <span class="f">to_grade</span>(score: float) -&gt; str:
+    <span class="k">for</span> cutoff, grade <span class="k">in</span> CUTOFFS:
+        <span class="k">if</span> score &gt;= cutoff:
+            <span class="k">return</span> grade
+    <span class="k">raise</span> <span class="f">ValueError</span>(<span class="s">f&quot;score must be at least 0, got {score}&quot;</span>)
+
+<span class="k">def</span> <span class="f">report</span>(totals: dict[str, float]) -&gt; <span class="k">None</span>:
+    <span class="k">for</span> name, score <span class="k">in</span> totals.<span class="f">items</span>():
+        <span class="f">print</span>(<span class="s">f&quot;{name:&lt;6} {score:5.1f}  {to_grade(score)}&quot;</span>)
+    counts = <span class="f">Counter</span>(<span class="f">to_grade</span>(s) <span class="k">for</span> s <span class="k">in</span> totals.<span class="f">values</span>())
+    <span class="f">print</span>(<span class="s">f&quot;average {mean(totals.values()):.1f}&quot;</span>, <span class="f">dict</span>(<span class="f">sorted</span>(counts.<span class="f">items</span>())))
+
+<span class="f">report</span>(<span class="f">read_scores</span>(<span class="s">&quot;scores.csv&quot;</span>))</pre></div>
+      <div>
+        <div class="card"><h3>Read it like a reviewer</h3><p>Can you find the weights? The grade rules? The one place that prints?</p><p class="tiny mt"><code>code/ch01/grades_clean.py</code>, docstrings trimmed</p></div>
+        <div class="card blue mt fragment"><h3>Longer, not harder</h3><p>More lines, but each piece answers one question, and each has a name.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The change request <span class="sub">The faculty moves to Chula's 8-level scale: A ≥ 85, B+ ≥ 80, B ≥ 75, C+ ≥ 70, C ≥ 65, D+ ≥ 60, D ≥ 55, F</span></h2>
+  <div class="content">
+    <div class="diffcount">
+      <div class="card"><div class="code-title"><span class="pill red">Version A</span></div><div class="num">2 places</div>
+        <p>Rewrite the 10-line if/elif chain… <b>and</b> remember the copy of <code>&gt;= 80</code> in the counting loop further down.</p></div>
+      <div class="card good fragment" data-step="2"><div class="code-title"><span class="pill green">Version B</span></div><div class="num">1 line</div>
+        <p>Change <code>CUTOFFS</code>. Grades and counts both come from <code>to_grade</code>, so they cannot disagree.</p></div>
+    </div>
+    <div class="think mt fragment" data-step="1">
+      <div class="label"><i data-icon="chat"></i> PREDICT</div>
+      <p>A busy programmer updates Version A's if/elif chain but misses the second copy. What goes wrong?</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>What actually happens <span class="sub">Both programs after the change, run on the same six students</span></h2>
+  <div class="content">
+    <div class="cols stretch">
+      <div><div class="code-title"><span class="pill red">Version A</span> chain updated, copy forgotten</div><pre class="run-out" style="max-height:none">Ann 84.4 B+
+Ben 63.7 D+
+Chai 55.3 D
+Dao 92.0 A
+Earn 46.400000000000006 F
+Fah 72.6 C+
+average 69.06666666666668
+number of A 2</pre>
+        <div class="block alert mt fragment"><div class="block-title">A silent bug</div><div class="block-body small">Only Dao has an A, but the report says <b>number of A 2</b>. No error, no warning: just a wrong number in a report someone will trust.</div></div></div>
+      <div><div class="code-title"><span class="pill green">Version B</span> one line changed</div><pre class="run-out" style="max-height:none">Ann     84.4  B+
+Ben     63.7  D+
+Chai    55.3  D
+Dao     92.0  A
+Earn    46.4  F
+Fah     72.6  C+
+average 69.1 {&#x27;A&#x27;: 1, &#x27;B+&#x27;: 1, &#x27;C+&#x27;: 1, &#x27;D&#x27;: 1, &#x27;D+&#x27;: 1, &#x27;F&#x27;: 1}</pre>
+        <div class="block example mt fragment"><div class="block-title">One rule, one place</div><div class="block-body small">The rule lives in <code>CUTOFFS</code> only. Everything else asks <code>to_grade</code>.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>This course: one program, many styles <span class="sub">Each style answers "how do I organise code when it grows?"</span></h2>
+  <div class="content">
+    <div class="flow">
+      <div class="node white">Procedural<small>functions + data · W1</small></div><div class="arrow"></div>
+      <div class="node blue">Object-oriented<small>classes, PIE, patterns · W2–7</small></div><div class="arrow"></div>
+      <div class="node yellow">Event-driven<small>pygame, callbacks · W9, W13</small></div><div class="arrow"></div>
+      <div class="node green">Concurrent<small>threads, asyncio · W11–12</small></div>
+    </div>
+    <div class="cols c3 mt-lg">
+      <div class="card"><h3><i data-icon="bug"></i> Errors &amp; tests</h3><p>Exceptions and pytest (W3) so that changes don't break things silently.</p></div>
+      <div class="card"><h3><i data-icon="link"></i> APIs</h3><p>Designing your own and calling other people's (W10).</p></div>
+      <div class="card"><h3><i data-icon="gamepad"></i> The project</h3><p>A pygame game with one concurrency or API feature, defended with a class diagram (W15).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>By the end of today you can…</h2>
+  <div class="content">
+    <ol class="steps">
+      <li><span>explain why "it works" is not enough, using four qualities: correct, readable, changeable, testable;</span></li>
+      <li><span>predict what Python code does by tracing <b>names</b> and <b>objects</b> (aliasing, mutation, function calls);</span></li>
+      <li><span>read and write common list, dict and file patterns;</span></li>
+      <li><span>spot code smells and refactor a script into small functions, filling in a <b>Code Review Card</b>.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== PART 1 ============================== -->
+<section class="slide divider" data-title="What makes code good?">
+  <p class="tagline">Four questions every reviewer asks</p>
+</section>
+
+<section class="slide">
+  <h2>Four qualities, in order <span class="sub">Each one is a question you can actually check</span></h2>
+  <div class="content">
+    <div class="cols c4 stretch">
+      <div class="card fragment"><h3>1 · Correct</h3><p>Does it give the right answer, <b>including</b> at the edges (85.0, 0, an empty file)?</p></div>
+      <div class="card fragment"><h3>2 · Readable</h3><p>Can a classmate say what it does in one minute, without you explaining?</p></div>
+      <div class="card fragment"><h3>3 · Changeable</h3><p>How many places must change for one new rule? (A: 2, B: 1)</p></div>
+      <div class="card fragment"><h3>4 · Testable</h3><p>Can you check one piece on its own, with an <code>assert</code>, without running everything?</p></div>
+    </div>
+    <div class="quote mt-lg fragment">Programs must be written for people to read, and only incidentally for machines to execute.<cite>Abelson &amp; Sussman, <em>Structure and Interpretation of Computer Programs</em></cite></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The Code Review Card <span class="sub">How we will analyse every case study this semester</span></h2>
+  <div class="content">
+    <div class="review-card">
+      <div><h4>Smell</h4>The A cutoff <code>&gt;= 80</code> is written twice.</div>
+      <div class="fragment"><h4>Why it hurts</h4>A rule change needs two edits. Miss one and the report says "number of A 2" when only Dao has an A.</div>
+      <div class="fragment"><h4>Principle</h4><b>One source of truth</b> (DRY: don't repeat yourself) for every rule.</div>
+      <div class="fragment"><h4>Refactor</h4>Put the cutoffs in one table, <code>CUTOFFS</code>; get letters <b>and</b> counts from <code>to_grade</code>.</div>
+      <div class="fragment"><h4>Trade-off</h4>One more name to learn. Worth it as soon as a rule is used twice.</div>
+    </div>
+    <div class="block info mt fragment"><div class="block-title">Why a card?</div><div class="block-body">"This code is bad" is an opinion. A smell with a cost, a principle and a trade-off is an <b>argument</b>. Quizzes, the project feedback and your coding audit will ask for exactly this.</div></div>
+  </div>
+</section>
+
+<!-- ============================== PART 2 ============================== -->
+<section class="slide divider" data-title="Python through code reading">
+  <p class="tagline">Names, objects, and the patterns you will meet every week</p>
+</section>
+
+<section class="slide">
+  <h2>The one model you need: names refer to objects</h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card"><h3><code>=</code> binds a name</h3><p><code>b = a</code> makes <code>b</code> refer to the <b>same</b> object as <code>a</code>. Nothing is copied.</p></div>
+      <div class="card fragment"><h3>Mutate vs rebind</h3><p><code>b.append(3)</code> changes the object. <code>b = b + [3]</code> builds a new object and moves only <code>b</code>.</p></div>
+      <div class="card fragment"><h3><code>is</code> vs <code>==</code></h3><p><code>is</code>: the same object? <code>==</code>: equal values? Use <code>is</code> only for <code>None</code>.</p></div>
+    </div>
+    <div class="cols mt fragment">
+      <div class="card blue"><h3>Mutable</h3><p><code>list</code>, <code>dict</code>, <code>set</code>, your own objects: can change in place.</p></div>
+      <div class="card green"><h3>Immutable</h3><p><code>int</code>, <code>float</code>, <code>str</code>, <code>tuple</code>: every "change" makes a new object.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: aliasing <span class="sub">Predict each print, then step through</span></h2>
+  <div class="content top">
+    <div class="demo" data-demo="names" data-preset="alias"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: rebinding immutable objects</h2>
+  <div class="content top">
+    <div class="demo" data-demo="names" data-preset="rebind"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Live demo: passing a list to a function</h2>
+  <div class="content top">
+    <div class="demo" data-demo="names" data-preset="func"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Pitfall: the mutable default argument</h2>
+  <div class="content top">
+    <div class="demo" data-demo="names" data-preset="default"></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Patterns you will read every week: lists and dicts <span class="sub">Predict the three prints, then press ▶ Run</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs" data-run>scores = {<span class="s">&quot;Ann&quot;</span>: <span class="n">84.4</span>, <span class="s">&quot;Ben&quot;</span>: <span class="n">63.7</span>, <span class="s">&quot;Chai&quot;</span>: <span class="n">55.3</span>, <span class="s">&quot;Dao&quot;</span>: <span class="n">92.0</span>, <span class="s">&quot;Earn&quot;</span>: <span class="n">46.4</span>}
+
+passed = [name <span class="k">for</span> name, s <span class="k">in</span> scores.<span class="f">items</span>() <span class="k">if</span> s &gt;= <span class="n">50</span>]
+<span class="f">print</span>(passed)
+
+ranking = <span class="f">sorted</span>(scores, key=scores.get, reverse=<span class="k">True</span>)
+<span class="f">print</span>(ranking[:<span class="n">3</span>])
+
+counts = {}
+<span class="k">for</span> s <span class="k">in</span> scores.<span class="f">values</span>():
+    band = <span class="s">&quot;pass&quot;</span> <span class="k">if</span> s &gt;= <span class="n">50</span> <span class="k">else</span> <span class="s">&quot;fail&quot;</span>
+    counts[band] = counts.<span class="f">get</span>(band, <span class="n">0</span>) + <span class="n">1</span>
+<span class="f">print</span>(counts)</pre></div>
+      <div>
+        <div class="card"><h3>Comprehension</h3><p><code>[expr for x in items if cond]</code> builds a list in one line. Use it when it reads like a sentence.</p></div>
+        <div class="card mt"><h3>Sort by a key</h3><p><code>key=scores.get</code> passes a <b>function</b>; Python calls it on each name.</p></div>
+        <div class="card mt"><h3>Count with a dict</h3><p><code>d.get(k, 0) + 1</code>, or <code>collections.Counter</code> as in Version B.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Files: let <code>with</code> close them, let <code>csv</code> parse them</h2>
+  <div class="content top">
+    <pre class="code xs" data-run><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">import</span> csv
+
+<span class="f">Path</span>(<span class="s">&quot;scores.csv&quot;</span>).<span class="f">write_text</span>(<span class="s">&quot;name,homework,midterm,final\nAnn,90,78,85\nBen,70,65,58\n&quot;</span>)
+
+<span class="k">with</span> <span class="f">open</span>(<span class="s">&quot;scores.csv&quot;</span>, newline=<span class="s">&quot;&quot;</span>) <span class="k">as</span> f:     <span class="c"># closed for you, even after an error</span>
+    <span class="k">for</span> row <span class="k">in</span> csv.<span class="f">DictReader</span>(f):               <span class="c"># each row is a dict keyed by the header</span>
+        <span class="f">print</span>(row[<span class="s">&quot;name&quot;</span>], <span class="f">float</span>(row[<span class="s">&quot;final&quot;</span>]))</pre>
+    <div class="cols mt">
+      <div class="xline">Version A: <code>open(...)</code> without closing, then <code>split(",")</code> by hand. It breaks on a name like "Smith, J".</div>
+      <div class="cline">Version B: <code>with open(...)</code> closes the file even if an error happens; <code>csv.DictReader</code> gives rows keyed by column name.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Quick check: which line raises an error?</h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <div><pre class="code sm">a = [<span class="n">1</span>, <span class="n">2</span>]
+b = [<span class="n">1</span>, <span class="n">2</span>]
+<span class="f">print</span>(a == b, a <span class="k">is</span> b)    <span class="c"># (1)</span>
+list = [<span class="n">3</span>, <span class="n">1</span>, <span class="n">2</span>]         <span class="c"># (2)</span>
+<span class="f">print</span>(<span class="f">sorted</span>(list))      <span class="c"># (3)</span>
+<span class="f">print</span>(<span class="f">list</span>(<span class="s">&quot;abc&quot;</span>))       <span class="c"># (4)</span></pre></div>
+      <div class="poll">
+        <ol class="options">
+          <li><b>A</b>line (1)</li>
+          <li><b>B</b>line (2)</li>
+          <li><b>C</b>line (3)</li>
+          <li class="correct fragment"><b>D</b>line (4)</li>
+        </ol>
+        <p class="small muted mt fragment">(1) prints <code>True False</code>: equal values, different objects. (2) <b>shadows</b> the built-in <code>list</code>; (3) still works; (4) fails with <code>TypeError: 'list' object is not callable</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PART 3 ============================== -->
+<section class="slide divider" data-title="Case study: refactoring the grade report">
+  <p class="tagline">From Version A to Version B in four small, safe steps</p>
+</section>
+
+<section class="slide">
+  <h2>Spot the smells <span class="sub">A smell is not a bug: it is a sign that the code will be hard to change</span></h2>
+  <div class="content top">
+    <div class="demo smells" data-demo="smells"><pre class="code xxs"><span class="sm" data-smell="File never closed: no with">f = <span class="f">open</span>(<span class="s">&quot;scores.csv&quot;</span>)</span>
+lines = f.<span class="f">readlines</span>()
+data = []
+<span class="sm" data-smell="Vague names: l, x, d"><span class="k">for</span> l <span class="k">in</span> lines[<span class="n">1</span>:]:</span>
+<span class="sm" data-smell="Hand-made CSV parsing">    x = l.<span class="f">strip</span>().<span class="f">split</span>(<span class="s">&quot;,&quot;</span>)</span>
+<span class="sm" data-smell="Magic numbers and magic indexes">    data.<span class="f">append</span>([x[<span class="n">0</span>], <span class="f">float</span>(x[<span class="n">1</span>])*<span class="n">0.3</span> + <span class="f">float</span>(x[<span class="n">2</span>])*<span class="n">0.3</span> + <span class="f">float</span>(x[<span class="n">3</span>])*<span class="n">0.4</span>])</span>
+total = <span class="n">0</span>
+<span class="sm" data-smell="One long script: nothing to test or reuse"><span class="k">for</span> d <span class="k">in</span> data:</span>
+    total = total + d[<span class="n">1</span>]
+<span class="sm" data-smell="Grade rules hard-coded in if/elif">    <span class="k">if</span> d[<span class="n">1</span>] &gt;= <span class="n">80</span>:</span>
+<span class="sm" data-smell="Computing mixed with printing">        <span class="f">print</span>(d[<span class="n">0</span>], d[<span class="n">1</span>], <span class="s">&quot;A&quot;</span>)</span>
+    <span class="k">elif</span> d[<span class="n">1</span>] &gt;= <span class="n">70</span>:
+        <span class="f">print</span>(d[<span class="n">0</span>], d[<span class="n">1</span>], <span class="s">&quot;B&quot;</span>)
+    <span class="k">elif</span> d[<span class="n">1</span>] &gt;= <span class="n">60</span>:
+        <span class="f">print</span>(d[<span class="n">0</span>], d[<span class="n">1</span>], <span class="s">&quot;C&quot;</span>)
+    <span class="k">elif</span> d[<span class="n">1</span>] &gt;= <span class="n">50</span>:
+        <span class="f">print</span>(d[<span class="n">0</span>], d[<span class="n">1</span>], <span class="s">&quot;D&quot;</span>)
+    <span class="k">else</span>:
+        <span class="f">print</span>(d[<span class="n">0</span>], d[<span class="n">1</span>], <span class="s">&quot;F&quot;</span>)
+<span class="sm" data-smell="Raw float: 69.06666666666668"><span class="f">print</span>(<span class="s">&quot;average&quot;</span>, total/<span class="f">len</span>(data))</span>
+count = <span class="n">0</span>
+<span class="k">for</span> d <span class="k">in</span> data:
+<span class="sm" data-smell="Copy of the A rule (duplication)">    <span class="k">if</span> d[<span class="n">1</span>] &gt;= <span class="n">80</span>:</span>
+        count = count + <span class="n">1</span>
+<span class="f">print</span>(<span class="s">&quot;number of A&quot;</span>, count)</pre></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Step 1 · Name things <span class="sub">Replace magic numbers and indexes with names that say what they mean</span></h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <div><div class="code-title"><span class="pill red">Before</span></div><pre class="code sm">x = l.<span class="f">strip</span>().<span class="f">split</span>(<span class="s">&quot;,&quot;</span>)
+data.<span class="f">append</span>([x[<span class="n">0</span>], <span class="f">float</span>(x[<span class="n">1</span>])*<span class="n">0.3</span> + <span class="f">float</span>(x[<span class="n">2</span>])*<span class="n">0.3</span>
+             + <span class="f">float</span>(x[<span class="n">3</span>])*<span class="n">0.4</span>])
+...
+<span class="k">if</span> d[<span class="n">1</span>] &gt;= <span class="n">80</span>:
+    <span class="f">print</span>(d[<span class="n">0</span>], d[<span class="n">1</span>], <span class="s">&quot;A&quot;</span>)</pre></div>
+      <div><div class="code-title"><span class="pill green">After</span></div><pre class="code xs">WEIGHTS = {<span class="s">&quot;homework&quot;</span>: <span class="n">0.3</span>, <span class="s">&quot;midterm&quot;</span>: <span class="n">0.3</span>, <span class="s">&quot;final&quot;</span>: <span class="n">0.4</span>}
+CUTOFFS = [(<span class="n">80</span>, <span class="s">&quot;A&quot;</span>), (<span class="n">70</span>, <span class="s">&quot;B&quot;</span>), (<span class="n">60</span>, <span class="s">&quot;C&quot;</span>), (<span class="n">50</span>, <span class="s">&quot;D&quot;</span>), (<span class="n">0</span>, <span class="s">&quot;F&quot;</span>)]
+...
+total = <span class="f">sum</span>(<span class="f">float</span>(row[part]) * w <span class="k">for</span> part, w <span class="k">in</span> WEIGHTS.<span class="f">items</span>())
+...
+<span class="k">for</span> name, score <span class="k">in</span> totals.<span class="f">items</span>():
+    ...</pre></div>
+    </div>
+    <div class="block info mt fragment"><div class="block-title">Rule of thumb</div><div class="block-body">If you need a comment to explain a number, give the number a name instead. <code>WEIGHTS["final"]</code> needs no comment; <code>0.4</code> does.</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Step 2 · One function, one job <span class="sub">Each function answers one question, and only one function prints</span></h2>
+  <div class="content">
+    <table class="dt full compare">
+      <tr><th>Function</th><th>In → out</th><th>Its one job</th><th>Test it with</th></tr>
+      <tr><td><code>read_scores(path)</code></td><td>file → dict</td><td>turn CSV rows into totals</td><td>a 2-line temp file</td></tr>
+      <tr class="fragment"><td><code>weighted_total(row)</code></td><td>row → float</td><td>combine the components</td><td><code>assert weighted_total(row) == 84.4</code></td></tr>
+      <tr class="fragment"><td><code>to_grade(score)</code></td><td>float → str</td><td>apply the grade rules</td><td><code>assert to_grade(85) == "A"</code></td></tr>
+      <tr class="fragment"><td><code>report(totals)</code></td><td>dict → printed lines</td><td>format and print</td><td>look at it (it's the only I/O)</td></tr>
+    </table>
+    <div class="cols mt fragment">
+      <div class="xline">Computing and printing in one loop: to check a grade you must read the printout.</div>
+      <div class="cline">Functions that <b>return</b> values can be checked with <code>assert</code>, which is how Lab 1 is graded.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Step 3 · Rules as data <span class="sub">The change request becomes a one-line edit; the asserts check the edges</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs" data-run>CUTOFFS = [(<span class="n">85</span>, <span class="s">&quot;A&quot;</span>), (<span class="n">80</span>, <span class="s">&quot;B+&quot;</span>), (<span class="n">75</span>, <span class="s">&quot;B&quot;</span>), (<span class="n">70</span>, <span class="s">&quot;C+&quot;</span>),
+           (<span class="n">65</span>, <span class="s">&quot;C&quot;</span>), (<span class="n">60</span>, <span class="s">&quot;D+&quot;</span>), (<span class="n">55</span>, <span class="s">&quot;D&quot;</span>), (<span class="n">0</span>, <span class="s">&quot;F&quot;</span>)]
+
+<span class="k">def</span> <span class="f">to_grade</span>(score: float) -&gt; str:
+    <span class="k">for</span> cutoff, grade <span class="k">in</span> CUTOFFS:
+        <span class="k">if</span> score &gt;= cutoff:
+            <span class="k">return</span> grade
+    <span class="k">raise</span> <span class="f">ValueError</span>(<span class="s">f&quot;score must be at least 0, got {score}&quot;</span>)
+
+<span class="k">assert</span> <span class="f">to_grade</span>(<span class="n">92.0</span>) == <span class="s">&quot;A&quot;</span>
+<span class="k">assert</span> <span class="f">to_grade</span>(<span class="n">84.4</span>) == <span class="s">&quot;B+&quot;</span>
+<span class="k">assert</span> <span class="f">to_grade</span>(<span class="n">85</span>) == <span class="s">&quot;A&quot;</span>        <span class="c"># boundaries are where bugs live</span>
+<span class="f">print</span>(<span class="f">to_grade</span>(<span class="n">46.4</span>), <span class="s">&quot;- all checks passed&quot;</span>)
+<span class="f">to_grade</span>(-<span class="n">1</span>)</pre></div>
+      <div>
+        <div class="card"><h3>Why a table?</h3><p>The loop never changes; only the data does. New rules don't touch tested logic (the <b>open/closed</b> idea, Ch5).</p></div>
+        <div class="card yellow mt fragment"><h3>Run it</h3><p>Three asserts pass, then <code>to_grade(-1)</code> raises a <code>ValueError</code> with a clear message, instead of silently returning nothing.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Step 4 · Polish, then let a tool check <span class="sub">Docstrings, type hints, f-strings, and a linter</span></h2>
+  <div class="content">
+    <div class="cols" style="align-items:start">
+      <div>
+        <ul class="clean small">
+          <li><b>f-strings</b>: <code>f"{score:5.1f}"</code> prints <code>46.4</code>, not <code>46.400000000000006</code>.</li>
+          <li><b>Type hints</b>: <code>to_grade(score: float) -&gt; str</code> documents the contract; editors check it.</li>
+          <li><b>Docstrings</b>: one sentence on <em>what</em>, not <em>how</em>.</li>
+          <li><b>ruff</b>: a linter that finds smells for you. Install the VS Code extension.</li>
+        </ul>
+      </div>
+      <div><pre class="code xs">$ ruff check grades_messy.py
+SIM115 Use a context manager for opening files
+ --&gt; grades_messy.py:2:5
+E741 Ambiguous variable name: `l`
+ --&gt; grades_messy.py:5:5
+Found 2 errors.
+
+$ ruff check grades_clean.py
+All checks passed!</pre><div class="code-cap">real output, ruff 0.17 with rules E, F, W, SIM</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>The case study on one card</h2>
+  <div class="content">
+    <div class="review-card">
+      <div><h4>Smell</h4>Magic numbers and indexes; a rule written twice; vague names; computing mixed with printing; a file never closed.</div>
+      <div><h4>Why it hurts</h4>A one-rule change touched 2 places and produced a silent wrong count. Nothing could be tested on its own.</div>
+      <div><h4>Principle</h4>Name things. One function, one job. One source of truth for each rule. Keep I/O at the edges.</div>
+      <div><h4>Refactor</h4><code>WEIGHTS</code>, <code>CUTOFFS</code>; <code>read_scores</code>, <code>weighted_total</code>, <code>to_grade</code>, <code>report</code>; <code>with</code> + <code>csv</code>; f-strings.</div>
+      <div><h4>Trade-off</h4>42 lines instead of 25, and more ideas to know. For a throw-away script, A is fine.</div>
+    </div>
+    <div class="cols mt fragment">
+      <div class="card yellow"><h3>When A is fine</h3><p>You run it once, nobody else reads it, no rule will change.</p></div>
+      <div class="card green"><h3>When B pays</h3><p>Someone will change it, reuse it, test it or grade it, which is every program in this course.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CLOSE ============================== -->
+<section class="slide">
+  <h2>Learning check</h2>
+  <div class="content">
+    <div class="cols c3 stretch">
+      <div class="card"><h3>(a)</h3><p>After <code>x = [0]; y = x; y += [1]</code>, what is <code>x</code>?</p>
+        <p class="answer fragment" data-step="2"><code>[0, 1]</code>: <code>+=</code> on a list mutates it in place, and <code>x</code>, <code>y</code> share it. (On a string, <code>+=</code> would rebind.)</p></div>
+      <div class="card"><h3>(b)</h3><p>A function computes a total and prints it, returning nothing. Why is that hard to test?</p>
+        <p class="answer fragment" data-step="2">There is no value to <code>assert</code> on. Return the total; print it somewhere else.</p></div>
+      <div class="card"><h3>(c)</h3><p>Homework drops to 0.2 and a project worth 0.1 is added. What changes in Version B?</p>
+        <p class="answer fragment" data-step="2">Only <code>WEIGHTS</code> (and the CSV gets a project column). In A: the long formula and its indexes.</p></div>
+    </div>
+    <div class="mt fragment" data-step="1"><span class="timer" data-minutes="3"></span></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Key takeaways</h2>
+  <div class="content">
+    <ol class="steps done">
+      <li class="fragment">"It works" is the minimum. Aim for correct, readable, changeable and testable.</li>
+      <li class="fragment">Names refer to objects: mutation is shared, rebinding is not.</li>
+      <li class="fragment">Name things, give each function one job, keep each rule in one place.</li>
+      <li class="fragment">Argue with a Code Review Card: smell, cost, principle, refactor, trade-off.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Lab 1: refactor the messy script into functions <span class="sub">About 90 minutes, at your own pace, graded by the course grader</span></h2>
+  <div class="content top">
+    <div class="cols wide-right" style="align-items:start">
+      <div>
+        <ol class="clean small">
+          <li>Open <b>Lab 1</b> on the grader and read the given messy script.</li>
+          <li>Write each function in its <b>solution cell</b> (replace <code>raise NotImplementedError()</code>).</li>
+          <li>Run the <b>test cell</b> below it. Visible asserts must pass; <b>hidden tests</b> run when you submit.</li>
+          <li>Keep the exact function names and parameters. Don't edit locked cells.</li>
+        </ol>
+      </div>
+      <table class="dt full">
+        <tr><th>Q</th><th>Function</th><th>Practises</th></tr>
+        <tr><td>Q1</td><td><code>weighted_total(homework, midterm, final)</code></td><td>arithmetic, naming</td></tr>
+        <tr><td>Q2</td><td><code>to_grade(score)</code></td><td>rules as data (8-level scale)</td></tr>
+        <tr><td>Q3</td><td><code>read_scores(path)</code></td><td>files, <code>csv</code>, dict</td></tr>
+        <tr><td>Q4</td><td><code>grade_counts(totals)</code></td><td>counting with a dict</td></tr>
+        <tr><td>Q5</td><td><code>top_students(totals, n)</code></td><td>sorting with a key</td></tr>
+        <tr><td>Q6</td><td><code>report_lines(path)</code></td><td>combining Q1–Q5</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Next week: from procedures to objects</h2>
+  <div class="content">
+    <div class="cols">
+      <div class="think"><div class="label"><i data-icon="chat"></i> TAKE HOME</div>
+        <p>Our functions pass <code>totals</code> from one to the next. What happens when there are ten functions and five shared variables?</p>
+        <div class="hint">Next week's procedural CU Bank shows the limit, and classes fix it.</div></div>
+      <div class="card"><h3><i data-icon="code"></i> Code from today</h3><p><code>code/ch01/</code>: <code>grades_messy.py</code>, <code>grades_clean.py</code>, <code>grades_messy_changed.py</code>, <code>scores.csv</code>. Run them, change <code>CUTOFFS</code>, break things.</p></div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/demos-oop.js"></script>
+<script src="assets/js/slides.js"></script>
+</body>
+</html>
