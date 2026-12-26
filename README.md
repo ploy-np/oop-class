@@ -52,6 +52,7 @@ tools/.venv312/            (git-ignored) Python 3.12 with httpx + pytest for the
 code/ch10/recorded/        one real run of poke_async.py against PokéAPI, quoted on a slide (the build stays offline)
 code/ch08/recorded/        last good outputs of the Ch8 web scripts, used when the build is offline
 labs/source/               nbgrader-style lab notebooks WITH SOLUTIONS and hidden tests: git-ignored, never published
+tools/split_notes.py             moves speaker notes into the private speaker-notes/ folder
 make-pdf.sh                rebuilds the PDFs with headless Chrome
 ```
 
@@ -63,7 +64,7 @@ Open a chapter and press **F** for fullscreen.
 | → or Space | next step |
 | ← | previous step |
 | O | overview of all slides |
-| N | speaker notes (timing per part, demo scripts, answers) |
+| N | speaker notes (only in the teacher's local copy, see below) |
 | P | print or save as PDF |
 | H | back to the course homepage |
 
@@ -116,8 +117,16 @@ These are the same as in applied-dl-class: `cols`, `card`, `block` (`alert`, `ex
 
 In the PDF every step is shown, the steppers jump to their last step, and the smell spotter shows all labels.
 
+## Speaker notes are private
+The notes are not in the public slides. They live in `speaker-notes/<deck>.js`, which git ignores, so they never reach GitHub or the class site. **N** works only when you open a deck from the folder on the teacher's computer; on the public site there are no notes and no notes button.
+
+- **Change a note:** edit `speaker-notes/<deck>.js`. The key (`n012`) matches `data-note="n012"` on the slide.
+- **Add notes to a new slide:** write `<aside class="notes">…</aside>` in the slide, then run `python3 tools/split_notes.py` before committing. It moves the note to the private file.
+- **Never** use `git add -f` on `speaker-notes/`. A pre-commit hook on the teacher's computer blocks notes from being committed. A new clone does not have the hook or the notes.
+- Git does not back the notes up. The only copies are on the teacher's computer and wherever odrive syncs them.
+
 ## Add a chapter
-1. Copy `tools/build_ch01.py` to `tools/build_chNN.py`, or start from `ch01-methodology.html`.
+1. The `tools/build_chNN.py` scripts contain the speaker notes, so they are git-ignored too and exist only on the teacher's computer. They call `split_notes.py` after writing a deck, and the previous notes file is kept as `.js.bak`. Edit the notes of a built chapter in its build script, not in `speaker-notes/`. Copy `tools/build_ch01.py` to `tools/build_chNN.py`, or start from `ch01-methodology.html`.
 2. Change the `<title>`, `data-footer` and `data-pdf`.
 3. Follow `../course-outline.md` for the content and the minute budget. A chapter is at most 2.5 h, or 1.5 h in a lab week. Write `~N min` in each slide's notes and the timing plan on the title slide.
 4. Put the runnable scripts in `code/chNN/` and **run them**. Paste their real output into the slides.

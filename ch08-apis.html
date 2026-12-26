@@ -14,7 +14,7 @@
 <div class="stage">
 
 <!-- ============================== TITLE ============================== -->
-<section class="slide title-slide">
+<section class="slide title-slide" data-note="n001">
   <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
   <div class="title-block">
     <div class="kicker">2147330 Programming Methodology · Chapter 8 · Week 10</div>
@@ -26,7 +26,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n002">
   <h2>By the end of today you can…</h2>
   <div class="content">
     <ol class="steps">
@@ -40,7 +40,7 @@
 </section>
 
 <!-- ============================== HOOK ============================== -->
-<section class="slide">
+<section class="slide" data-note="n003">
   <h2>Two ways to put text on the screen <span class="sub">Both work. Which call can you read without the docs?</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
@@ -66,7 +66,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n004">
   <h2>What is an API? <span class="sub"><b>A</b>pplication <b>P</b>rogramming <b>I</b>nterface: what a piece of software promises to the code that uses it</span></h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -79,11 +79,11 @@
 </section>
 
 <!-- ============================== PART 1 ============================== -->
-<section class="slide divider" data-title="Designing a library API">
+<section class="slide divider" data-title="Designing a library API" data-note="n005">
   <p class="tagline">Code is read more often than it is written, and an API is called more often than it is changed</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n006">
   <h2>Consistency: learn one widget, know them all <span class="sub">pygwidgets 1.1.2, checked on the installed library</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)">
@@ -111,7 +111,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n007">
   <h2>Arguments: few required, the rest named <span class="sub">The <code>*</code> makes every parameter after it keyword-only</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)">
@@ -141,7 +141,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n008">
   <h2>Names <span class="sub">A name is the documentation people read at the moment they call it</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)">
@@ -167,7 +167,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n009">
   <h2>Errors are part of the contract <span class="sub">Three ways to say "no such account". Only one is honest</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -251,7 +251,7 @@ def find_v3(number):
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n010">
   <h2>Versions and deprecation <span class="sub">Change the inside freely; change the outside slowly, and warn first</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
@@ -299,7 +299,7 @@ s.<span class="f">add</span>(<span class="n">10</span>)
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n011">
   <h2>A Pythonic API: magic methods <span class="sub">Python turns syntax into method calls; define the method, and your class joins in</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
@@ -324,7 +324,7 @@ s.<span class="f">add</span>(<span class="n">10</span>)
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n012">
   <h2>Vector: arithmetic that reads like maths <span class="sub">The type of <code>pygame.Vector2</code>, written by us</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -416,7 +416,7 @@ x, y = pos
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n013">
   <h2>Fraction: an exact number <span class="sub">Always in lowest terms, so <code>==</code> and <code>hash</code> are easy</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -527,7 +527,7 @@ class Fraction:
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n014">
   <h2>Library design, on one card</h2>
   <div class="content">
     <div class="review-card">
@@ -542,11 +542,11 @@ class Fraction:
 </section>
 
 <!-- ============================== PART 2 ============================== -->
-<section class="slide divider" data-title="Web APIs">
+<section class="slide divider" data-title="Web APIs" data-note="n015">
   <p class="tagline">A function call that travels over the network: HTTP, REST and JSON</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n016">
   <h2>A request and its response <span class="sub">HTTP is text: a request goes out, a response comes back</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -585,7 +585,7 @@ Content-Length: 157
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n017">
   <h2>Methods and status codes</h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)">
@@ -612,7 +612,7 @@ Content-Length: 157
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n018">
   <h2>REST: resources with addresses <span class="sub">Nouns in the URL, verbs in the method; JSON in the body</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -640,14 +640,14 @@ Content-Length: 157
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n019">
   <h2>Live demo: request/response inspector</h2>
   <div class="content top">
     <div class="demo" data-demo="http" data-start="page1"><script type="application/json">{"recorded": "2026-12-13", "exchanges": [{"key": "one", "label": "GET one Pokémon", "note": "A <b>resource<\/b> by its name: <code>/pokemon/pikachu<\/code>. 200 OK, and the body is JSON: a dict of 21 keys, trimmed here.", "method": "GET", "url": "https://pokeapi.co/api/v2/pokemon/pikachu", "host": "pokeapi.co", "path": "/api/v2/pokemon/pikachu", "query": [], "reqHeaders": [["Host", "pokeapi.co"], ["User-Agent", "2147330-course-demo"], ["Accept", "application/json"]], "status": 200, "reason": "OK", "ms": 70, "resHeaders": [["Content-Type", "application/json; charset=utf-8"], ["Content-Length", "8777"], ["Cache-Control", "public, max-age=86400, s-maxage=86400"]], "body": "{\n  \"id\": 25,\n  \"name\": \"pikachu\",\n  \"height\": 4,\n  \"weight\": 60,\n  \"types\": [\n    {\n      \"slot\": 1,\n      \"type\": { \"name\": \"electric\", \"url\": \"https://pokeapi.co/api/v2/type/13/\" }\n    }\n  ],\n  \"…\": \"16 more keys\"\n}"}, {"key": "missing", "label": "GET a typo", "note": "No such resource: <b>404 Not Found<\/b>. The server still answered; it is the request that was wrong (4xx = your fault).", "method": "GET", "url": "https://pokeapi.co/api/v2/pokemon/pikachuu", "host": "pokeapi.co", "path": "/api/v2/pokemon/pikachuu", "query": [], "reqHeaders": [["Host", "pokeapi.co"], ["User-Agent", "2147330-course-demo"], ["Accept", "application/json"]], "status": 404, "reason": "Not Found", "ms": 47, "resHeaders": [["Content-Type", "application/json; charset=utf-8"], ["Content-Length", "36"], ["Cache-Control", "public, max-age=432000, s-maxage=432000"]], "body": "{ \"status\": 404, \"message\": \"Not Found\" }"}, {"key": "page1", "label": "GET a list, page 1", "note": "A collection. <b>Query parameters<\/b> after <code>?<\/code> choose the page; the body says how many there are and gives the <code>next<\/code> URL.", "method": "GET", "url": "https://pokeapi.co/api/v2/pokemon?limit=3&offset=0", "host": "pokeapi.co", "path": "/api/v2/pokemon", "query": [["limit", "3"], ["offset", "0"]], "reqHeaders": [["Host", "pokeapi.co"], ["User-Agent", "2147330-course-demo"], ["Accept", "application/json"]], "status": 200, "reason": "OK", "ms": 52, "resHeaders": [["Content-Type", "application/json; charset=utf-8"], ["Content-Length", "157"], ["Cache-Control", "public, max-age=86400, s-maxage=86400"]], "body": "{\n  \"count\": 1351,\n  \"next\": \"https://pokeapi.co/api/v2/pokemon?offset=3&limit=3\",\n  \"previous\": null,\n  \"results\": [\n    { \"name\": \"bulbasaur\", \"url\": \"https://pokeapi.co/api/v2/pokemon/1/\" },\n    { \"name\": \"ivysaur\", \"url\": \"https://pokeapi.co/api/v2/pokemon/2/\" },\n    { \"name\": \"venusaur\", \"url\": \"https://pokeapi.co/api/v2/pokemon/3/\" }\n  ]\n}"}, {"key": "page2", "label": "GET the next page", "note": "Exactly the <code>next<\/code> URL from page 1. <code>previous<\/code> is no longer <code>null<\/code>.", "method": "GET", "url": "https://pokeapi.co/api/v2/pokemon?offset=3&limit=3", "host": "pokeapi.co", "path": "/api/v2/pokemon", "query": [["offset", "3"], ["limit", "3"]], "reqHeaders": [["Host", "pokeapi.co"], ["User-Agent", "2147330-course-demo"], ["Accept", "application/json"]], "status": 200, "reason": "OK", "ms": 52, "resHeaders": [["Content-Type", "application/json; charset=utf-8"], ["Cache-Control", "public, max-age=86400, s-maxage=86400"]], "body": "{\n  \"count\": 1351,\n  \"next\": \"https://pokeapi.co/api/v2/pokemon?offset=6&limit=3\",\n  \"previous\": \"https://pokeapi.co/api/v2/pokemon?offset=0&limit=3\",\n  \"results\": [\n    { \"name\": \"charmander\", \"url\": \"https://pokeapi.co/api/v2/pokemon/4/\" },\n    { \"name\": \"charmeleon\", \"url\": \"https://pokeapi.co/api/v2/pokemon/5/\" },\n    { \"name\": \"charizard\", \"url\": \"https://pokeapi.co/api/v2/pokemon/6/\" }\n  ]\n}"}, {"key": "weather", "label": "GET weather (params)", "note": "Another API, the same shape. Open-Meteo also sends its <b>rate limit<\/b> in headers: 600 calls a minute.", "method": "GET", "url": "https://api.open-meteo.com/v1/forecast?latitude=13.74&longitude=100.53&current=temperature_2m%2Cwind_speed_10m", "host": "api.open-meteo.com", "path": "/v1/forecast", "query": [["latitude", "13.74"], ["longitude", "100.53"], ["current", "temperature_2m,wind_speed_10m"]], "reqHeaders": [["Host", "api.open-meteo.com"], ["User-Agent", "2147330-course-demo"], ["Accept", "application/json"]], "status": 200, "reason": "OK", "ms": 955, "resHeaders": [["Content-Type", "application/json; charset=utf-8"], ["X-RateLimit-Limit", "600.0"], ["X-RateLimit-Remaining", "594.0"], ["X-RateLimit-Window", "60"]], "body": "{\n  \"latitude\": 13.743409,\n  \"longitude\": 100.495865,\n  \"current_units\": {\n    \"time\": \"iso8601\",\n    \"interval\": \"seconds\",\n    \"temperature_2m\": \"°C\",\n    \"wind_speed_10m\": \"km/h\"\n  },\n  \"current\": {\n    \"time\": \"2026-12-12T17:00\",\n    \"interval\": 900,\n    \"temperature_2m\": 28.6,\n    \"wind_speed_10m\": 3.8\n  },\n  \"…\": \"5 more keys\"\n}"}, {"key": "bad", "label": "GET weather, latitude 200", "note": "<b>400 Bad Request<\/b>: the parameters are invalid. A good API explains why, in JSON.", "method": "GET", "url": "https://api.open-meteo.com/v1/forecast?latitude=200&longitude=100.53&current=temperature_2m", "host": "api.open-meteo.com", "path": "/v1/forecast", "query": [["latitude", "200"], ["longitude", "100.53"], ["current", "temperature_2m"]], "reqHeaders": [["Host", "api.open-meteo.com"], ["User-Agent", "2147330-course-demo"], ["Accept", "application/json"]], "status": 400, "reason": "Bad Request", "ms": 835, "resHeaders": [["Content-Type", "application/json; charset=utf-8"], ["Content-Length", "87"], ["X-RateLimit-Limit", "600.0"], ["X-RateLimit-Remaining", "593.0"], ["X-RateLimit-Window", "60"]], "body": "{\n  \"error\": true,\n  \"reason\": \"Latitude must be in range of -90 to 90°. Given: 200.0.\"\n}"}]}</script></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n020">
   <h2>Pagination: one page at a time <span class="sub">PokéAPI has 1351 Pokémon. It won't send them in one response</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -679,11 +679,11 @@ page 3 of 1351: [&#x27;blastoise&#x27;, &#x27;caterpie&#x27;, &#x27;metapod&#x27
 </section>
 
 <!-- ============================== PART 3 ============================== -->
-<section class="slide divider" data-title="Calling web APIs with requests">
+<section class="slide divider" data-title="Calling web APIs with requests" data-note="n021">
   <p class="tagline">The network is slow, sometimes down, and shared with everyone else</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n022">
   <h2>Your first request <span class="sub"><code>pip install requests</code></span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
@@ -712,7 +712,7 @@ pikachu 4 60
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n023">
   <h2>Query parameters: let requests build the URL</h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
@@ -739,7 +739,7 @@ t, wind = now[<span class="s">&quot;temperature_2m&quot;</span>], now[<span clas
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n024">
   <h2>When the network fails <span class="sub">Three different failures, three different exceptions</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
@@ -781,7 +781,7 @@ all are RequestException: True</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n025">
   <h2>Retry, with exponential backoff <span class="sub">Wait 0.5 s, 1 s, 2 s… and only when trying again can help</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
@@ -883,7 +883,7 @@ nap = waited.append        <span class="c"># a fake sleep: no waiting</span>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n026">
   <h2>Rate limits and good manners</h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -905,7 +905,7 @@ X-RateLimit-Window: 60</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n027">
   <h2>Keep keys out of git <span class="sub">PokéAPI and Open-Meteo need no key; most APIs do</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
@@ -938,11 +938,11 @@ key loaded: sk-d… 18 characters</pre>
 </section>
 
 <!-- ============================== PART 4 ============================== -->
-<section class="slide divider" data-title="Wrapping: the Adapter">
+<section class="slide divider" data-title="Wrapping: the Adapter" data-note="n028">
   <p class="tagline">Your game asks for a Pokémon, not for a URL</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n029">
   <h2>Before wrapping: the API leaks everywhere <span class="sub">Three files of one game. Find the smells</span></h2>
   <div class="content top">
     <div class="demo smells" data-demo="smells"><pre class="code xxs"><span class="k">def</span> <span class="f">spawn_enemy</span>(name):                         <span class="c"># in enemies.py</span>
@@ -970,7 +970,7 @@ pikachu: 4 m tall
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n030">
   <h2>PokeClient: what the game sees <span class="sub">A dataclass out, our own exceptions, an injected session</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)">
@@ -1016,7 +1016,7 @@ pikachu: 4 m tall
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n031">
   <h2>Inside: the one place that knows PokéAPI <span class="sub">URLs, status codes, JSON layout and units, all here</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
@@ -1051,7 +1051,7 @@ PokeError: cannot reach PokéAPI: ConnectTimeout | caused by ConnectTimeout</pre
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n032">
   <h2>The Adapter, as a class diagram</h2>
   <div class="content">
     <div class="cols" style="align-items:center;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)">
@@ -1064,7 +1064,7 @@ PokeError: cannot reach PokéAPI: ConnectTimeout | caused by ConnectTimeout</pre
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n033">
   <h2>Test it without the network <span class="sub">A fake session: fast, always the same, and it can fail on demand</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -1200,11 +1200,11 @@ client = <span class="f">PokeClient</span>(session)          <span class="c"># a
 </section>
 
 <!-- ============================== PART 5 ============================== -->
-<section class="slide divider" data-title="Case study: requests vs urllib">
+<section class="slide divider" data-title="Case study: requests vs urllib" data-note="n034">
   <p class="tagline">Same job, same answers. Why is one so much nicer to use?</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n035">
   <h2>The same function, twice <span class="sub">Bangkok's temperature; a <code>ValueError</code> with the API's reason for bad coordinates</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.5fr) minmax(0,.5fr)">
@@ -1236,7 +1236,7 @@ ValueError: Latitude must be in range of -90 to 90°. Given: 200.0.</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n036">
   <h2>Where the difference comes from</h2>
   <div class="content top">
     <table class="dt full compare">
@@ -1251,7 +1251,7 @@ ValueError: Latitude must be in range of -90 to 90°. Given: 200.0.</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n037">
   <h2>requests vs urllib, on one card</h2>
   <div class="content">
     <div class="review-card">
@@ -1266,7 +1266,7 @@ ValueError: Latitude must be in range of -90 to 90°. Given: 200.0.</pre>
 </section>
 
 <!-- ============================== CLOSE ============================== -->
-<section class="slide">
+<section class="slide" data-note="n038">
   <h2>Learning check</h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -1281,7 +1281,7 @@ ValueError: Latitude must be in range of -90 to 90°. Given: 200.0.</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n039">
   <h2>Key takeaways</h2>
   <div class="content">
     <ol class="steps done">
@@ -1294,7 +1294,7 @@ ValueError: Latitude must be in range of -90 to 90°. Given: 200.0.</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n040">
   <h2>Your project: an API feature? <span class="sub">The same Adapter for weather</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
@@ -1316,7 +1316,7 @@ ValueError: Latitude must be in range of -90 to 90°. Given: 200.0.</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n041">
   <h2>Next: Concurrency I</h2>
   <div class="content">
     <div class="cols">

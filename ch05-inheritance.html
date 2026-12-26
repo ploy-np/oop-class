@@ -14,7 +14,7 @@
 <div class="stage">
 
 <!-- ============================== TITLE ============================== -->
-<section class="slide title-slide">
+<section class="slide title-slide" data-note="n001">
   <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
   <div class="title-block">
     <div class="kicker">2147330 Programming Methodology · Chapter 5 · Week 6</div>
@@ -27,7 +27,7 @@
 </section>
 
 <!-- ============================== HOOK ============================== -->
-<section class="slide">
+<section class="slide" data-note="n002">
   <h2>Two programs, one table <span class="sub">Both print the area and perimeter of three shapes</span></h2>
   <div class="content">
     <div class="cols stretch">
@@ -46,7 +46,7 @@ square 2       area   4.00  perimeter   8.00</pre></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n003">
   <h2>Version A <span class="sub">Every function asks the same question: "what kind of shape is this?"</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -88,7 +88,7 @@ shapes = [
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n004">
   <h2>Version B <span class="sub">Each class knows its own area, perimeter and label</span></h2>
   <div class="content top">
     <div class="cols c3" style="align-items:start">
@@ -136,7 +136,7 @@ shapes = [
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n005">
   <h2>The change request: add triangles <span class="sub">Three sides a, b, c; area by Heron's formula</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -174,7 +174,7 @@ shapes = [
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n006">
   <h2>What actually happens <span class="sub">Both programs after the change, run on four shapes</span></h2>
   <div class="content">
     <div class="cols stretch">
@@ -195,7 +195,7 @@ tri 3-4-5      area   6.00  perimeter  12.00</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n007">
   <h2>By the end of today you can…</h2>
   <div class="content">
     <ol class="steps">
@@ -210,11 +210,11 @@ tri 3-4-5      area   6.00  perimeter  12.00</pre>
 </section>
 
 <!-- ============================== PART 1 ============================== -->
-<section class="slide divider" data-title="Polymorphism: one call, many behaviours">
+<section class="slide divider" data-title="Polymorphism: one call, many behaviours" data-note="n008">
   <p class="tagline">The caller sends the message; the object decides what it means</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n009">
   <h2>Polymorphism in one sentence <span class="sub">"Many shapes": the same call does the right thing for each object</span></h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -226,7 +226,7 @@ tri 3-4-5      area   6.00  perimeter  12.00</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n010">
   <h2>Pets, and a robot <span class="sub">Kalb's classic example, plus one guest that is not a pet</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -261,14 +261,14 @@ tri 3-4-5      area   6.00  perimeter  12.00</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n011">
   <h2>Live demo: which method runs? <span class="sub">Python starts the search at <code>type(thing)</code></span></h2>
   <div class="content top">
     <div class="demo" data-demo="dispatch" data-preset="pets"></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n012">
   <h2>You use polymorphism every day <span class="sub">Built-in operations already ask the object what to do</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -286,7 +286,7 @@ tri 3-4-5      area   6.00  perimeter  12.00</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n013">
   <h2>Refactoring: replace a conditional with polymorphism</h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -314,7 +314,7 @@ total = <span class="f">sum</span>(s.<span class="f">area</span>() <span class="
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n014">
   <h2>Where did the <code>if</code> go? <span class="sub">It moves to the one place where data becomes objects</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -336,7 +336,7 @@ shapes = [<span class="f">make_shape</span>(row) <span class="k">for</span> row 
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n015">
   <h2>Quick check: what does polymorphism make harder?</h2>
   <div class="content">
     <div class="cols" style="align-items:start">
@@ -354,7 +354,7 @@ shapes = [<span class="f">make_shape</span>(row) <span class="k">for</span> row 
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n016">
   <h2>The hook on one card</h2>
   <div class="content">
     <div class="review-card">
@@ -368,11 +368,11 @@ shapes = [<span class="f">make_shape</span>(row) <span class="k">for</span> row 
 </section>
 
 <!-- ============================== PART 2 ============================== -->
-<section class="slide divider" data-title="Inheritance: is-a, override, super()">
+<section class="slide divider" data-title="Inheritance: is-a, override, super()" data-note="n017">
   <p class="tagline">Write shared code once, in a base class</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n018">
   <h2>Version B still repeats itself <span class="sub">So we move what all shapes share into a base class, <code>Shape</code></span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -414,7 +414,7 @@ shapes = [<span class="f">make_shape</span>(row) <span class="k">for</span> row 
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n019">
   <h2>Three things a subclass can do with a method</h2>
   <div class="content">
     <table class="dt full compare">
@@ -428,7 +428,7 @@ shapes = [<span class="f">make_shape</span>(row) <span class="k">for</span> row 
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n020">
   <h2>Payroll: Employee → Manager <span class="sub">Kalb's example, in PEP 8 style</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -470,14 +470,14 @@ staff = [joe, chris, <span class="f">Manager</span>(<span class="s">&quot;Sue&qu
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n021">
   <h2>Live demo: the search for a method <span class="sub">The object's class first, then its base classes in order</span></h2>
   <div class="content top">
     <div class="demo" data-demo="dispatch" data-preset="shapes"></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n022">
   <h2>The dispatch table <span class="sub">For each class, whose code runs? Read from the real classes in <code>shapes_abc.py</code></span></h2>
   <div class="content">
     <table class="dt full"><tr><th>object of class</th><th><code>.describe()</code> runs</th><th><code>.label()</code> runs</th><th><code>.area()</code> runs</th><th><code>.perimeter()</code> runs</th><th>search order (<code>__mro__</code>)</th></tr><tr><td><code>Circle</code></td><td class="muted">↑ Shape.describe</td><td><b>Circle</b>.label</td><td><b>Circle</b>.area</td><td><b>Circle</b>.perimeter</td><td class="small muted">Circle → Shape → ABC → object</td></tr><tr><td><code>Rectangle</code></td><td class="muted">↑ Shape.describe</td><td><b>Rectangle</b>.label</td><td><b>Rectangle</b>.area</td><td><b>Rectangle</b>.perimeter</td><td class="small muted">Rectangle → Shape → ABC → object</td></tr><tr><td><code>Square</code></td><td class="muted">↑ Shape.describe</td><td><b>Square</b>.label</td><td class="muted">↑ Rectangle.area</td><td class="muted">↑ Rectangle.perimeter</td><td class="small muted">Square → Rectangle → Shape → ABC → object</td></tr><tr><td><code>Triangle</code></td><td class="muted">↑ Shape.describe</td><td><b>Triangle</b>.label</td><td><b>Triangle</b>.area</td><td><b>Triangle</b>.perimeter</td><td class="small muted">Triangle → Shape → ABC → object</td></tr></table>
@@ -488,7 +488,7 @@ staff = [joe, chris, <span class="f">Manager</span>(<span class="s">&quot;Sue&qu
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n023">
   <h2>Extending a class you did not write <span class="sub">Kalb's <code>DisplayMoney</code> extends pygwidgets' <code>DisplayText</code></span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -532,7 +532,7 @@ price.<span class="f">draw</span>()</pre></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n024">
   <h2>Quick check: what does this print?</h2>
   <div class="content">
     <div class="cols" style="align-items:start">
@@ -561,7 +561,7 @@ price.<span class="f">draw</span>()</pre></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n025">
   <h2>Pitfall: forgetting <code>super().__init__</code></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -589,11 +589,11 @@ sue = <span class="f">Manager</span>(<span class="s">&quot;Sue&quot;</span>, 55_
 </section>
 
 <!-- ============================== PART 3 ============================== -->
-<section class="slide divider" data-title="Contracts: abstract base classes and protocols">
+<section class="slide divider" data-title="Contracts: abstract base classes and protocols" data-note="n026">
   <p class="tagline">Say what every shape must be able to do, and let a tool check it</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n027">
   <h2>Abstract base classes: refuse incomplete objects <span class="sub"><code>abc.ABC</code> + <code>@abstractmethod</code></span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -627,7 +627,7 @@ sue = <span class="f">Manager</span>(<span class="s">&quot;Sue&quot;</span>, 55_
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n028">
   <h2>Protocols: duck typing that a tool can check <span class="sub"><code>typing.Protocol</code>: "anything with <code>area()</code>"</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -667,7 +667,7 @@ Found 1 error in 1 file (checked 1 source file)</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n029">
   <h2>Which one when?</h2>
   <div class="content">
     <table class="dt full compare">
@@ -681,7 +681,7 @@ Found 1 error in 1 file (checked 1 source file)</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n030">
   <h2>Break · 10 minutes</h2>
   <div class="content">
     <div class="think"><div class="label"><i data-icon="chat"></i> WHILE YOU STRETCH</div>
@@ -691,11 +691,11 @@ Found 1 error in 1 file (checked 1 source file)</pre>
 </section>
 
 <!-- ============================== PART 4 ============================== -->
-<section class="slide divider" data-title="Composition over inheritance">
+<section class="slide divider" data-title="Composition over inheritance" data-note="n031">
   <p class="tagline">Inheritance couples you to how the base class works inside</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n032">
   <h2>The fragile base class, part 1 <span class="sub">We want to count every item ever added to an inventory</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -737,7 +737,7 @@ bag.<span class="f">add_many</span>([<span class="s">&quot;sword&quot;</span>, <
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n033">
   <h2>The fragile base class, part 2 <span class="sub">We "fix" it by trusting that detail. Then the library changes.</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -764,7 +764,7 @@ bag.<span class="f">add_many</span>([<span class="s">&quot;sword&quot;</span>, <
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n034">
   <h2>The fix: has-a instead of is-a <span class="sub">Wrap an Inventory, use only its public methods</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -805,7 +805,7 @@ bag.<span class="f">add</span>(<span class="s">&quot;potion&quot;</span>)
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n035">
   <h2>Another reason: combinations <span class="sub">Enemies that walk or fly, and bite or shoot</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -845,7 +845,7 @@ bat.mover = <span class="f">Walk</span>()                       <span class="c">
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n036">
   <h2>Inherit or compose? <span class="sub">The fragile base class on one card</span></h2>
   <div class="content">
     <div class="review-card">
@@ -863,11 +863,11 @@ bat.mover = <span class="f">Walk</span>()                       <span class="c">
 </section>
 
 <!-- ============================== PART 5 ============================== -->
-<section class="slide divider" data-title="Three SOLID principles">
+<section class="slide divider" data-title="Three SOLID principles" data-note="n037">
   <p class="tagline">Single responsibility · Open/closed · Dependency inversion</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n038">
   <h2>S · Single responsibility <span class="sub">A class should have one reason to change: one person who can ask for the change</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -896,7 +896,7 @@ bat.mover = <span class="f">Walk</span>()                       <span class="c">
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n039">
   <h2>O · Open/closed <span class="sub">Open for extension, closed for modification</span></h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -909,7 +909,7 @@ bat.mover = <span class="f">Walk</span>()                       <span class="c">
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n040">
   <h2>D · Dependency inversion <span class="sub">High-level code should depend on an abstraction, not on a concrete detail</span></h2>
   <div class="content top">
     <div class="cols wide-right" style="align-items:start">
@@ -957,7 +957,7 @@ game = <span class="f">Game</span>(<span class="f">MemoryStore</span>())        
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n041">
   <h2>Quick check: name the principle</h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -973,25 +973,25 @@ game = <span class="f">Game</span>(<span class="f">MemoryStore</span>())        
 </section>
 
 <!-- ============================== PART 6 ============================== -->
-<section class="slide divider" data-title="Memory: references, class variables, slots">
+<section class="slide divider" data-title="Memory: references, class variables, slots" data-note="n042">
   <p class="tagline">What happens to objects nobody refers to any more</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n043">
   <h2>Live demo: reference counts <span class="sub">CPython counts the references to each object</span></h2>
   <div class="content top">
     <div class="demo" data-demo="names" data-preset="refcount"></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n044">
   <h2>Live demo: class variables vs instance variables</h2>
   <div class="content top">
     <div class="demo" data-demo="names" data-preset="classvar"></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n045">
   <h2>Pitfall: a mutable class variable <span class="sub">Ch1's mutable default argument, in a class</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -1024,7 +1024,7 @@ red.<span class="f">join</span>(<span class="s">&quot;Ann&quot;</span>)
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n046">
   <h2><code>__slots__</code>: a fixed set of attributes <span class="sub">No per-object <code>__dict__</code>: less memory, and typos are caught</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -1066,7 +1066,7 @@ SlotPoint  8.8 MB for 100,000 points</pre>
 </section>
 
 <!-- ============================== CLOSE ============================== -->
-<section class="slide">
+<section class="slide" data-note="n047">
   <h2>Learning check</h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -1081,7 +1081,7 @@ SlotPoint  8.8 MB for 100,000 points</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n048">
   <h2>Key takeaways</h2>
   <div class="content">
     <ol class="steps done">
@@ -1095,7 +1095,7 @@ SlotPoint  8.8 MB for 100,000 points</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n049">
   <h2>Next week: class diagrams, design patterns and Lab 4 (PIE)</h2>
   <div class="content">
     <div class="cols">

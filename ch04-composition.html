@@ -14,7 +14,7 @@
 <div class="stage">
 
 <!-- ============================== TITLE ============================== -->
-<section class="slide title-slide">
+<section class="slide title-slide" data-note="n001">
   <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
   <div class="title-block">
     <div class="kicker">2147330 Programming Methodology · Chapter 4 · Week 4</div>
@@ -27,7 +27,7 @@
 </section>
 
 <!-- ============================== HOOK ============================== -->
-<section class="slide">
+<section class="slide" data-note="n002">
   <h2>Two accounts, one rule <span class="sub">The rule: a balance is never negative. Both classes check it in <code>withdraw</code>.</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -67,7 +67,7 @@ acct.balance -= <span class="n">500</span>        <span class="c"># the same lin
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n003">
   <h2>What actually happens <span class="sub">Real output of <code>code/ch04/account_public.py</code> and <code>account_encapsulated.py</code></span></h2>
   <div class="content">
     <div class="cols stretch">
@@ -82,7 +82,7 @@ Ann 100</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n004">
   <h2>By the end of today you can…</h2>
   <div class="content">
     <ol class="steps">
@@ -96,11 +96,11 @@ Ann 100</pre>
 </section>
 
 <!-- ============================== PART 1 ============================== -->
-<section class="slide divider" data-title="Composition: objects made of objects">
+<section class="slide divider" data-title="Composition: objects made of objects" data-note="n005">
   <p class="tagline">A bank has accounts; an account has a history</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n006">
   <h2>Has-a vs is-a <span class="sub">Two ways one class can use another</span></h2>
   <div class="content">
     <div class="flow">
@@ -121,7 +121,7 @@ Ann 100</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n007">
   <h2>CU Bank: the bank owns its accounts <span class="sub"><code>code/ch04/bank.py</code>, the <code>Bank</code> class (four one-line methods trimmed)</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -156,7 +156,7 @@ Ann 100</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n008">
   <h2>Delegation: the bank asks, the account decides <span class="sub">Real output of <code>python bank.py</code></span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -184,7 +184,7 @@ AccountNotFound: no account number 99
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n009">
   <h2>Live demo: owning a list means not handing it out <span class="sub">The Club checks its limit in <code>add_member</code>. Predict the two prints.</span></h2>
   <div class="content top">
     <div class="demo" data-demo="names" data-preset="leak"></div>
@@ -192,11 +192,11 @@ AccountNotFound: no account number 99
 </section>
 
 <!-- ============================== PART 2 ============================== -->
-<section class="slide divider" data-title="Encapsulation: protect the rules">
+<section class="slide divider" data-title="Encapsulation: protect the rules" data-note="n010">
   <p class="tagline">Invariants, underscores and <code>@property</code></p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n011">
   <h2>Invariants: what is always true about an object <span class="sub">True after <code>__init__</code>, and true again after every public method</span></h2>
   <div class="content">
     <table class="dt full compare">
@@ -214,7 +214,7 @@ AccountNotFound: no account number 99
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n012">
   <h2>Python's three kinds of name <span class="sub">Conventions, not locks: "we are all consenting adults here"</span></h2>
   <div class="content top">
     <div class="cols wide-right" style="align-items:start">
@@ -239,7 +239,7 @@ AttributeError: &#x27;Account&#x27; object has no attribute &#x27;__pin&#x27;</p
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n013">
   <h2>Getters and setters, the Python way <span class="sub">Start with a plain attribute; when a rule appears, turn it into a property</span></h2>
   <div class="content">
     <div class="cols" style="align-items:start">
@@ -259,7 +259,7 @@ acct.owner = <span class="s">&quot;Ann Smith&quot;</span>     <span class="c"># 
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n014">
   <h2><code>@property</code>: check values on the way in <span class="sub">Predict the output, then press ▶ Run. Then try <code>acct.balance = 0</code>.</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -297,7 +297,7 @@ acct.owner = <span class="s">&quot;&quot;</span></pre></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n015">
   <h2>Kalb's three reasons to avoid direct access <span class="sub">And how a property answers each one in Python</span></h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -312,7 +312,7 @@ acct.owner = <span class="s">&quot;&quot;</span></pre></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n016">
   <h2>From a stored value to a calculation <span class="sub">Kalb's interest-rate story, run it</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -346,7 +346,7 @@ rate = acct.interestRate     <span class="c"># client code</span></pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n017">
   <h2>Quick check: which lines raise an error? <span class="sub">Using the <code>Account</code> with the <code>owner</code> and <code>balance</code> properties</span></h2>
   <div class="content">
     <div class="cols" style="align-items:start">
@@ -369,11 +369,11 @@ acct._balance = <span class="n">0</span>            <span class="c"># (4)</span>
 </section>
 
 <!-- ============================== PART 3 ============================== -->
-<section class="slide divider" data-title="Case study: Club and Inventory">
+<section class="slide divider" data-title="Case study: Club and Inventory" data-note="n018">
   <p class="tagline">Why direct access breaks when the representation changes</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n019">
   <h2>Spot the smells <span class="sub">Kalb's Club (Listing 8-3), plus client code that uses direct access</span></h2>
   <div class="content top">
     <div class="demo smells" data-demo="smells"><pre class="code xxs"><span class="k">class</span> <span class="f">Club</span>():
@@ -406,7 +406,7 @@ club.<span class="f">addMember</span>(<span class="s">&#x27;Chai&#x27;</span>)  
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n020">
   <h2>What the client code does <span class="sub">Real output of <code>python club_kalb.py</code> (traceback shortened)</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -430,7 +430,7 @@ TypeError: &#x27;&lt;&#x27; not supported between instances of &#x27;int&#x27; a
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n021">
   <h2>The refactored Club <span class="sub">Run it, then try the three attacks from Kalb's client code</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start; grid-template-columns:1.8fr 1fr; gap:32px">
@@ -474,14 +474,14 @@ club.<span class="f">add_member</span>(<span class="s">&quot;Chai&quot;</span>)<
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n022">
   <h2>Interface vs implementation: change the representation <span class="sub">Six lines of client code, three versions of <code>Inventory</code>. Results are real (<code>check_clients.py</code>).</span></h2>
   <div class="content top">
     <div class="demo" data-demo="swap"><script type="application/json">{"versions": [{"label": "v1 \u00b7 list of tuples", "code": "<pre class=\"code xxs\"><span class=\"k\">class<\/span> Inventory:\n    <span class=\"k\">def<\/span> <span class=\"f\">__init__<\/span>(self):\n        self._items = []\n\n    <span class=\"k\">def<\/span> <span class=\"f\">add<\/span>(self, name, qty):\n        <span class=\"k\">for<\/span> i, (item, have) <span class=\"k\">in<\/span> <span class=\"f\">enumerate<\/span>(self._items):\n            <span class=\"k\">if<\/span> item == name:\n                self._items[i] = (name, have + qty)\n                <span class=\"k\">return<\/span>\n        self._items.<span class=\"f\">append<\/span>((name, qty))\n\n    <span class=\"k\">def<\/span> <span class=\"f\">quantity<\/span>(self, name):\n        <span class=\"k\">for<\/span> item, have <span class=\"k\">in<\/span> self._items:\n            <span class=\"k\">if<\/span> item == name:\n                <span class=\"k\">return<\/span> have\n        <span class=\"k\">return<\/span> <span class=\"n\">0<\/span>\n\n    <span class=\"k\">def<\/span> <span class=\"f\">names<\/span>(self):\n        <span class=\"k\">return<\/span> <span class=\"f\">sorted<\/span>(item <span class=\"k\">for<\/span> item, _ <span class=\"k\">in<\/span> self._items)<\/pre>", "note": "Everything works, including the three lines that reach into <code>_items<\/code>: today it happens to be a list."}, {"label": "v2 \u00b7 dict", "code": "<pre class=\"code xxs\"><span class=\"k\">class<\/span> Inventory:\n    <span class=\"k\">def<\/span> <span class=\"f\">__init__<\/span>(self):\n        self._items = {}\n\n    <span class=\"k\">def<\/span> <span class=\"f\">add<\/span>(self, name, qty):\n        self._items[name] = self._items.<span class=\"f\">get<\/span>(name, <span class=\"n\">0<\/span>) + qty\n\n    <span class=\"k\">def<\/span> <span class=\"f\">quantity<\/span>(self, name):\n        <span class=\"k\">return<\/span> self._items.<span class=\"f\">get<\/span>(name, <span class=\"n\">0<\/span>)\n\n    <span class=\"k\">def<\/span> <span class=\"f\">names<\/span>(self):\n        <span class=\"k\">return<\/span> <span class=\"f\">sorted<\/span>(self._items)<\/pre>", "note": "Faster lookups and shorter code. The <b>interface<\/b> lines don't notice; every line that touched <code>_items<\/code> breaks."}, {"label": "v3 \u00b7 SQLite", "code": "<pre class=\"code xxs\"><span class=\"k\">import<\/span> sqlite3\n\n\n<span class=\"k\">class<\/span> Inventory:\n    <span class=\"k\">def<\/span> <span class=\"f\">__init__<\/span>(self, path=<span class=\"s\">&quot;:memory:&quot;<\/span>):\n        self._db = sqlite3.<span class=\"f\">connect<\/span>(path)\n        self._db.<span class=\"f\">execute<\/span>(\n            <span class=\"s\">&quot;CREATE TABLE IF NOT EXISTS items&quot;<\/span>\n            <span class=\"s\">&quot; (name TEXT PRIMARY KEY, qty INT)&quot;<\/span>)\n\n    <span class=\"k\">def<\/span> <span class=\"f\">add<\/span>(self, name, qty):\n        self._db.<span class=\"f\">execute<\/span>(\n            <span class=\"s\">&quot;INSERT INTO items VALUES (?, ?)&quot;<\/span>\n            <span class=\"s\">&quot; ON CONFLICT(name) DO UPDATE&quot;<\/span>\n            <span class=\"s\">&quot; SET qty = qty + excluded.qty&quot;<\/span>,\n            (name, qty))\n\n    <span class=\"k\">def<\/span> <span class=\"f\">quantity<\/span>(self, name):\n        row = self._db.<span class=\"f\">execute<\/span>(\n            <span class=\"s\">&quot;SELECT qty FROM items WHERE name = ?&quot;<\/span>,\n            (name,)).<span class=\"f\">fetchone<\/span>()\n        <span class=\"k\">return<\/span> row[<span class=\"n\">0<\/span>] <span class=\"k\">if<\/span> row <span class=\"k\">else<\/span> <span class=\"n\">0<\/span>\n\n    <span class=\"k\">def<\/span> <span class=\"f\">names<\/span>(self):\n        rows = self._db.<span class=\"f\">execute<\/span>(\n            <span class=\"s\">&quot;SELECT name FROM items ORDER BY name&quot;<\/span>)\n        <span class=\"k\">return<\/span> [name <span class=\"k\">for<\/span> (name,) <span class=\"k\">in<\/span> rows]<\/pre>", "note": "Kalb's story in miniature: the storage becomes a database. <code>_items<\/code> no longer exists, and the interface lines still work."}], "clients": [{"code": "inv.add(\"pear\", 2)", "group": "uses the public interface"}, {"code": "inv.quantity(\"kiwi\")", "group": "uses the public interface"}, {"code": "inv.names()", "group": "uses the public interface"}, {"code": "inv._items.append((\"pear\", 2))", "group": "reaches into _items"}, {"code": "[n for n, q in inv._items]", "group": "reaches into _items"}, {"code": "inv._items[0][1]", "group": "reaches into _items"}], "results": [[{"ok": true, "text": "None"}, {"ok": true, "text": "5"}, {"ok": true, "text": "['apple', 'kiwi']"}, {"ok": true, "text": "None"}, {"ok": true, "text": "['apple', 'kiwi']"}, {"ok": true, "text": "3"}], [{"ok": true, "text": "None"}, {"ok": true, "text": "5"}, {"ok": true, "text": "['apple', 'kiwi']"}, {"ok": false, "text": "AttributeError: 'dict' object has no attribute 'append'"}, {"ok": false, "text": "ValueError: too many values to unpack (expected 2)"}, {"ok": false, "text": "KeyError: 0"}], [{"ok": true, "text": "None"}, {"ok": true, "text": "5"}, {"ok": true, "text": "['apple', 'kiwi']"}, {"ok": false, "text": "AttributeError: 'Inventory' object has no attribute '_items'"}, {"ok": false, "text": "AttributeError: 'Inventory' object has no attribute '_items'"}, {"ok": false, "text": "AttributeError: 'Inventory' object has no attribute '_items'"}]]}</script></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n023">
   <h2>A story from the real world <span class="sub">Kalb, <em>Object-Oriented Python</em>, Chapter 8</span></h2>
   <div class="content">
     <div class="flow">
@@ -498,7 +498,7 @@ club.<span class="f">add_member</span>(<span class="s">&quot;Chai&quot;</span>)<
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n024">
   <h2>The case study on one card</h2>
   <div class="content">
     <div class="review-card">
@@ -516,7 +516,7 @@ club.<span class="f">add_member</span>(<span class="s">&quot;Chai&quot;</span>)<
 </section>
 
 <!-- ============================== CLOSE ============================== -->
-<section class="slide">
+<section class="slide" data-note="n025">
   <h2><code>@dataclass</code>: a shortcut for records <span class="sub">It writes <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> from the field list</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start; grid-template-columns:1.7fr 1fr; gap:32px">
@@ -556,7 +556,7 @@ e.amount = 1_000_000</pre></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n026">
   <h2>Learning check</h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -571,7 +571,7 @@ e.amount = 1_000_000</pre></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n027">
   <h2>Key takeaways</h2>
   <div class="content">
     <ol class="steps done">
@@ -583,7 +583,7 @@ e.amount = 1_000_000</pre></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n028">
   <h2>Lab 3: composition + exceptions <span class="sub">About 90 minutes, at your own pace, graded by the course grader</span></h2>
   <div class="content top">
     <div class="cols wide-right" style="align-items:start">
@@ -606,7 +606,7 @@ e.amount = 1_000_000</pre></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n029">
   <h2>Next week: Quiz 1, then git for teams</h2>
   <div class="content">
     <div class="cols">

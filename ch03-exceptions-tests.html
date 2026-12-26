@@ -14,7 +14,7 @@
 <div class="stage">
 
 <!-- ============================== TITLE ============================== -->
-<section class="slide title-slide">
+<section class="slide title-slide" data-note="n001">
   <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
   <div class="title-block">
     <div class="kicker">2147330 Programming Methodology · Chapter 3 · Week 3</div>
@@ -27,7 +27,7 @@
 </section>
 
 <!-- ============================== HOOK ============================== -->
-<section class="slide">
+<section class="slide" data-note="n002">
   <h2>The transfer that "failed" <span class="sub">CU Bank's transfer code, in production for a week. Read it, then look at the output.</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -73,7 +73,7 @@ Ann 600, Ben 200, total 800</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n003">
   <h2>The same code, without the <code>try</code> <span class="sub">The bug announces itself on the very first run</span></h2>
   <div class="content top">
     <pre class="tb"><span class="m">Traceback (most recent call last):</span>
@@ -92,7 +92,7 @@ E722 Do not use bare `except`
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n004">
   <h2>By the end of today you can…</h2>
   <div class="content">
     <ol class="steps">
@@ -106,11 +106,11 @@ E722 Do not use bare `except`
 </section>
 
 <!-- ============================== PART 1 ============================== -->
-<section class="slide divider" data-title="Exception flow">
+<section class="slide divider" data-title="Exception flow" data-note="n005">
   <p class="tagline">What Python does between <code>raise</code> and <code>except</code></p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n006">
   <h2>Reading a traceback <span class="sub">Read it from the bottom up: what went wrong, then where, then how we got there</span></h2>
   <div class="content">
     <div class="cols wide-left" style="align-items:start">
@@ -136,7 +136,7 @@ E722 Do not use bare `except`
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n007">
   <h2><code>try</code> · <code>except</code> · <code>else</code> · <code>finally</code> <span class="sub">Predict the eight lines of output, then press ▶ Run</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -170,14 +170,14 @@ E722 Do not use bare `except`
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n008">
   <h2>Live demo: an exception travels up the call stack <span class="sub">Each step is one thing Python does</span></h2>
   <div class="content top">
     <div class="demo" data-demo="raise" data-preset="bills"></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n009">
   <h2>Catch narrowly <span class="sub">Name the exceptions you expect and can handle; let every other one through</span></h2>
   <div class="content">
     <div class="cols" style="align-items:start">
@@ -205,7 +205,7 @@ E722 Do not use bare `except`
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n010">
   <h2>Quick check: what does this print?</h2>
   <div class="content">
     <div class="cols" style="align-items:start">
@@ -230,11 +230,11 @@ E722 Do not use bare `except`
 </section>
 
 <!-- ============================== PART 2 ============================== -->
-<section class="slide divider" data-title="Raising &amp; custom exceptions">
+<section class="slide divider" data-title="Raising &amp; custom exceptions" data-note="n011">
   <p class="tagline">Your classes should complain clearly, in their own words</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n012">
   <h2>Raising well <span class="sub">The right type, a message with the actual values, and the cause kept</span></h2>
   <div class="content">
     <div class="cols" style="align-items:start">
@@ -262,7 +262,7 @@ E722 Do not use bare `except`
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n013">
   <h2>A custom exception hierarchy for CU Bank <span class="sub">One base class for the module, one subclass per thing a caller might handle differently</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -301,7 +301,7 @@ E722 Do not use bare `except`
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n014">
   <h2>Catching at the right level <span class="sub">Run it, then swap the two <code>except</code> clauses and run again</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -339,11 +339,11 @@ E722 Do not use bare `except`
 </section>
 
 <!-- ============================== PART 3 ============================== -->
-<section class="slide divider" data-title="EAFP, LBYL &amp; context managers">
+<section class="slide divider" data-title="EAFP, LBYL &amp; context managers" data-note="n015">
   <p class="tagline">Ask forgiveness or permission? And let <code>with</code> clean up</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n016">
   <h2>Look before you leap, or ask forgiveness? <span class="sub">LBYL checks first; EAFP tries, and handles the exception</span></h2>
   <div class="content">
     <div class="cols" style="align-items:start">
@@ -378,7 +378,7 @@ E722 Do not use bare `except`
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n017">
   <h2><code>with</code>: cleanup that cannot be forgotten <span class="sub">A context manager runs setup on the way in and cleanup on the way out, error or not</span></h2>
   <div class="content">
     <div class="cols" style="align-items:start">
@@ -398,7 +398,7 @@ E722 Do not use bare `except`
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n018">
   <h2>Your own context manager: all or nothing <span class="sub">Fixes the hook's real problem: half a transfer</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -436,11 +436,11 @@ after: Ann 1000 Ben 200</pre>
 </section>
 
 <!-- ============================== PART 4 ============================== -->
-<section class="slide divider" data-title="Case study: three error strategies">
+<section class="slide divider" data-title="Case study: three error strategies" data-note="n019">
   <p class="tagline">Return a code, print a message, or raise? Fail loudly or fail silently?</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n020">
   <h2>Three ways for <code>withdraw</code> to say "not enough money" <span class="sub">All three appear in real code, including past student projects</span></h2>
   <div class="content top">
     <div class="cols c3" style="align-items:start;grid-template-columns:1fr 1fr 1.35fr;gap:16px">
@@ -471,7 +471,7 @@ after: Ann 1000 Ben 200</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n021">
   <h2>What the forgetful caller does <span class="sub">The same ATM code with each account (code/ch03/withdraw_strategies.py)</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -501,7 +501,7 @@ ATM: refused (only 100 left)</pre></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n022">
   <h2>The case study on one card</h2>
   <div class="content">
     <div class="review-card">
@@ -518,7 +518,7 @@ ATM: refused (only 100 left)</pre></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n023">
   <h2>Quick check: which <code>print</code> runs? <span class="sub">With the hierarchy from Part 2</span></h2>
   <div class="content">
     <div class="cols" style="align-items:start">
@@ -541,7 +541,7 @@ ATM: refused (only 100 left)</pre></div>
   </div>
 </section>
 
-<section class="slide plain" style="display:flex;align-items:center;justify-content:center">
+<section class="slide plain" style="display:flex;align-items:center;justify-content:center" data-note="n024">
   <div style="text-align:center">
     <div class="kicker" style="font-size:22px;letter-spacing:.15em;color:var(--muted)">BREAK</div>
     <h2 style="font-size:56px;margin:10px 0">10 minutes</h2>
@@ -551,11 +551,11 @@ ATM: refused (only 100 left)</pre></div>
 </section>
 
 <!-- ============================== PART 5 ============================== -->
-<section class="slide divider" data-title="Unit tests with pytest">
+<section class="slide divider" data-title="Unit tests with pytest" data-note="n025">
   <p class="tagline">Ch1's asserts, grown up: saved, named and run in one command</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n026">
   <h2>From <code>assert</code> to pytest <span class="sub">A test is a function that calls your code and asserts what should be true</span></h2>
   <div class="content">
     <div class="cols wide-right" style="align-items:start">
@@ -584,7 +584,7 @@ test_account.py::test_transfer_to_frozen_account_changes_nothing PASSED [100%]
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n027">
   <h2>Arrange · Act · Assert <span class="sub">Every test has the same three steps; fixtures do most of the arranging</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -613,7 +613,7 @@ test_account.py::test_transfer_to_frozen_account_changes_nothing PASSED [100%]
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n028">
   <h2>Testing that it fails correctly <span class="sub">The error paths are part of the contract: test them too</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -634,7 +634,7 @@ test_account.py::test_transfer_to_frozen_account_changes_nothing PASSED [100%]
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n029">
   <h2>One test, many inputs: <code>parametrize</code> <span class="sub">Boundaries and bad values are where bugs live</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -652,7 +652,7 @@ test_account.py::test_transfer_to_frozen_account_changes_nothing PASSED [100%]
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n030">
   <h2>Reading a red test <span class="sub">Someone changed <code>&gt;</code> to <code>&gt;=</code> in <code>withdraw</code>. pytest points at the exact line.</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -692,7 +692,7 @@ FAILED test_account.py::test_withdraw_whole_balance_is_allowed - account.Insu...
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n031">
   <h2>Live demo: red → green <span class="sub">The fee rule: free up to 10,000 baht; above that 0.1%, at most 50. The draft has two bugs.</span></h2>
   <div class="content top">
     <div class="demo" data-demo="pytest" data-module="fees">
@@ -725,7 +725,7 @@ MAX_FEE = <span class="n">50</span>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n032">
   <h2>What to test, and what not <span class="sub">A checklist for Lab 3 and the project</span></h2>
   <div class="content">
     <div class="cols c4 stretch">
@@ -742,11 +742,11 @@ MAX_FEE = <span class="n">50</span>
 </section>
 
 <!-- ============================== PART 6 ============================== -->
-<section class="slide divider" data-title="A taste of TDD">
+<section class="slide divider" data-title="A taste of TDD" data-note="n033">
   <p class="tagline">Write the test first, watch it fail, then make it pass</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n034">
   <h2>Red · Green · Refactor <span class="sub">Test-driven development in three small steps, repeated</span></h2>
   <div class="content">
     <div class="flow">
@@ -768,7 +768,7 @@ MAX_FEE = <span class="n">50</span>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n035">
   <h2>Live demo: TDD on <code>transfer</code> <span class="sub">Run the tests (red), make them pass with Part 3's <code>Transaction</code> (green)</span></h2>
   <div class="content top">
     <div class="demo" data-demo="pytest" data-module="account">
@@ -870,11 +870,11 @@ class Transaction:
 </section>
 
 <!-- ============================== PART 7 ============================== -->
-<section class="slide divider" data-title="The debugger">
+<section class="slide divider" data-title="The debugger" data-note="n036">
   <p class="tagline">Stop the program, look around, walk up the call stack</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n037">
   <h2>It crashes here, but the bug is there <span class="sub">code/ch03/debug_me.py: three active accounts, yet "division by zero"</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -909,7 +909,7 @@ class Transaction:
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n038">
   <h2>The VS Code debugger in five keys <span class="sub">Open the file, press F5, choose "Python File"</span></h2>
   <div class="content">
     <div class="cols wide-right" style="align-items:start">
@@ -935,7 +935,7 @@ class Transaction:
 </section>
 
 <!-- ============================== CLOSE ============================== -->
-<section class="slide">
+<section class="slide" data-note="n039">
   <h2>Learning check</h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -954,7 +954,7 @@ class Transaction:
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n040">
   <h2>Key takeaways</h2>
   <div class="content">
     <ol class="steps done">
@@ -967,7 +967,7 @@ class Transaction:
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n041">
   <h2>Next week: composition &amp; encapsulation</h2>
   <div class="content">
     <div class="cols">

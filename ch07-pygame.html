@@ -14,7 +14,7 @@
 <div class="stage">
 
 <!-- ============================== TITLE ============================== -->
-<section class="slide title-slide">
+<section class="slide title-slide" data-note="n001">
   <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
   <div class="title-block">
     <div class="kicker">2147330 Programming Methodology · Chapter 7 · Week 9</div>
@@ -26,7 +26,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n002">
   <h2>By the end of today you can…</h2>
   <div class="content">
     <ol class="steps">
@@ -40,7 +40,7 @@
 </section>
 
 <!-- ============================== HOOK ============================== -->
-<section class="slide">
+<section class="slide" data-note="n003">
   <h2>A rock that waits for you <span class="sub">A text "game": the rock should fall one row every second</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
@@ -74,7 +74,7 @@ the rock lands</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n004">
   <h2>Two ways to run a program <span class="sub">Ch1's map of styles: procedural → object-oriented → <b>event-driven</b> → concurrent</span></h2>
   <div class="content">
     <table class="dt full compare">
@@ -89,11 +89,11 @@ the rock lands</pre>
 </section>
 
 <!-- ============================== PART 1 ============================== -->
-<section class="slide divider" data-title="The game loop">
+<section class="slide divider" data-title="The game loop" data-note="n005">
   <p class="tagline">Poll events → update → draw → tick, sixty times a second</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n006">
   <h2>Set up pygame <span class="sub">Once per computer, in your course venv (Ch1)</span></h2>
   <div class="content">
     <div class="cols" style="align-items:start">
@@ -113,7 +113,7 @@ python -m pygame.examples.aliens     <span class="c"># a demo game: it works!</s
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n007">
   <h2>The loop, line by line <span class="sub">The smallest useful pygame program: a box you move with the arrow keys</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)">
@@ -161,7 +161,7 @@ pygame.<span class="f">quit</span>()</pre><div class="code-cap">code/ch07/loop_m
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n008">
   <h2>Events vs state <span class="sub">"It happened" (once) or "it is true right now" (every frame)</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -187,7 +187,7 @@ pygame.<span class="f">quit</span>()</pre><div class="code-cap">code/ch07/loop_m
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n009">
   <h2>Frame-rate independence <span class="sub">Speeds in pixels per <b>second</b>, multiplied by <code>dt</code></span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -215,14 +215,14 @@ pygame.<span class="f">quit</span>()</pre><div class="code-cap">code/ch07/loop_m
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n010">
   <h2>Live demo: the event loop on a timeline</h2>
   <div class="content top">
     <div class="demo" data-demo="loop"></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n011">
   <h2>Never block the loop <span class="sub">Anything that waits stops the whole game</span></h2>
   <div class="content">
     <table class="dt full compare">
@@ -238,11 +238,11 @@ pygame.<span class="f">quit</span>()</pre><div class="code-cap">code/ch07/loop_m
 </section>
 
 <!-- ============================== PART 2 ============================== -->
-<section class="slide divider" data-title="Objects in a game">
+<section class="slide divider" data-title="Objects in a game" data-note="n012">
   <p class="tagline">Each thing on screen updates and draws itself</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n013">
   <h2>Five balls, two programs <span class="sub">Same window, same bounce. Which would you change?</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr)">
@@ -293,7 +293,7 @@ running = <span class="k">True</span>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n014">
   <h2>The Ball class <span class="sub"><code>update</code> is the rules; <code>draw</code> is the picture</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -355,7 +355,7 @@ class Ball:
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n015">
   <h2><code>pygame.sprite.Sprite</code> <span class="sub">pygame's own base class for things on screen: an <code>image</code>, a <code>rect</code>, and your <code>update</code></span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)">
@@ -397,7 +397,7 @@ class Ball:
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n016">
   <h2>One Group runs them all <span class="sub">Polymorphism: the loop never asks what kind of sprite it has</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
@@ -431,7 +431,7 @@ class Ball:
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n017">
   <h2>Objects in a game, on one card</h2>
   <div class="content">
     <div style="width:820px;max-width:100%;margin:0 auto"><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 804 360"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M95.0,250.0 L95.0,201.0 L365.0,201.0 L365.0,152.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><path d="M290.0,250.0 L290.0,201.0 L365.0,201.0 L365.0,152.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><path d="M495.0,250.0 L495.0,201.0 L365.0,201.0 L365.0,152.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><path d="M590.0,80.5 L535.0,80.5 L535.0,78.0 L480.0,78.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-dia)"/><text x="502.0" y="71.0" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">*</text><rect x="504.1" y="68.25" width="61.800000000000004" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="535.0" y="83.25" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">sprites</text><rect x="250" y="4" width="230" height="148" rx="6" fill="#FFFFFF"/><path d="M250,48 v-38 a6,6 0 0 1 6,-6 h218 a6,6 0 0 1 6,6 v38 z" fill="#EEF4FE"/><rect x="250" y="4" width="230" height="148" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="365.0" y="19" text-anchor="middle" font-size="11.5" fill="#5F6368">«abstract»</text><text x="365.0" y="37" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C" font-style="italic">Sprite</text><line x1="250" y1="48" x2="480" y2="48" stroke="#B8C2D3" stroke-width="1"/><text x="259" y="68" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ image: Surface</text><text x="259" y="87" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ rect: Rect</text><line x1="250" y1="100" x2="480" y2="100" stroke="#B8C2D3" stroke-width="1"/><text x="259" y="120" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update(*args)</text><text x="259" y="139" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ kill()</text><rect x="590" y="20" width="200" height="121" rx="6" fill="#FFFFFF"/><path d="M590,50 v-24 a6,6 0 0 1 6,-6 h188 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="590" y="20" width="200" height="121" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="690.0" y="40" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Group</text><line x1="590" y1="50" x2="790" y2="50" stroke="#B8C2D3" stroke-width="1"/><line x1="590" y1="70" x2="790" y2="70" stroke="#B8C2D3" stroke-width="1"/><text x="599" y="90" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ add(*sprites)</text><text x="599" y="109" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update(*args)</text><text x="599" y="128" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ draw(surface)</text><rect x="10" y="250" width="170" height="83" rx="6" fill="#FFFFFF"/><path d="M10,280 v-24 a6,6 0 0 1 6,-6 h158 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="10" y="250" width="170" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="95.0" y="270" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Player</text><line x1="10" y1="280" x2="180" y2="280" stroke="#B8C2D3" stroke-width="1"/><line x1="10" y1="300" x2="180" y2="300" stroke="#B8C2D3" stroke-width="1"/><text x="19" y="320" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update(dt)</text><rect x="210" y="250" width="160" height="96" rx="6" fill="#FFFFFF"/><path d="M210,280 v-24 a6,6 0 0 1 6,-6 h148 a6,6 0 0 1 6,6 v24 z" fill="#FCE4EC"/><rect x="210" y="250" width="160" height="96" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="290.0" y="270" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Coin</text><line x1="210" y1="280" x2="370" y2="280" stroke="#E0006C" stroke-width="1"/><text x="219" y="300" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- y: float</text><line x1="210" y1="313" x2="370" y2="313" stroke="#E0006C" stroke-width="1"/><text x="219" y="333" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update(dt)</text><rect x="400" y="250" width="190" height="96" rx="6" fill="#FFFFFF"/><path d="M400,280 v-24 a6,6 0 0 1 6,-6 h178 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="400" y="250" width="190" height="96" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="495.0" y="270" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Bouncer</text><line x1="400" y1="280" x2="590" y2="280" stroke="#B8C2D3" stroke-width="1"/><text x="409" y="300" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- pos, vel: Vector2</text><line x1="400" y1="313" x2="590" y2="313" stroke="#B8C2D3" stroke-width="1"/><text x="409" y="333" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ update(dt)</text></svg></div>
@@ -446,11 +446,11 @@ class Ball:
 </section>
 
 <!-- ============================== PART 3 ============================== -->
-<section class="slide divider" data-title="Buttons and callbacks">
+<section class="slide divider" data-title="Buttons and callbacks" data-note="n018">
   <p class="tagline">A widget owns its click logic; you hand it a function to call</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n019">
   <h2>Clicks, the naive way <span class="sub">The main loop checks every button itself</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -477,7 +477,7 @@ class Ball:
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n020">
   <h2>A Button that owns its click <span class="sub">Kalb's SimpleButton, as a small state machine</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)">
@@ -513,14 +513,14 @@ class Ball:
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n021">
   <h2>Live demo: a button's click state machine</h2>
   <div class="content top">
     <div class="demo" data-demo="button"></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n022">
   <h2>Callbacks: tell the button what to call <span class="sub">Pass the function; don't call it</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)">
@@ -559,7 +559,7 @@ buttons = [
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n023">
   <h2>A widget you can test <span class="sub">Fake events, no window: Ch3's pytest, again</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)">
@@ -608,7 +608,7 @@ test_keyboard_events_are_ignored PASSED
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n024">
   <h2>pygwidgets: ready-made widgets <span class="sub">Irv Kalb's library; the same API on every widget</span></h2>
   <div class="content">
     <div class="cols" style="align-items:start">
@@ -629,11 +629,11 @@ test_keyboard_events_are_ignored PASSED
 </section>
 
 <!-- ============================== PART 4 ============================== -->
-<section class="slide divider" data-title="Patterns in a game">
+<section class="slide divider" data-title="Patterns in a game" data-note="n025">
   <p class="tagline">Ch6's State and Observer, now with a window</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n026">
   <h2>State: scenes <span class="sub">Each scene handles events, updates and draws itself, and returns the scene that comes next</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.75fr)">
@@ -697,7 +697,7 @@ test_keyboard_events_are_ignored PASSED
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n027">
   <h2>Four scenes, one loop</h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)">
@@ -710,7 +710,7 @@ test_keyboard_events_are_ignored PASSED
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n028">
   <h2>Observer: game events <span class="sub">Collecting a coin publishes "coin"; the HUD, the sound and the achievements listen</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -757,7 +757,7 @@ test_keyboard_events_are_ignored PASSED
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n029">
   <h2>Which pattern where? <span class="sub">Your game will need most of these</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:1.2fr .8fr">
@@ -782,11 +782,11 @@ test_keyboard_events_are_ignored PASSED
 </section>
 
 <!-- ============================== PART 5 ============================== -->
-<section class="slide divider" data-title="Case study: Higher or Lower">
+<section class="slide divider" data-title="Case study: Higher or Lower" data-note="n030">
   <p class="tagline">Read a real pygame program; draw it; review it; refactor it</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n031">
   <h2>Higher or Lower <span class="sub">Kalb's card game: guess whether the next card is higher or lower; +15 if right, −10 if wrong</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)">
@@ -805,7 +805,7 @@ test_keyboard_events_are_ignored PASSED
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n032">
   <h2>Its class diagram <span class="sub">Read the design before the code</span></h2>
   <div class="content top">
     <div style="width:860px;max-width:100%;margin:0 auto"><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 884 397"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M180.0,58.0 L215.0,58.0 L215.0,38.4 L250.0,38.4" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)" marker-start="url(#u-fdia)"/><path d="M540.0,38.4 L580.0,38.4 L580.0,27.0 L620.0,27.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="598.0" y="20.0" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">1</text><path d="M745.0,119.0 L745.0,174.5 L745.0,230.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="753.0" y="212.0" font-size="13" font-weight="700" fill="#1A2B4C">52</text><path d="M540.0,141.6 L580.0,141.6 L580.0,306.5 L620.0,306.5" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)" marker-start="url(#u-dia)"/><text x="598.0" y="299.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">8</text><rect x="545.4" y="213.05" width="69.2" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="580.0" y="228.05" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">cardList</text><path d="M308.0,176.0 L308.0,223.0 L330.0,223.0 L330.0,270.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="338.0" y="252.0" font-size="13" font-weight="700" fill="#1A2B4C">2</text><path d="M467.5,176.0 L467.5,223.0 L490.0,223.0 L490.0,270.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="498.0" y="252.0" font-size="13" font-weight="700" fill="#1A2B4C">3</text><path d="M10,30 h156 l14,14 v42 h-170 z" fill="#FFFBEB" stroke="#C9B458" stroke-width="1.2"/><text x="19" y="51" font-size="13.5" fill="#1A2B4C">Main_HigherOrLower.py</text><text x="19" y="70" font-size="13.5" fill="#1A2B4C">4 TextButtons, events</text><rect x="250" y="4" width="290" height="172" rx="6" fill="#FFFFFF"/><path d="M250,34 v-24 a6,6 0 0 1 6,-6 h278 a6,6 0 0 1 6,6 v24 z" fill="#FCE4EC"/><rect x="250" y="4" width="290" height="172" rx="6" fill="none" stroke="#E0006C" stroke-width="2.6"/><text x="395.0" y="24" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Game</text><line x1="250" y1="34" x2="540" y2="34" stroke="#E0006C" stroke-width="1"/><text x="259" y="54" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- score: int</text><text x="259" y="73" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- cardList: list</text><text x="259" y="92" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- cardNumber: int</text><line x1="250" y1="105" x2="540" y2="105" stroke="#E0006C" stroke-width="1"/><text x="259" y="125" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ reset()</text><text x="259" y="144" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ hitHigherOrLower(choice): bool</text><text x="259" y="163" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ draw()</text><rect x="620" y="4" width="250" height="115" rx="6" fill="#FFFFFF"/><path d="M620,34 v-24 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="620" y="4" width="250" height="115" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="745.0" y="24" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Deck</text><line x1="620" y1="34" x2="870" y2="34" stroke="#B8C2D3" stroke-width="1"/><text x="629" y="54" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- playingDeckList: list</text><line x1="620" y1="67" x2="870" y2="67" stroke="#B8C2D3" stroke-width="1"/><text x="629" y="87" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ shuffle()</text><text x="629" y="106" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ getCard(): Card</text><rect x="620" y="230" width="250" height="153" rx="6" fill="#FFFFFF"/><path d="M620,260 v-24 a6,6 0 0 1 6,-6 h238 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="620" y="230" width="250" height="153" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="745.0" y="250" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Card</text><line x1="620" y1="260" x2="870" y2="260" stroke="#B8C2D3" stroke-width="1"/><text x="629" y="280" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- rank, suit, value</text><line x1="620" y1="293" x2="870" y2="293" stroke="#B8C2D3" stroke-width="1"/><text x="629" y="313" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ reveal()</text><text x="629" y="332" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ getName(): str</text><text x="629" y="351" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ getValue(): int</text><text x="629" y="370" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ draw()</text><rect x="250" y="270" width="160" height="97" rx="6" fill="#FFFFFF"/><path d="M250,314 v-38 a6,6 0 0 1 6,-6 h148 a6,6 0 0 1 6,6 v38 z" fill="#FFF7D6"/><rect x="250" y="270" width="160" height="97" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="330.0" y="285" text-anchor="middle" font-size="11.5" fill="#5F6368">«protocol»</text><text x="330.0" y="303" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">DisplayText</text><line x1="250" y1="314" x2="410" y2="314" stroke="#B8C2D3" stroke-width="1"/><text x="259" y="334" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">pygwidgets</text><line x1="250" y1="347" x2="410" y2="347" stroke="#B8C2D3" stroke-width="1"/><rect x="430" y="270" width="120" height="97" rx="6" fill="#FFFFFF"/><path d="M430,314 v-38 a6,6 0 0 1 6,-6 h108 a6,6 0 0 1 6,6 v38 z" fill="#FFF7D6"/><rect x="430" y="270" width="120" height="97" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="490.0" y="285" text-anchor="middle" font-size="11.5" fill="#5F6368">«protocol»</text><text x="490.0" y="303" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Sound</text><line x1="430" y1="314" x2="550" y2="314" stroke="#B8C2D3" stroke-width="1"/><text x="439" y="334" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">pygame</text><line x1="430" y1="347" x2="550" y2="347" stroke="#B8C2D3" stroke-width="1"/></svg></div>
@@ -817,7 +817,7 @@ test_keyboard_events_are_ignored PASSED
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n033">
   <h2>Code review: the loop and the rules <span class="sub">Click the lines you would change, and say why</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)">
@@ -871,7 +871,7 @@ test_keyboard_events_are_ignored PASSED
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n034">
   <h2>Refactor: the rules, without a window <span class="sub"><code>hol_model.py</code>: no pygame, no images, no sounds</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -930,7 +930,7 @@ test_keyboard_events_are_ignored PASSED
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n035">
   <h2>Now the rules run anywhere <span class="sub">Even in your browser: a fixed deck, seven guesses</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
@@ -1023,7 +1023,7 @@ game.<span class="f">subscribe</span>(<span class="s">&quot;guess&quot;</span>, 
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n036">
   <h2>A sequence diagram: one click on Higher <span class="sub">The class diagram shows who knows whom; this shows <b>what happens, in order</b></span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.55fr) minmax(0,.45fr)">
@@ -1043,7 +1043,7 @@ game.<span class="f">subscribe</span>(<span class="s">&quot;guess&quot;</span>, 
 </section>
 
 <!-- ============================== CLOSE ============================== -->
-<section class="slide">
+<section class="slide" data-note="n037">
   <h2>Learning check</h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -1058,7 +1058,7 @@ game.<span class="f">subscribe</span>(<span class="s">&quot;guess&quot;</span>, 
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n038">
   <h2>Key takeaways</h2>
   <div class="content">
     <ol class="steps done">
@@ -1071,7 +1071,7 @@ game.<span class="f">subscribe</span>(<span class="s">&quot;guess&quot;</span>, 
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n039">
   <h2>Your project starts now <span class="sub">A pygame game with one concurrency or API feature</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -1096,7 +1096,7 @@ game.<span class="f">subscribe</span>(<span class="s">&quot;guess&quot;</span>, 
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n040">
   <h2>Next: APIs</h2>
   <div class="content">
     <div class="cols">
@@ -1108,11 +1108,11 @@ game.<span class="f">subscribe</span>(<span class="s">&quot;guess&quot;</span>, 
 </section>
 
 <!-- ============================== APPENDIX ============================== -->
-<section class="slide divider" data-title="Going further (self-study)">
+<section class="slide divider" data-title="Going further (self-study)" data-note="n041">
   <p class="tagline">Not lecture time: read these when your game needs them</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n042">
   <h2>The same game, a different design</h2>
   <div class="content">
     <div class="cols" style="align-items:center;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
@@ -1129,7 +1129,7 @@ game.<span class="f">subscribe</span>(<span class="s">&quot;guess&quot;</span>, 
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n043">
   <h2>Collecting blocks <span class="sub">The 2025 course's "proper way to organise a game": one <code>Game</code> object</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)">
@@ -1164,7 +1164,7 @@ game.<span class="f">subscribe</span>(<span class="s">&quot;guess&quot;</span>, 
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n044">
   <h2>Code review: collecting blocks <span class="sub">Click the lines you would change, and say why</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -1219,7 +1219,7 @@ game.<span class="f">subscribe</span>(<span class="s">&quot;guess&quot;</span>, 
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n045">
   <h2>Refactor: <code>blocks_v2.py</code> <span class="sub">Gold +1, pink −3, a 20-second round, speeds × dt</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -1269,7 +1269,7 @@ game.<span class="f">subscribe</span>(<span class="s">&quot;guess&quot;</span>, 
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n046">
   <h2>Rules you can test <span class="sub">No window, no mouse: put a block under the player and call <code>update</code></span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
@@ -1311,7 +1311,7 @@ test_same_speed_at_any_frame_rate PASSED
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n047">
   <h2>Which collision check? <span class="sub">All in <code>pygame.sprite</code>; all compare rects unless you say otherwise</span></h2>
   <div class="content">
     <table class="dt full compare" style="font-size:16px">
@@ -1326,7 +1326,7 @@ test_same_speed_at_any_frame_rate PASSED
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n048">
   <h2>At scale: count the pairs <span class="sub">At 60 fps one frame has 16.7 ms for everything: events, update, collisions, drawing</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)">
@@ -1363,7 +1363,7 @@ test_same_speed_at_any_frame_rate PASSED
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n049">
   <h2>Platformer with moving platforms <span class="sub">The 2025 course's <code>platform-moving.py</code>: 455 lines, two levels, a world that scrolls</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -1374,7 +1374,7 @@ test_same_speed_at_any_frame_rate PASSED
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n050">
   <h2>How the world scrolls <span class="sub"><code>shift_world</code>: when the player nears an edge, move <b>everything else</b> the other way</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -1407,7 +1407,7 @@ test_same_speed_at_any_frame_rate PASSED
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n051">
   <h2>Code review: the platformer <span class="sub">Click the lines you would change, and say why</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -1462,14 +1462,14 @@ test_same_speed_at_any_frame_rate PASSED
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n052">
   <h2>Live demo: shift_world or a camera?</h2>
   <div class="content top">
     <div class="demo" data-demo="camera"></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n053">
   <h2>Refactor: <code>platformer_v2.py</code> <span class="sub">A camera, levels as data, no <code>isinstance</code>, no back-references</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -1526,7 +1526,7 @@ test_same_speed_at_any_frame_rate PASSED
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n054">
   <h2>Same game, cleaner design <span class="sub">Proof that a refactor kept the behaviour: same keys, same frames</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)">

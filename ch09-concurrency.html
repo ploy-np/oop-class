@@ -14,7 +14,7 @@
 <div class="stage">
 
 <!-- ============================== TITLE ============================== -->
-<section class="slide title-slide">
+<section class="slide title-slide" data-note="n001">
   <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
   <div class="title-block">
     <div class="kicker">2147330 Programming Methodology · Chapter 9 · Week 11</div>
@@ -26,7 +26,7 @@
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n002">
   <h2>By the end of today you can…</h2>
   <div class="content">
     <ol class="steps">
@@ -40,7 +40,7 @@
 </section>
 
 <!-- ============================== HOOK ============================== -->
-<section class="slide">
+<section class="slide" data-note="n003">
   <h2>Thirty Pokémon, one at a time <span class="sub">Each request to the web API takes 0.2 s</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
@@ -71,7 +71,7 @@ CPU busy for 0.001 s: the rest was waiting</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n004">
   <h2>The same requests, all waiting together <span class="sub">One thread per request</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
@@ -112,11 +112,11 @@ elapsed = time.<span class="f">perf_counter</span>() - start
 </section>
 
 <!-- ============================== PART 1 ============================== -->
-<section class="slide divider" data-title="Concurrency vs parallelism">
+<section class="slide divider" data-title="Concurrency vs parallelism" data-note="n005">
   <p class="tagline">Dealing with many things at once, or doing many things at once</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n006">
   <h2>One cook, three dishes <span class="sub">Pink = the cook is working · dashed = a pot is working, the cook is free</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
@@ -130,7 +130,7 @@ elapsed = time.<span class="f">perf_counter</span>() - start
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n007">
   <h2>I/O-bound or CPU-bound? <span class="sub">Ask: is it mostly <b>waiting</b>, or mostly <b>computing</b>?</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -156,7 +156,7 @@ elapsed = time.<span class="f">perf_counter</span>() - start
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n008">
   <h2>Processes and threads <span class="sub">What the operating system gives you</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)">
@@ -194,11 +194,11 @@ elapsed = time.<span class="f">perf_counter</span>() - start
 </section>
 
 <!-- ============================== PART 2 ============================== -->
-<section class="slide divider" data-title="Threads">
+<section class="slide divider" data-title="Threads" data-note="n009">
   <p class="tagline"><code>Thread(target=…)</code>, <code>start()</code>, <code>join()</code></p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n010">
   <h2>Start, then join <span class="sub">Two dishes at once: 1 "minute" = 0.1 s</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
@@ -239,7 +239,7 @@ main: dinner after 0.3 s, not 0.5 s</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n011">
   <h2>A Thread is an object <span class="sub">Subclass it (Ch5), or hand it a function (composition)</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
@@ -274,11 +274,11 @@ fetchers = [<span class="f">Fetcher</span>(i) <span class="k">for</span> i <span
 </section>
 
 <!-- ============================== PART 3 ============================== -->
-<section class="slide divider" data-title="Race conditions and locks">
+<section class="slide divider" data-title="Race conditions and locks" data-note="n012">
   <p class="tagline">When two threads change the same object, the order decides the answer</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n013">
   <h2>Four threads, one account <span class="sub">Each thread deposits 1 baht, 100,000 times</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
@@ -323,7 +323,7 @@ run 3: balance = 368,899   expected 400,000   lost 31,101</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n014">
   <h2>One line is not one step <span class="sub">Python runs bytecode; another thread can run between any two of them</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -351,14 +351,14 @@ STORE_ATTR               0 (balance)</pre></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n015">
   <h2>Live demo: be the scheduler</h2>
   <div class="content top">
     <div class="demo" data-demo="race"></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n016">
   <h2>The fix: a Lock <span class="sub">Only one thread at a time between <code>acquire</code> and <code>release</code></span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
@@ -389,7 +389,7 @@ run 3: balance = 400,000   in 0.08 s</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n017">
   <h2>Check, then act <span class="sub">Two ATMs withdraw 800 from the same 1,000-baht account at the same moment</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -419,7 +419,7 @@ SafeAccount:
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n018">
   <h2>Think · pair: two locks <span class="sub">A transfer locks both accounts</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -448,7 +448,7 @@ transfer_ordered  after 2 s: done, a = 450, b = 550</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n019">
   <h2>Shared state, on one card</h2>
   <div class="content">
     <div class="review-card">
@@ -463,11 +463,11 @@ transfer_ordered  after 2 s: done, a = 450, b = 550</pre>
 </section>
 
 <!-- ============================== PART 4 ============================== -->
-<section class="slide divider" data-title="Queues and logging">
+<section class="slide divider" data-title="Queues and logging" data-note="n020">
   <p class="tagline">Pass work along instead of sharing it</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n021">
   <h2>Producer / consumer <span class="sub">Threads hand objects to each other through a <code>queue.Queue</code></span></h2>
   <div class="content top">
     <div style="width:820px;max-width:100%;margin:0 auto"><svg class="uml bare" viewBox="0 0 820 200" xmlns="http://www.w3.org/2000/svg" font-family="inherit"><defs><marker id="pc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1A2B4C"/></marker></defs><rect x="4" y="74" width="110" height="46" rx="23" fill="#1A2B4C"/><text x="59" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF">MainThread</text><text x="59" y="110" text-anchor="middle" font-size="11.5" fill="#FFF">put(id)</text><rect x="150" y="74" width="136" height="46" rx="8" fill="#FFF8E1" stroke="#F9A825" stroke-width="1.6"/><rect x="158" y="82" width="26" height="30" rx="3" fill="#FFFFFF" stroke="#1A2B4C"/><text x="171" y="102" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#202124">4</text><rect x="188" y="82" width="26" height="30" rx="3" fill="#FFFFFF" stroke="#1A2B4C"/><text x="201" y="102" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#202124">5</text><rect x="218" y="82" width="26" height="30" rx="3" fill="#FFFFFF" stroke="#1A2B4C"/><text x="231" y="102" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#202124">6</text><rect x="248" y="82" width="26" height="30" rx="3" fill="#FFFFFF" stroke="#1A2B4C"/><text x="261" y="102" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#202124">∅</text><text x="218.0" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">jobs: Queue</text><rect x="352" y="20" width="120" height="40" rx="20" fill="#E0006C"/><text x="412" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF">worker-1</text><rect x="352" y="80" width="120" height="40" rx="20" fill="#E0006C"/><text x="412" y="105" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF">worker-2</text><rect x="352" y="140" width="120" height="40" rx="20" fill="#E0006C"/><text x="412" y="165" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF">worker-3</text><rect x="508" y="74" width="136" height="46" rx="8" fill="#FFF8E1" stroke="#F9A825" stroke-width="1.6"/><rect x="516" y="82" width="26" height="30" rx="3" fill="#FFFFFF" stroke="#1A2B4C"/><text x="529" y="102" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#202124">◆</text><rect x="546" y="82" width="26" height="30" rx="3" fill="#FFFFFF" stroke="#1A2B4C"/><text x="559" y="102" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#202124">◆</text><rect x="576" y="82" width="26" height="30" rx="3" fill="#FFFFFF" stroke="#1A2B4C"/><text x="589" y="102" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#202124"></text><rect x="606" y="82" width="26" height="30" rx="3" fill="#FFFFFF" stroke="#1A2B4C"/><text x="619" y="102" text-anchor="middle" font-size="12.5" font-family="monospace" fill="#202124"></text><text x="576.0" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">results: Queue</text><rect x="706" y="74" width="110" height="46" rx="23" fill="#1A2B4C"/><text x="761" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF">MainThread</text><text x="761" y="110" text-anchor="middle" font-size="11.5" fill="#FFF">get() → save</text><g stroke="#1A2B4C" stroke-width="1.6" fill="none" marker-end="url(#pc-a)"><path d="M114,97 L148,97"/><path d="M296,97 L350,40"/><path d="M296,97 L350,100"/><path d="M296,97 L350,160"/><path d="M472,40 L506,97"/><path d="M472,100 L506,97"/><path d="M472,160 L506,97"/><path d="M654,97 L704,97"/></g></svg></div>
@@ -500,7 +500,7 @@ transfer_ordered  after 2 s: done, a = 450, b = 550</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n022">
   <h2>Debug threads with logging <span class="sub">Who did what, and when</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)">
@@ -531,7 +531,7 @@ STOP = <span class="k">None</span>                     <span class="c"># a &quot
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n023">
   <h2>In your game: never block the loop <span class="sub">Ch7's rule, with a worker thread and a queue</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)">
@@ -565,11 +565,11 @@ background thread   frames in 1 s: 25   longest frame:  43 ms   scores at frame 
 </section>
 
 <!-- ============================== PART 5 ============================== -->
-<section class="slide divider" data-title="Pools and the GIL">
+<section class="slide divider" data-title="Pools and the GIL" data-note="n024">
   <p class="tagline"><code>concurrent.futures</code>: the same interface for threads and processes</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n025">
   <h2><code>ThreadPoolExecutor</code> <span class="sub">A fixed team of threads takes jobs from a queue for you</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
@@ -612,7 +612,7 @@ submit: #999 failed: 404 Not Found: pokemon/999</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n026">
   <h2><code>ProcessPoolExecutor</code> <span class="sub">Same methods; each worker is a separate Python process</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
@@ -656,7 +656,7 @@ main&#x27;s hits = 0</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n027">
   <h2>The GIL <span class="sub">Why threads don't make Python's own computing faster</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -679,11 +679,11 @@ main&#x27;s hits = 0</pre>
 </section>
 
 <!-- ============================== PART 6 ============================== -->
-<section class="slide divider" data-title="Share nothing">
+<section class="slide divider" data-title="Share nothing" data-note="n028">
   <p class="tagline">No shared changes, nothing to race on</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n029">
   <h2>Pure functions don't race <span class="sub">Count the types on several pages of Pokémon</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)">
@@ -724,7 +724,7 @@ per_page = <span class="f">list</span>(<span class="f">map</span>(count_types, P
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n030">
   <h2>A functional style for concurrent code <span class="sub">Ch1's map of styles: one more tool</span></h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -737,11 +737,11 @@ per_page = <span class="f">list</span>(<span class="f">map</span>(count_types, P
 </section>
 
 <!-- ============================== CASE STUDY ============================== -->
-<section class="slide divider" data-title="Case study: measure it">
+<section class="slide divider" data-title="Case study: measure it" data-note="n031">
   <p class="tagline">Sequential vs threads vs processes, on a waiting job and a computing job</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n032">
   <h2>The experiment <span class="sub">Same jobs, three ways to run them, timed with <code>time.perf_counter</code></span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -777,14 +777,14 @@ per_page = <span class="f">list</span>(<span class="f">map</span>(count_types, P
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n033">
   <h2>Live demo: when did each job run?</h2>
   <div class="content top">
     <div class="demo" data-demo="gantt"><script type="application/json">{"io_job/sequential":{"total":3.3238,"bars":[[0,0.0,0.2101],[0,0.2101,0.4202],[0,0.4202,0.6256],[0,0.6256,0.8356],[0,0.8356,1.0457],[0,1.0457,1.2476],[0,1.2476,1.4529],[0,1.4529,1.6629],[0,1.6629,1.8726],[0,1.8726,2.0777],[0,2.0777,2.2878],[0,2.2878,2.4934],[0,2.4934,2.6937],[0,2.6938,2.9038],[0,2.9038,3.1138],[0,3.1138,3.3238]]},"io_job/threads":{"total":0.416,"bars":[[0,0.0002,0.2074],[1,0.0003,0.2036],[2,0.0003,0.2074],[3,0.0004,0.2074],[4,0.0004,0.2075],[5,0.0005,0.2074],[6,0.0005,0.2074],[7,0.0006,0.2074],[1,0.2036,0.4116],[0,0.2074,0.4156],[2,0.2074,0.4115],[5,0.2074,0.4115],[6,0.2074,0.4115],[7,0.2074,0.4116],[3,0.2074,0.4115],[4,0.2075,0.4116]]},"io_job/processes":{"total":0.5369,"bars":[[0,0.0839,0.288],[1,0.0854,0.2917],[2,0.0855,0.2861],[3,0.1021,0.3041],[4,0.1043,0.3088],[5,0.1054,0.315],[6,0.1062,0.3088],[7,0.1103,0.3149],[2,0.2863,0.4913],[0,0.2881,0.4981],[1,0.2918,0.4982],[3,0.3042,0.5142],[4,0.3089,0.519],[6,0.309,0.5172],[7,0.315,0.519],[5,0.3151,0.5191]]},"cpu_job/sequential":{"total":2.8908,"bars":[[0,0.0,0.1537],[0,0.1537,0.3992],[0,0.3992,0.708],[0,0.708,1.0759],[0,1.0759,1.4743],[0,1.4743,1.9112],[0,1.9112,2.3828],[0,2.3828,2.8908]]},"cpu_job/threads":{"total":3.3368,"bars":[[0,0.0001,1.2727],[1,0.0152,1.4909],[2,0.0228,2.5625],[3,0.0454,2.9281],[4,0.0872,2.9557],[5,0.0947,3.3197],[6,0.1456,3.3363],[7,0.1531,3.304]]},"cpu_job/processes":{"total":0.8222,"bars":[[0,0.0851,0.3221],[1,0.0899,0.5006],[2,0.0933,0.5977],[3,0.095,0.6815],[4,0.099,0.7182],[5,0.1095,0.7556],[6,0.1103,0.8046],[7,0.1136,0.8047]]}}</script></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n034">
   <h2>What the measurements say</h2>
   <div class="content">
     <table class="dt full compare">
@@ -805,7 +805,7 @@ per_page = <span class="f">list</span>(<span class="f">map</span>(count_types, P
 </section>
 
 <!-- ============================== CLOSE ============================== -->
-<section class="slide">
+<section class="slide" data-note="n035">
   <h2>Learning check</h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -820,7 +820,7 @@ per_page = <span class="f">list</span>(<span class="f">map</span>(count_types, P
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n036">
   <h2>Key takeaways</h2>
   <div class="content">
     <ol class="steps done">
@@ -833,7 +833,7 @@ per_page = <span class="f">list</span>(<span class="f">map</span>(count_types, P
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n037">
   <h2>Next: asyncio</h2>
   <div class="content">
     <div class="cols">

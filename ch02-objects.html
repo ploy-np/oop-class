@@ -14,7 +14,7 @@
 <div class="stage">
 
 <!-- ============================== TITLE ============================== -->
-<section class="slide title-slide">
+<section class="slide title-slide" data-note="n001">
   <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
   <div class="title-block">
     <div class="kicker">2147330 Programming Methodology · Chapter 2 · Week 2</div>
@@ -27,7 +27,7 @@
 </section>
 
 <!-- ============================== HOOK ============================== -->
-<section class="slide">
+<section class="slide" data-note="n002">
   <h2>CU Bank, version 1 <span class="sub">One customer, three global variables, two functions</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -69,7 +69,7 @@ None</pre></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n003">
   <h2>Version 3: a second account <span class="sub">Every global is doubled, and every function grows a branch per account</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -104,7 +104,7 @@ account1_password = <span class="s">&quot;nuts&quot;</span></pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n004">
   <h2>How far does this go? <span class="sub">Real output of v3, then a thought experiment</span></h2>
   <div class="content">
     <div class="cols" style="align-items:start">
@@ -121,7 +121,7 @@ None</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n005">
   <h2>By the end of today you can…</h2>
   <div class="content">
     <ol class="steps">
@@ -135,11 +135,11 @@ None</pre>
 </section>
 
 <!-- ============================== PART 1 ============================== -->
-<section class="slide divider" data-title="State + behaviour: classes and self">
+<section class="slide divider" data-title="State + behaviour: classes and self" data-note="n006">
   <p class="tagline">One blueprint, written once; as many accounts as you need</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n007">
   <h2>What is an account, really? <span class="sub">Some data, some actions, and rules that connect them</span></h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -151,7 +151,7 @@ None</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n008">
   <h2>Anatomy of a class</h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -192,7 +192,7 @@ None</pre>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n009">
   <h2>Class and instance <span class="sub">The class is the blueprint; each call builds a new object from it</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -222,14 +222,14 @@ joe = <span class="f">Account</span>(<span class="s">&quot;Joe&quot;</span>, <sp
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n010">
   <h2>Live demo: what is <code>self</code>? <span class="sub">Predict the print, then step through</span></h2>
   <div class="content top">
     <div class="demo" data-demo="names" data-preset="self"></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n011">
   <h2>Forgetting <code>self</code> <span class="sub">Run it and read the error message slowly</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -251,7 +251,7 @@ joe.<span class="f">deposit</span>(<span class="n">50</span>)</pre></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n012">
   <h2>Quick check: where is the bug?</h2>
   <div class="content">
     <div class="cols" style="align-items:start">
@@ -279,25 +279,25 @@ c.<span class="f">tick</span>()                       <span class="c"># (4)</spa
 </section>
 
 <!-- ============================== PART 2 ============================== -->
-<section class="slide divider" data-title="Many objects">
+<section class="slide divider" data-title="Many objects" data-note="n013">
   <p class="tagline">Independent instances, collections of objects, and an object that manages them</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n014">
   <h2>Live demo: two instances, one class</h2>
   <div class="content top">
     <div class="demo" data-demo="names" data-preset="two"></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n015">
   <h2>Pitfall: state on the class is shared</h2>
   <div class="content top">
     <div class="demo" data-demo="names" data-preset="shared"></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n016">
   <h2>A dict of objects <span class="sub">The account number is the key; the object carries everything else</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -329,7 +329,7 @@ accounts[<span class="n">1</span>].<span class="f">deposit</span>(<span class="n
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n017">
   <h2>An object that manages objects <span class="sub">The Bank owns the accounts and the numbering</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -366,11 +366,11 @@ CU Bank: 1 open, total 150</pre></div>
 </section>
 
 <!-- ============================== PART 3 ============================== -->
-<section class="slide divider" data-title="Case study: CU Bank, v1 to OOP">
+<section class="slide divider" data-title="Case study: CU Bank, v1 to OOP" data-note="n018">
   <p class="tagline">Five versions of one program: what each fixes, and what still hurts</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n019">
   <h2>Five versions at a glance</h2>
   <div class="content">
     <table class="dt full compare">
@@ -384,7 +384,7 @@ CU Bank: 1 open, total 150</pre></div>
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n020">
   <h2>v4: three lists that must agree <span class="sub">Account number i means position i in every list</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -414,7 +414,7 @@ del names[mary]          <span class="c"># close Mary&#x27;s account, but in one
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n021">
   <h2>v5: one record per account, but no guard <span class="sub">A list of dicts keeps the data together</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -450,7 +450,7 @@ accounts[joe][<span class="s">&quot;balance&quot;</span>] = -<span class="n">999
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n022">
   <h2>Review a real textbook class <span class="sub">Kalb's <code>Bank.withdraw</code>: written to teach classes step by step, not as a final design</span></h2>
   <div class="content top">
     <div class="demo smells" data-demo="smells"><pre class="code sm"><span class="sm" data-smell="Takes no arguments: it asks the user itself, so a test must type"><span class="k">def</span> <span class="f">withdraw</span>(self):</span>
@@ -469,7 +469,7 @@ accounts[joe][<span class="s">&quot;balance&quot;</span>] = -<span class="n">999
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n023">
   <h2>Refactor: rules in classes, input and output at the edge</h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -493,7 +493,7 @@ accounts[joe][<span class="s">&quot;balance&quot;</span>] = -<span class="n">999
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n024">
   <h2>The case study on one card</h2>
   <div class="content">
     <div class="review-card">
@@ -507,11 +507,11 @@ accounts[joe][<span class="s">&quot;balance&quot;</span>] = -<span class="n">999
 </section>
 
 <!-- ============================== PART 4 ============================== -->
-<section class="slide divider" data-title="Modelling from a spec">
+<section class="slide divider" data-title="Modelling from a spec" data-note="n025">
   <p class="tagline">Before writing a class, decide which classes you need</p>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n026">
   <h2>Noun/verb analysis <span class="sub">Nouns suggest classes and attributes; verbs suggest methods</span></h2>
   <div class="content">
     <div class="spec marked">CU Eats lets a <span class="nn">customer</span> build an <span class="nn">order</span> from one <span class="nn">restaurant</span>.
@@ -530,7 +530,7 @@ accounts[joe][<span class="s">&quot;balance&quot;</span>] = -<span class="n">999
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n027">
   <h2>CRC cards: Class, Responsibilities, Collaborators <span class="sub">One index card per class; pairs, 4 minutes, not graded</span></h2>
   <div class="content top">
     <div class="crc">
@@ -547,7 +547,7 @@ accounts[joe][<span class="s">&quot;balance&quot;</span>] = -<span class="n">999
 </section>
 
 <!-- ============================== CLOSE ============================== -->
-<section class="slide">
+<section class="slide" data-note="n028">
   <h2>Learning check</h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -562,7 +562,7 @@ accounts[joe][<span class="s">&quot;balance&quot;</span>] = -<span class="n">999
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n029">
   <h2>Key takeaways</h2>
   <div class="content">
     <ol class="steps done">
@@ -575,7 +575,7 @@ accounts[joe][<span class="s">&quot;balance&quot;</span>] = -<span class="n">999
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n030">
   <h2>Lab 2: implement classes from a spec <span class="sub">About 90 minutes, at your own pace, graded by the course grader</span></h2>
   <div class="content top">
     <div class="cols wide-right" style="align-items:start">
@@ -600,7 +600,7 @@ accounts[joe][<span class="s">&quot;balance&quot;</span>] = -<span class="n">999
   </div>
 </section>
 
-<section class="slide">
+<section class="slide" data-note="n031">
   <h2>Next week: errors, exceptions &amp; unit tests</h2>
   <div class="content">
     <div class="cols">

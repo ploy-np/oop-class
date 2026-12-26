@@ -6,3 +6,8 @@ labs/source/
 .venv*/
 .ruff_cache/
 _shot_tmp.html
+
+# Private speaker notes: never publish them
+/speaker-notes/
+# These build scripts contain the speaker notes
+/tools/build_ch*.py
