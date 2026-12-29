@@ -36,7 +36,7 @@
 
   <section class="section" id="chapters">
     <h2>Chapters</h2>
-    <p class="lede">HTML slides with live demos. Code boxes marked ▶ Run execute real Python in your browser, so you can edit them and try your own ideas.</p>
+    <p class="lede">HTML slides with live demos. Code boxes marked ▶ Run execute real Python in your browser, so you can edit them and try your own ideas. Every listing in the slides comes from the files under each chapter's <b>Code</b> button: Python 3.10 or newer, no extra packages unless stated.</p>
     <div class="chapters">
 
       <article class="ch">
@@ -47,6 +47,15 @@
         <div class="actions">
           <a class="btn" href="ch01-methodology.html"><i data-icon="right"></i>Open slides</a>
           <a class="btn ghost" href="pdf/ch01-methodology.pdf" download><i data-icon="pdf"></i>PDF</a>
+          <button class="btn ghost" type="button" aria-expanded="false" aria-controls="code-ch01"><i data-icon="code"></i>Code</button>
+        </div>
+        <div class="ch-code" id="code-ch01" hidden>
+          <ul>
+            <li><a href="code/ch01/scores.csv" download>scores.csv</a><span>Six students' homework, midterm and final scores, read by all three scripts.</span></li>
+            <li><a href="code/ch01/grades_messy.py" download>grades_messy.py</a><span>Version A: the grade report as one top-level script. It works; try to change it.</span></li>
+            <li><a href="code/ch01/grades_messy_changed.py" download>grades_messy_changed.py</a><span>Version A after the 8-level-scale change request, with one copy of the A rule forgotten: it reports two As when there is one.</span></li>
+            <li><a href="code/ch01/grades_clean.py" download>grades_clean.py</a><span>Version B: named constants, four small functions, <code>with</code> + <code>csv</code>, f-strings. The change request is a one-line edit of <code>CUTOFFS</code>.</span></li>
+          </ul>
         </div>
       </article>
 
@@ -54,65 +63,167 @@
         <div class="num">CHAPTER 02 · WEEK 2</div>
         <h3>From Procedures to Objects</h3>
         <p>The procedural CU Bank and its doubling globals; state plus behaviour; classes, instances, <code>__init__</code> and <code>self</code>; independent instances and the shared-class-attribute trap; a Bank that manages Accounts; five versions of CU Bank compared; modelling a spec with nouns, verbs and CRC cards.</p>
-        <div class="meta"><span class="pill blue">4 live demos</span><span class="pill green">5 runnable boxes</span><span class="pill yellow">Lab 2</span></div>
+        <div class="meta"><span class="pill blue">4 live demos</span><span class="pill green">5 runnable boxes</span></div>
         <div class="actions">
           <a class="btn" href="ch02-objects.html"><i data-icon="right"></i>Open slides</a>
           <a class="btn ghost" href="pdf/ch02-objects.pdf" download><i data-icon="pdf"></i>PDF</a>
+          <button class="btn ghost" type="button" aria-expanded="false" aria-controls="code-ch02"><i data-icon="code"></i>Code</button>
+        </div>
+        <div class="ch-code" id="code-ch02" hidden>
+          <ul>
+            <li><a href="code/ch02/bank_v1_one_account.py" download>bank_v1_one_account.py</a><span>CU Bank v1: one account in three global variables.</span></li>
+            <li><a href="code/ch02/bank_v3_two_accounts.py" download>bank_v3_two_accounts.py</a><span>v3: a second account doubles every global and every function.</span></li>
+            <li><a href="code/ch02/bank_v4_parallel_lists.py" download>bank_v4_parallel_lists.py</a><span>v4: parallel lists. One forgotten <code>del</code> gives Ann Mary's money.</span></li>
+            <li><a href="code/ch02/bank_v5_list_of_dicts.py" download>bank_v5_list_of_dicts.py</a><span>v5: a list of dicts. The data stays together, but nothing guards it.</span></li>
+            <li><a href="code/ch02/account.py" download>account.py</a><span>The <code>Account</code> class: state plus the behaviour that guards it.</span></li>
+            <li><a href="code/ch02/bank.py" download>bank.py</a><span>A <code>Bank</code> that owns a dict of accounts and hands out account numbers.</span></li>
+            <li><a href="code/ch02/bank_menu.py" download>bank_menu.py</a><span>The text menu: the only file that calls <code>input()</code>.</span></li>
+          </ul>
         </div>
       </article>
 
       <article class="ch">
+        <di      <article class="ch">
         <div class="num">CHAPTER 03 · WEEK 3</div>
-        <h3>Errors, Exceptions &amp; Unit Tests</h3>
-        <p>The bare <code>except</code> that made 400 baht vanish; reading tracebacks; how an exception travels up the call stack; custom exceptions; EAFP vs LBYL; an all-or-nothing context manager; three error strategies compared; pytest with fixtures and parametrize; red–green TDD; the debugger.</p>
-        <div class="meta"><span class="pill blue">3 live demos</span><span class="pill green">2 runnable boxes</span></div>
+        <h3>Composition &amp; Encapsulation</h3>
+        <p>One line of client code that skips the rules; a bank that owns its accounts and delegates to them; refusing bad values with <code>raise</code>, and why <code>True</code> is a whole number; invariants, underscores and <code>@property</code>; a property that leaks its list; Kalb's Club and Inventory: why direct access breaks when the representation changes; <code>@dataclass</code>.</p>
+        <div class="meta"><span class="pill blue">3 live demos</span><span class="pill green">6 runnable boxes</span><span class="pill yellow">Lab 2</span></div>
         <div class="actions">
-          <a class="btn" href="ch03-exceptions-tests.html"><i data-icon="right"></i>Open slides</a>
-          <a class="btn ghost" href="pdf/ch03-exceptions-tests.pdf" download><i data-icon="pdf"></i>PDF</a>
+          <a class="btn" href="ch03-composition.html"><i data-icon="right"></i>Open slides</a>
+          <a class="btn ghost" href="pdf/ch03-composition.pdf" download><i data-icon="pdf"></i>PDF</a>
+          <button class="btn ghost" type="button" aria-expanded="false" aria-controls="code-ch03"><i data-icon="code"></i>Code</button>
+        </div>
+        <div class="ch-code" id="code-ch03" hidden>
+          <ul>
+            <li><a href="code/ch03/account_public.py" download>account_public.py</a><span>Version A: a public <code>balance</code>. One client line takes Ann to −400 without calling <code>withdraw</code>.</span></li>
+            <li><a href="code/ch03/account_encapsulated.py" download>account_encapsulated.py</a><span>Version B: <code>_balance</code> behind a read-only property. The same line raises <code>AttributeError</code>.</span></li>
+            <li><a href="code/ch03/bank.py" download>bank.py</a><span>CU Bank: a <code>Bank</code> that owns its accounts privately, delegates to them, and never half-does a transfer.</span></li>
+            <li><a href="code/ch03/refuse.py" download>refuse.py</a><span><code>raise</code>: refuse a bad value and say why.</span></li>
+            <li><a href="code/ch03/whole_numbers.py" download>whole_numbers.py</a><span>Is it a whole number? Why <code>isinstance(True, int)</code> is <code>True</code>.</span></li>
+            <li><a href="code/ch03/club_leak.py" download>club_leak.py</a><span>A property that returns the internal list: three members in a club of two.</span></li>
+            <li><a href="code/ch03/account_owner.py" download>account_owner.py</a><span><code>@property</code> with a validating setter, and a read-only balance.</span></li>
+            <li><a href="code/ch03/account_interest.py" download>account_interest.py</a><span>Kalb's interest-rate story: a stored value becomes a computed property; client code doesn't change.</span></li>
+            <li><a href="code/ch03/club_kalb.py" download>club_kalb.py</a><span>Kalb's Club (Listing 8-3) with client code that bypasses the limit and crashes it later.</span></li>
+            <li><a href="code/ch03/club.py" download>club.py</a><span>The refactored Club: private state, read-only properties, a full club that raises <code>ValueError</code>, checks in <code>__init__</code>.</span></li>
+            <li><a href="code/ch03/inventory_v1.py" download>inventory_v1.py</a> <a href="code/ch03/inventory_v2.py" download>v2</a> <a href="code/ch03/inventory_v3.py" download>v3</a><span>One interface, three representations: a list of tuples, a dict, an SQLite table.</span></li>
+            <li><a href="code/ch03/check_clients.py" download>check_clients.py</a><span>Runs six client lines on all three Inventory versions: interface lines survive, <code>_items</code> lines break.</span></li>
+            <li><a href="code/ch03/entry.py" download>entry.py</a><span><code>@dataclass</code>: a frozen <code>Entry</code> with <code>__post_init__</code> checks, and <code>default_factory</code>.</span></li>
+          </ul>
         </div>
       </article>
 
       <article class="ch">
         <div class="num">CHAPTER 04 · WEEK 4</div>
-        <h3>Composition &amp; Encapsulation</h3>
-        <p>One line of client code that skips the rules; a bank that owns its accounts and delegates to them; invariants, underscores and <code>@property</code>; a property that leaks its list; Kalb's Club and a three-version Inventory: why direct access breaks when the representation changes; <code>@dataclass</code>.</p>
-        <div class="meta"><span class="pill blue">3 live demos</span><span class="pill green">4 runnable boxes</span><span class="pill yellow">Lab 3</span></div>
+        <h3>Inheritance, Polymorphism &amp; Design Principles</h3>
+        <p>Shapes with and without <code>if kind ==</code>, and a triangle that crashes far from its bug; polymorphism and duck typing; inherit, override, extend with <code>super()</code>; which method runs; two base classes; abstract base classes vs protocols; the fragile base class and composition; single responsibility, open/closed, dependency inversion; reference counts and class variables. Self-study: <code>__slots__</code>.</p>
+        <div class="meta"><span class="pill blue">4 live demos</span><span class="pill green">11 runnable boxes</span></div>
         <div class="actions">
-          <a class="btn" href="ch04-composition.html"><i data-icon="right"></i>Open slides</a>
-          <a class="btn ghost" href="pdf/ch04-composition.pdf" download><i data-icon="pdf"></i>PDF</a>
+          <a class="btn" href="ch04-inheritance.html"><i data-icon="right"></i>Open slides</a>
+          <a class="btn ghost" href="pdf/ch04-inheritance.pdf" download><i data-icon="pdf"></i>PDF</a>
+          <button class="btn ghost" type="button" aria-expanded="false" aria-controls="code-ch04"><i data-icon="code"></i>Code</button>
+        </div>
+        <div class="ch-code" id="code-ch04" hidden>
+          <ul>
+            <li><a href="code/ch04/shapes_if.py" download>shapes_if.py</a><span>Version A: shapes as dicts, and an <code>if kind ==</code> chain in every function.</span></li>
+            <li><a href="code/ch04/shapes_if_triangle.py" download>shapes_if_triangle.py</a><span>Version A after "add triangles", one branch forgotten: it crashes in a <code>print</code>, far from the bug.</span></li>
+            <li><a href="code/ch04/shapes_poly.py" download>shapes_poly.py</a><span>Version B: one class per shape; the triangle is a new class and no other line changes.</span></li>
+            <li><a href="code/ch04/playlist.py" download>playlist.py</a><span><code>__len__</code>: make <code>len()</code> work on your own class.</span></li>
+            <li><a href="code/ch04/two_bases.py" download>two_bases.py</a><span>A class with two base classes, and the order in which Python searches them.</span></li>
+            <li><a href="code/ch04/shapes_abc.py" download>shapes_abc.py</a><span>An abstract <code>Shape</code> with a shared <code>describe</code>; <code>Square(Rectangle)</code>; the MRO; <code>Shape()</code> refused.</span></li>
+            <li><a href="code/ch04/shapes_protocol.py" download>shapes_protocol.py</a><span>A <code>Protocol</code>: any object with <code>area()</code> is accepted. Try <code>mypy shapes_protocol.py</code>.</span></li>
+            <li><a href="code/ch04/pets.py" download>pets.py</a><span>Kalb's pets plus a robot: one call, three behaviours, no shared base class.</span></li>
+            <li><a href="code/ch04/employees.py" download>employees.py</a><span>Employee → Manager: inherit, override, extend with <code>super()</code>.</span></li>
+            <li><a href="code/ch04/display_money.py" download>display_money.py</a><span>The shape of Kalb's <code>DisplayMoney</code> without pygame: extending a class you did not write.</span></li>
+            <li><a href="code/ch04/fragile_v1.py" download>fragile_v1.py</a> <a href="code/ch04/fragile_v2.py" download>v2</a><span>The fragile base class: a counting subclass reports 4, then 0, for two items.</span></li>
+            <li><a href="code/ch04/inventory_composition.py" download>inventory_composition.py</a><span>The fix by composition: has-a and delegate; correct with either library version.</span></li>
+            <li><a href="code/ch04/enemies.py" download>enemies.py</a><span>Enemies built from a mover and a weapon; a part is swapped while the game runs.</span></li>
+            <li><a href="code/ch04/scores_dip.py" download>scores_dip.py</a><span>Dependency inversion: a <code>Game</code> that takes any score store (memory for tests, a JSON file for real).</span></li>
+            <li><a href="code/ch04/refcount.py" download>refcount.py</a><span>Reference counts, immediate freeing, and a cycle that only <code>gc.collect()</code> frees.</span></li>
+            <li><a href="code/ch04/class_vars.py" download>class_vars.py</a><span>Class vs instance variables, and a list shared by every team.</span></li>
+            <li><a href="code/ch04/slots.py" download>slots.py</a><span><code>__slots__</code>: a typo caught, and the memory of 100,000 points measured.</span></li>
+          </ul>
         </div>
       </article>
 
       <article class="ch">
         <div class="num">CHAPTER 05 · WEEK 6</div>
-        <h3>Inheritance, Polymorphism &amp; Design Principles</h3>
-        <p>Shapes with and without <code>if kind ==</code>, and a triangle that crashes far from its bug; polymorphism and duck typing; inherit, override, extend with <code>super()</code>; which method runs; abstract base classes vs protocols; the fragile base class and composition; single responsibility, open/closed, dependency inversion; reference counts, class variables, <code>__slots__</code>.</p>
-        <div class="meta"><span class="pill blue">4 live demos</span><span class="pill green">10 runnable boxes</span></div>
+        <h3>Class Diagrams &amp; Design Patterns</h3>
+        <p>UML class boxes and the six arrows, multiplicity and object diagrams, drawn from a small RPG; a platformer read as a design, before and after; a God class and its three smells; Strategy (enemy brains), Observer (a score event bus) and State (game scenes), each from naive code to pattern; Factory, Command and MVC; when not to use a pattern.</p>
+        <div class="meta"><span class="pill blue">2 live demos</span><span class="pill green">2 runnable boxes</span><span class="pill yellow">Lab 3 (PIE)</span></div>
         <div class="actions">
-          <a class="btn" href="ch05-inheritance.html"><i data-icon="right"></i>Open slides</a>
-          <a class="btn ghost" href="pdf/ch05-inheritance.pdf" download><i data-icon="pdf"></i>PDF</a>
+          <a class="btn" href="ch05-patterns.html"><i data-icon="right"></i>Open slides</a>
+          <a class="btn ghost" href="pdf/ch05-patterns.pdf" download><i data-icon="pdf"></i>PDF</a>
+          <button class="btn ghost" type="button" aria-expanded="false" aria-controls="code-ch05"><i data-icon="code"></i>Code</button>
+        </div>
+        <div class="ch-code" id="code-ch05" hidden>
+          <ul>
+            <li><a href="code/ch05/rpg.py" download>rpg.py</a><span>A small RPG that uses all six UML relationships: inheritance, realization, composition, aggregation, association, dependency.</span></li>
+            <li><a href="code/ch05/god_game.py" download>god_game.py</a><span>A God class: one <code>Game</code> with a mode string, enemy dicts and scoring side effects, played by a script.</span></li>
+            <li><a href="code/ch05/strategy_naive.py" download>strategy_naive.py</a> <a href="code/ch05/strategy.py" download>strategy.py</a><span>Enemy brains as an <code>if</code> chain, then as Strategy objects swapped while the game runs.</span></li>
+            <li><a href="code/ch05/strategy_functions.py" download>strategy_functions.py</a><span>Strategies as plain functions: <code>sorted(key=…)</code> and an enemy whose brain is a function.</span></li>
+            <li><a href="code/ch05/observer_naive.py" download>observer_naive.py</a> <a href="code/ch05/observer.py" download>observer.py</a><span>A score that calls every listener by name, then an <code>EventBus</code> with subscribe, unsubscribe and publish.</span></li>
+            <li><a href="code/ch05/state_naive.py" download>state_naive.py</a> <a href="code/ch05/state.py" download>state.py</a><span>Game scenes as a mode string, then as State objects; both print the same run.</span></li>
+            <li><a href="code/ch05/command_undo.py" download>command_undo.py</a><span>Command: moves as objects with <code>do</code> and <code>undo</code>, and an undo stack.</span></li>
+          </ul>
         </div>
       </article>
 
       <article class="ch">
         <div class="num">CHAPTER 06 · WEEK 7</div>
-        <h3>Class Diagrams &amp; Design Patterns</h3>
-        <p>UML class boxes and the six arrows, multiplicity and object diagrams, drawn from a small RPG; a platformer read as a design, before and after; a God class and its three smells; Strategy (enemy brains), Observer (a score event bus) and State (game scenes), each from naive code to pattern; Factory, Command and MVC; when not to use a pattern.</p>
-        <div class="meta"><span class="pill blue">2 live demos</span><span class="pill green">2 runnable boxes</span><span class="pill yellow">Lab 4 (PIE)</span></div>
+        <h3>Exceptions</h3>
+        <p>The bare <code>except</code> that made 400 baht vanish; reading tracebacks; how an exception travels up the call stack; custom exceptions; EAFP vs LBYL; <code>with</code>, and changes that are all or nothing; three error strategies compared. Self-study: pytest with fixtures and parametrize, red–green TDD, the debugger.</p>
+        <div class="meta"><span class="pill blue">3 live demos</span><span class="pill green">3 runnable boxes</span><span class="pill yellow">Lab 4</span></div>
         <div class="actions">
-          <a class="btn" href="ch06-patterns.html"><i data-icon="right"></i>Open slides</a>
-          <a class="btn ghost" href="pdf/ch06-patterns.pdf" download><i data-icon="pdf"></i>PDF</a>
+          <a class="btn" href="ch06-exceptions.html"><i data-icon="right"></i>Open slides</a>
+          <a class="btn ghost" href="pdf/ch06-exceptions.pdf" download><i data-icon="pdf"></i>PDF</a>
+          <button class="btn ghost" type="button" aria-expanded="false" aria-controls="code-ch06"><i data-icon="code"></i>Code</button>
+        </div>
+        <div class="ch-code" id="code-ch06" hidden>
+          <ul>
+            <li><a href="code/ch06/bank_silent.py" download>bank_silent.py</a><span>The hook: a bare <code>except</code> turns a typo into "failed", and 400 baht vanishes.</span></li>
+            <li><a href="code/ch06/bank_loud.py" download>bank_loud.py</a><span>The same code without the <code>try</code>: the traceback names the bug on the first run.</span></li>
+            <li><a href="code/ch06/flow.py" download>flow.py</a><span>The order in which <code>try</code>, <code>except</code>, <code>else</code> and <code>finally</code> run.</span></li>
+            <li><a href="code/ch06/hierarchy.py" download>hierarchy.py</a><span>A small exception hierarchy; why the specific <code>except</code> goes first.</span></li>
+            <li><a href="code/ch06/account.py" download>account.py</a><span>CU Bank accounts with custom exceptions, a <code>Transaction</code> context manager and an all-or-nothing <code>transfer</code>.</span></li>
+            <li><a href="code/ch06/transaction_demo.py" download>transaction_demo.py</a><span>A transfer to a frozen account is rolled back.</span></li>
+            <li><a href="code/ch06/check_first.py" download>check_first.py</a><span>All or nothing without undo: check every line of an order, then change the stock.</span></li>
+            <li><a href="code/ch06/withdraw_strategies.py" download>withdraw_strategies.py</a><span>The case study: return a code, print, or raise, with a caller that forgets to check.</span></li>
+            <li><a href="code/ch06/test_account.py" download>test_account.py</a><span>pytest tests: fixtures, <code>pytest.raises</code>, <code>parametrize</code>.</span></li>
+            <li><a href="code/ch06/fees.py" download>fees.py</a><span>The transfer-fee rule, and <a href="code/ch06/fees_buggy.py" download>fees_buggy.py</a>, its first draft with two bugs.</span></li>
+            <li><a href="code/ch06/test_fees.py" download>test_fees.py</a><span>Tests that catch both bugs: copy <code>fees_buggy.py</code> over <code>fees.py</code> to see them fail.</span></li>
+            <li><a href="code/ch06/debug_me.py" download>debug_me.py</a><span>For the debugger: it crashes in one function, but the bug is in another.</span></li>
+          </ul>
         </div>
       </article>
 
-      <article class="ch">
-        <div class="num">CHAPTER 07 · WEEK 9</div>
+v class="num">CHAPTER 07 · WEEK 9</div>
         <h3>Pygame OOP: Event-Driven Programs</h3>
         <p>Why <code>input()</code> can't drive a game; the event loop (events → update → draw → tick) and frame-rate independence with <code>dt</code>; balls and sprites as objects in a <code>Group</code>; a button as a click state machine with a callback, and its tests; State for scenes and Observer for game events; Higher or Lower reviewed and refactored into a testable model, with a first sequence diagram (one click on Higher); A self-study appendix: a platformer scrolled with a camera instead of <code>shift_world</code>, collecting blocks, collision checks and what n × n pairs cost.</p>
         <div class="meta"><span class="pill blue">3 live demos</span><span class="pill green">2 runnable boxes</span></div>
         <div class="actions">
           <a class="btn" href="ch07-pygame.html"><i data-icon="right"></i>Open slides</a>
           <a class="btn ghost" href="pdf/ch07-pygame.pdf" download><i data-icon="pdf"></i>PDF</a>
+          <button class="btn ghost" type="button" aria-expanded="false" aria-controls="code-ch07"><i data-icon="code"></i>Code</button>
+        </div>
+        <div class="ch-code" id="code-ch07" hidden>
+          <ul>
+            <li><a href="code/ch07/hook_input.py" download>hook_input.py</a><span>The hook: a text game built on <code>input()</code>. The rock only falls when you press Enter.</span></li>
+            <li><a href="code/ch07/loop_minimal.py" download>loop_minimal.py</a><span>The smallest game loop: events → update → draw → tick; a KEYDOWN event vs keys held down.</span></li>
+            <li><a href="code/ch07/dt_demo.py" download>dt_demo.py</a><span>Why speeds are per second: one second of movement at 30, 60 and 144 fps.</span></li>
+            <li><a href="code/ch07/balls_procedural.py" download>balls_procedural.py</a> <a href="code/ch07/balls_oop.py" download>balls_oop.py</a> <a href="code/ch07/ball.py" download>ball.py</a><span>Five bouncing balls in parallel lists, then as <code>Ball</code> objects (click to add one).</span></li>
+            <li><a href="code/ch07/sprites.py" download>sprites.py</a><span><code>pygame.sprite</code>: a player, falling coins and a bouncer in one <code>Group</code>; collisions.</span></li>
+            <li><a href="code/ch07/click_naive.py" download>click_naive.py</a><span>Clicks checked in the main loop: releasing over a button counts as a click.</span></li>
+            <li><a href="code/ch07/button.py" download>button.py</a> <a href="code/ch07/button_demo.py" download>button_demo.py</a><span>A <code>Button</code> with an idle/armed/disarmed state machine and an <code>on_click</code> callback.</span></li>
+            <li><a href="code/ch07/test_button.py" download>test_button.py</a><span>pytest tests for the button with fake mouse events: no window needed.</span></li>
+            <li><a href="code/ch07/scenes.py" download>scenes.py</a><span>State: Menu, Playing, Paused and GameOver scenes, each with <code>handle_event</code>, <code>update</code> and <code>draw</code>.</span></li>
+            <li><a href="code/ch07/coin_bus.py" download>coin_bus.py</a><span>Observer: collecting a coin publishes an event; the HUD, a sound and an achievement listen.</span></li>
+            <li><a href="code/ch07/higher_or_lower/Main_HigherOrLower.py" download>higher_or_lower/</a><span>Kalb's Higher or Lower (with images and sounds), plus the refactor: <a href="code/ch07/higher_or_lower/hol_model.py" download>hol_model.py</a> (the rules, no pygame) and <a href="code/ch07/higher_or_lower/main_v2.py" download>main_v2.py</a> (view and callbacks).</span></li>
+            <li><a href="code/ch07/platform_moving.py" download>platform_moving.py</a><span>The 2025 course's platformer with moving platforms and <code>shift_world</code>, unchanged.</span></li>
+            <li><a href="code/ch07/platformer_v2.py" download>platformer_v2.py</a> <a href="code/ch07/test_platformer.py" download>test_platformer.py</a><span>The refactor: a <code>Camera</code>, levels as data, no <code>isinstance</code>, no back-references; it draws the same frames as the original. Tests for landing, riding and the camera.</span></li>
+            <li><a href="code/ch07/collecting_blocks.py" download>collecting_blocks.py</a><span>Appendix: the 2025 course's collecting-blocks game, unchanged: a <code>Game</code> object, sprite groups, and six things to review.</span></li>
+            <li><a href="code/ch07/blocks_v2.py" download>blocks_v2.py</a> <a href="code/ch07/test_blocks.py" download>test_blocks.py</a><span>The refactor: gold and pink blocks, a 20-second round, speeds × dt, the mouse as events, <code>reset()</code>; and pytest tests of its rules.</span></li>
+            <li><a href="code/ch07/collide_scale.py" download>collide_scale.py</a><span>Times <code>spritecollide</code> and <code>groupcollide</code> for 50 to 1,600 sprites, and a grid that finds the same hits much faster.</span></li>
+          </ul>
         </div>
       </article>
 
@@ -124,6 +235,24 @@
         <div class="actions">
           <a class="btn" href="ch08-apis.html"><i data-icon="right"></i>Open slides</a>
           <a class="btn ghost" href="pdf/ch08-apis.pdf" download><i data-icon="pdf"></i>PDF</a>
+          <button class="btn ghost" type="button" aria-expanded="false" aria-controls="code-ch08"><i data-icon="code"></i>Code</button>
+        </div>
+        <div class="ch-code" id="code-ch08" hidden>
+          <ul>
+            <li><a href="code/ch08/hook_api.py" download>hook_api.py</a><span>Two APIs for the same job: ten positional slots, or three arguments and named options.</span></li>
+            <li><a href="code/ch08/options.py" download>options.py</a><span>Defaults and keyword-only parameters (the <code>*</code>); a call with unexplained numbers is refused.</span></li>
+            <li><a href="code/ch08/errors_contract.py" download>errors_contract.py</a><span>"Not found" as <code>None</code>, as <code>-1</code>, and as a library exception with a base class.</span></li>
+            <li><a href="code/ch08/deprecation.py" download>deprecation.py</a><span>Renaming a method without breaking callers: the old name warns with <code>DeprecationWarning</code>.</span></li>
+            <li><a href="code/ch08/vector.py" download>vector.py</a> <a href="code/ch08/fraction.py" download>fraction.py</a><span>Magic methods: arithmetic, <code>==</code>, <code>abs</code>, <code>len</code>, unpacking, ordering, hashing, <code>sum()</code>.</span></li>
+            <li><a href="code/ch08/first_request.py" download>first_request.py</a> <a href="code/ch08/pages.py" download>pages.py</a> <a href="code/ch08/weather.py" download>weather.py</a><span>One GET and its Response; following <code>next</code> through pages; query parameters and rate-limit headers.</span></li>
+            <li><a href="code/ch08/failures.py" download>failures.py</a><span>A 404, a timeout and a missing host: three failures, three exceptions.</span></li>
+            <li><a href="code/ch08/retry.py" download>retry.py</a><span>Retry with exponential backoff, jitter and <code>Retry-After</code>, tested against a fake server.</span></li>
+            <li><a href="code/ch08/keys.py" download>keys.py</a><span>Reading an API key from the environment or a <code>.env</code> file.</span></li>
+            <li><a href="code/ch08/scattered.py" download>scattered.py</a><span>Before wrapping: URLs, JSON layout and units spread over three files (and a 4 m Pikachu).</span></li>
+            <li><a href="code/ch08/pokeclient.py" download>pokeclient.py</a> <a href="code/ch08/client_demo.py" download>client_demo.py</a> <a href="code/ch08/test_pokeclient.py" download>tests</a><span>The Adapter: a client that returns frozen dataclasses, raises its own errors, and is tested with a fake session.</span></li>
+            <li><a href="code/ch08/weather_client.py" download>weather_client.py</a><span>The same design for Open-Meteo: <code>Weather</code> with an <code>is_rainy</code> property.</span></li>
+            <li><a href="code/ch08/with_urllib.py" download>with_urllib.py</a> <a href="code/ch08/with_requests.py" download>with_requests.py</a><span>The case study: the same function with the standard library and with requests.</span></li>
+          </ul>
         </div>
       </article>
 
@@ -135,6 +264,23 @@
         <div class="actions">
           <a class="btn" href="ch09-concurrency.html"><i data-icon="right"></i>Open slides</a>
           <a class="btn ghost" href="pdf/ch09-concurrency.pdf" download><i data-icon="pdf"></i>PDF</a>
+          <button class="btn ghost" type="button" aria-expanded="false" aria-controls="code-ch09"><i data-icon="code"></i>Code</button>
+        </div>
+        <div class="ch-code" id="code-ch09" hidden>
+          <ul>
+            <li><a href="code/ch09/pokeapi_fake.py" download>pokeapi_fake.py</a><span>A stand-in for the PokéAPI: the same kind of answer after 0.2 s, no network. Most scripts import it.</span></li>
+            <li><a href="code/ch09/hook_sequential.py" download>hook_sequential.py</a> <a href="code/ch09/hook_threads.py" download>hook_threads.py</a><span>The hook: 30 requests one after another (6 s, CPU busy 0.001 s), then one thread each (0.2 s).</span></li>
+            <li><a href="code/ch09/pokedex_real.py" download>pokedex_real.py</a><span>The same against the real PokéAPI, sequential and with a thread pool. Needs internet and <code>pip install requests</code>.</span></li>
+            <li><a href="code/ch09/kitchen.py" download>kitchen.py</a> <a href="code/ch09/thread_subclass.py" download>thread_subclass.py</a><span><code>Thread(target=…)</code>, <code>start()</code> and <code>join()</code>; a <code>Thread</code> subclass that overrides <code>run()</code>.</span></li>
+            <li><a href="code/ch09/race_account.py" download>race_account.py</a> <a href="code/ch09/safe_account.py" download>safe_account.py</a><span>A lost update: four threads deposit into one account and money vanishes; the fix with a private <code>Lock</code>.</span></li>
+            <li><a href="code/ch09/atm.py" download>atm.py</a><span>Check-then-act: two ATMs both pay 800 from 1,000; the safe version locks the check and the change together.</span></li>
+            <li><a href="code/ch09/deadlock.py" download>deadlock.py</a><span>Two transfers in opposite directions deadlock; taking locks in a fixed order fixes it.</span></li>
+            <li><a href="code/ch09/producer_consumer.py" download>producer_consumer.py</a><span>Three workers take ids from a <code>Queue</code> and hand results back through another; <code>logging</code> shows which thread did what.</span></li>
+            <li><a href="code/ch09/game_fetch.py" download>game_fetch.py</a><span>A 30-fps loop fetching high scores: in the loop it freezes; in a worker thread with a queue it doesn't.</span></li>
+            <li><a href="code/ch09/pool_io.py" download>pool_io.py</a> <a href="code/ch09/process_rules.py" download>process_rules.py</a><span><code>ThreadPoolExecutor</code> with <code>map</code>, <code>submit</code> and <code>as_completed</code>; three rules of <code>ProcessPoolExecutor</code>.</span></li>
+            <li><a href="code/ch09/pure_style.py" download>pure_style.py</a><span>Counting types with a shared dict and a lock, vs pure functions and a merge.</span></li>
+            <li><a href="code/ch09/case_study.py" download>case_study.py</a><span>The case study: an I/O job and a CPU job, run sequentially, in a thread pool and in a process pool, and timed.</span></li>
+          </ul>
         </div>
       </article>
 
@@ -146,6 +292,24 @@
         <div class="actions">
           <a class="btn" href="ch10-asyncio.html"><i data-icon="right"></i>Open slides</a>
           <a class="btn ghost" href="pdf/ch10-asyncio.pdf" download><i data-icon="pdf"></i>PDF</a>
+          <button class="btn ghost" type="button" aria-expanded="false" aria-controls="code-ch10"><i data-icon="code"></i>Code</button>
+        </div>
+        <div class="ch-code" id="code-ch10" hidden>
+          <ul>
+            <li><a href="code/ch10/pokeapi_fake.py" download>pokeapi_fake.py</a><span>Ch9's fake PokéAPI (0.2 s a request, no network) plus <code>aget_pokemon</code>, its async twin. Every script imports it.</span></li>
+            <li><a href="code/ch10/hook.py" download>hook.py</a><span>30 Pokémon one at a time (6 s), with 30 threads, and with asyncio in one thread (0.2 s each).</span></li>
+            <li><a href="code/ch10/coroutines.py" download>coroutines.py</a> <a href="code/ch10/forgot_await.py" download>forgot_await.py</a><span>A coroutine object runs nothing until awaited; the error and warning you get when you forget <code>await</code>.</span></li>
+            <li><a href="code/ch10/interleave.py" download>interleave.py</a><span>Two coroutines take turns in one thread, with timestamps.</span></li>
+            <li><a href="code/ch10/blocking.py" download>blocking.py</a><span>One blocking call stalls every coroutine (2 s); <code>to_thread</code> and a real async call (0.2 s).</span></li>
+            <li><a href="code/ch10/gather_demo.py" download>gather_demo.py</a><span>Two awaits in a row vs <code>gather</code> vs <code>create_task</code>.</span></li>
+            <li><a href="code/ch10/errors.py" download>errors.py</a><span>A 404 among three requests: <code>gather</code>, <code>return_exceptions=True</code>, and a <code>TaskGroup</code> that cancels the rest.</span></li>
+            <li><a href="code/ch10/timeouts.py" download>timeouts.py</a><span><code>asyncio.timeout</code> on a slow server; cancelling a task, with its <code>finally</code> still running.</span></li>
+            <li><a href="code/ch10/semaphore.py" download>semaphore.py</a><span>A <code>Semaphore</code> keeps at most N requests in flight; limits 1, 5 and 30 timed.</span></li>
+            <li><a href="code/ch10/poke_async.py" download>poke_async.py</a> <a href="code/ch10/test_poke_async.py" download>test_poke_async.py</a><span>Ch8's PokéAPI client, async, with <code>httpx.AsyncClient</code>; pytest tests with <code>httpx.MockTransport</code> (no network) that check the limit.</span></li>
+            <li><a href="code/ch10/async_worker.py" download>async_worker.py</a> <a href="code/ch10/game_async.py" download>game_async.py</a><span>An asyncio loop in a worker thread; a 60-fps loop that loads a Pokédex through it without freezing.</span></li>
+            <li><a href="code/ch10/bg_fetch.py" download>bg_fetch.py</a><span>A slow "fetch the high scores" in a worker thread with a queue, inside a <code>ScoreBoard</code> class; <code>--block</code> shows the frozen version.</span></li>
+            <li><a href="code/ch10/PROJECT-CHECKLIST.md" download>PROJECT-CHECKLIST.md</a><span>The project checklist: copy it into your repository and tick it before your Individual Coding Audit and the presentation.</span></li>
+          </ul>
         </div>
       </article>
 
@@ -159,188 +323,12 @@
       <div class="code-row">
         <h3>Five notebooks</h3>
         <ul>
-          <li><b>Lab 1 · Week 1</b><span>Refactor a messy grade script into functions: if, loops, files, lists and dicts.</span></li>
-          <li><b>Lab 2 · Week 2</b><span>Implement classes from a precise specification.</span></li>
-          <li><b>Lab 3 · Week 4</b><span>Composition and custom exceptions: objects that own other objects and protect their rules.</span></li>
-          <li><b>Lab 4 · Week 7</b><span>PIE, the core lab: rebuild a type-branching payroll as an abstract <code>Employee</code> with subclasses, validated properties, a commission Strategy and a <code>Payroll</code> that is open to new kinds of employee.</span></li>
+          <li><b>Lab 1 · Week 1</b><span>Refactor a messy script into functions: if, loops, files, lists and dicts.</span></li>
+          <li><b>Lab 2 · Week 3</b><span>Implement classes from a precise specification: objects that own and manage other objects.</span></li>
+          <li><b>Lab 3 · Week 6</b><span>PIE, the core lab: read a payroll program full of <code>if kind ==</code> branches, then rebuild it with an abstract base class, inheritance, properties that check their values, and a design pattern.</span></li>
+          <li><b>Lab 4 · Week 7</b><span>Exceptions: errors that carry data, classes that refuse bad requests and stay unchanged, and catching only what you expect.</span></li>
           <li><b>Lab 5 · Week 12</b><span>API + concurrency on a given example: a client class, a thread pool, a lock, asyncio with a concurrency limit, and a game loop that never freezes.</span></li>
         </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="code">
-    <h2>Code</h2>
-    <p class="lede">Every listing in the slides comes from these files. Python 3.10 or newer, no extra packages unless stated.</p>
-    <div class="code-list">
-      <div class="code-row">
-        <h3><span class="num">CHAPTER 01</span>Programming Methodology &amp; Python through Code Reading</h3>
-        <ul>
-          <li><a href="code/ch01/scores.csv" download>scores.csv</a><span>Six students' homework, midterm and final scores, read by all three scripts.</span></li>
-          <li><a href="code/ch01/grades_messy.py" download>grades_messy.py</a><span>Version A: the grade report as one top-level script. It works; try to change it.</span></li>
-          <li><a href="code/ch01/grades_messy_changed.py" download>grades_messy_changed.py</a><span>Version A after the 8-level-scale change request, with one copy of the A rule forgotten: it reports two As when there is one.</span></li>
-          <li><a href="code/ch01/grades_clean.py" download>grades_clean.py</a><span>Version B: named constants, four small functions, <code>with</code> + <code>csv</code>, f-strings. The change request is a one-line edit of <code>CUTOFFS</code>.</span></li>
-        </ul>
-        <p class="run">Download the four files into one folder and run <code>python grades_messy.py</code>, then <code>python grades_clean.py</code>. Optional: <code>pip install ruff</code>, then <code>ruff check --select E,F,W,SIM grades_messy.py</code>.</p>
-      </div>
-      <div class="code-row">
-        <h3><span class="num">CHAPTER 03</span>Errors, Exceptions &amp; Unit Tests</h3>
-        <ul>
-          <li><a href="code/ch03/bank_silent.py" download>bank_silent.py</a><span>The hook: a bare <code>except</code> turns a typo into "failed", and 400 baht vanishes.</span></li>
-          <li><a href="code/ch03/bank_loud.py" download>bank_loud.py</a><span>The same code without the <code>try</code>: the traceback names the bug on the first run.</span></li>
-          <li><a href="code/ch03/flow.py" download>flow.py</a><span>The order in which <code>try</code>, <code>except</code>, <code>else</code> and <code>finally</code> run.</span></li>
-          <li><a href="code/ch03/hierarchy.py" download>hierarchy.py</a><span>A small exception hierarchy; why the specific <code>except</code> goes first.</span></li>
-          <li><a href="code/ch03/account.py" download>account.py</a><span>CU Bank accounts with custom exceptions, a <code>Transaction</code> context manager and an all-or-nothing <code>transfer</code>.</span></li>
-          <li><a href="code/ch03/transaction_demo.py" download>transaction_demo.py</a><span>A transfer to a frozen account is rolled back.</span></li>
-          <li><a href="code/ch03/withdraw_strategies.py" download>withdraw_strategies.py</a><span>The case study: return a code, print, or raise, with a caller that forgets to check.</span></li>
-          <li><a href="code/ch03/test_account.py" download>test_account.py</a><span>pytest tests: fixtures, <code>pytest.raises</code>, <code>parametrize</code>.</span></li>
-          <li><a href="code/ch03/fees.py" download>fees.py</a><span>The transfer-fee rule, and <a href="code/ch03/fees_buggy.py" download>fees_buggy.py</a>, its first draft with two bugs.</span></li>
-          <li><a href="code/ch03/test_fees.py" download>test_fees.py</a><span>Tests that catch both bugs: copy <code>fees_buggy.py</code> over <code>fees.py</code> to see them fail.</span></li>
-          <li><a href="code/ch03/debug_me.py" download>debug_me.py</a><span>For the debugger: it crashes in one function, but the bug is in another.</span></li>
-        </ul>
-        <p class="run">Download the files into one folder, <code>pip install pytest</code>, then run <code>pytest -v</code>. Open <code>debug_me.py</code> in VS Code and press F5.</p>
-      </div>
-      <div class="code-row">
-        <h3><span class="num">CHAPTER 02</span>From Procedures to Objects</h3>
-        <ul>
-          <li><a href="code/ch02/bank_v1_one_account.py" download>bank_v1_one_account.py</a><span>CU Bank v1: one account in three global variables.</span></li>
-          <li><a href="code/ch02/bank_v3_two_accounts.py" download>bank_v3_two_accounts.py</a><span>v3: a second account doubles every global and every function.</span></li>
-          <li><a href="code/ch02/bank_v4_parallel_lists.py" download>bank_v4_parallel_lists.py</a><span>v4: parallel lists. One forgotten <code>del</code> gives Ann Mary's money.</span></li>
-          <li><a href="code/ch02/bank_v5_list_of_dicts.py" download>bank_v5_list_of_dicts.py</a><span>v5: a list of dicts. The data stays together, but nothing guards it.</span></li>
-          <li><a href="code/ch02/account.py" download>account.py</a><span>The <code>Account</code> class: state plus the behaviour that guards it.</span></li>
-          <li><a href="code/ch02/bank.py" download>bank.py</a><span>A <code>Bank</code> that owns a dict of accounts and hands out account numbers.</span></li>
-          <li><a href="code/ch02/bank_menu.py" download>bank_menu.py</a><span>The text menu: the only file that calls <code>input()</code>.</span></li>
-        </ul>
-        <p class="run">Each file runs on its own (<code>python bank_v4_parallel_lists.py</code>). <code>bank.py</code> and <code>bank_menu.py</code> need <code>account.py</code> in the same folder.</p>
-      </div>
-      <div class="code-row">
-        <h3><span class="num">CHAPTER 04</span>Composition &amp; Encapsulation</h3>
-        <ul>
-          <li><a href="code/ch04/account_public.py" download>account_public.py</a><span>Version A: a public <code>balance</code>. One client line takes Ann to −400 without calling <code>withdraw</code>.</span></li>
-          <li><a href="code/ch04/account_encapsulated.py" download>account_encapsulated.py</a><span>Version B: <code>_balance</code> behind a read-only property. The same line raises <code>AttributeError</code>.</span></li>
-          <li><a href="code/ch04/bank.py" download>bank.py</a><span>CU Bank: a <code>Bank</code> that owns its accounts privately, delegates to them, and never half-does a transfer.</span></li>
-          <li><a href="code/ch04/club_leak.py" download>club_leak.py</a><span>A property that returns the internal list: three members in a club of two.</span></li>
-          <li><a href="code/ch04/account_owner.py" download>account_owner.py</a><span><code>@property</code> with a validating setter, and a read-only balance.</span></li>
-          <li><a href="code/ch04/account_interest.py" download>account_interest.py</a><span>Kalb's interest-rate story: a stored value becomes a computed property; client code doesn't change.</span></li>
-          <li><a href="code/ch04/club_kalb.py" download>club_kalb.py</a><span>Kalb's Club (Listing 8-3) with client code that bypasses the limit and crashes it later.</span></li>
-          <li><a href="code/ch04/club.py" download>club.py</a><span>The refactored Club: private state, read-only properties, <code>ClubFullError</code>, checks in <code>__init__</code>.</span></li>
-          <li><a href="code/ch04/inventory_v1.py" download>inventory_v1.py</a> <a href="code/ch04/inventory_v2.py" download>v2</a> <a href="code/ch04/inventory_v3.py" download>v3</a><span>One interface, three representations: a list of tuples, a dict, an SQLite table.</span></li>
-          <li><a href="code/ch04/check_clients.py" download>check_clients.py</a><span>Runs six client lines on all three Inventory versions: interface lines survive, <code>_items</code> lines break.</span></li>
-          <li><a href="code/ch04/entry.py" download>entry.py</a><span><code>@dataclass</code>: a frozen <code>Entry</code> with <code>__post_init__</code> checks, and <code>default_factory</code>.</span></li>
-        </ul>
-        <p class="run">Each file runs on its own (<code>python bank.py</code>). Put the four Inventory files in one folder, then run <code>python check_clients.py</code>.</p>
-      </div>
-      <div class="code-row">
-        <h3><span class="num">CHAPTER 05</span>Inheritance, Polymorphism &amp; Design Principles</h3>
-        <ul>
-          <li><a href="code/ch05/shapes_if.py" download>shapes_if.py</a><span>Version A: shapes as dicts, and an <code>if kind ==</code> chain in every function.</span></li>
-          <li><a href="code/ch05/shapes_if_triangle.py" download>shapes_if_triangle.py</a><span>Version A after "add triangles", one branch forgotten: it crashes in a <code>print</code>, far from the bug.</span></li>
-          <li><a href="code/ch05/shapes_poly.py" download>shapes_poly.py</a><span>Version B: one class per shape; the triangle is a new class and no other line changes.</span></li>
-          <li><a href="code/ch05/shapes_abc.py" download>shapes_abc.py</a><span>An abstract <code>Shape</code> with a shared <code>describe</code>; <code>Square(Rectangle)</code>; the MRO; <code>Shape()</code> refused.</span></li>
-          <li><a href="code/ch05/shapes_protocol.py" download>shapes_protocol.py</a><span>A <code>Protocol</code>: any object with <code>area()</code> is accepted. Try <code>mypy shapes_protocol.py</code>.</span></li>
-          <li><a href="code/ch05/pets.py" download>pets.py</a><span>Kalb's pets plus a robot: one call, three behaviours, no shared base class.</span></li>
-          <li><a href="code/ch05/employees.py" download>employees.py</a><span>Employee → Manager: inherit, override, extend with <code>super()</code>.</span></li>
-          <li><a href="code/ch05/display_money.py" download>display_money.py</a><span>The shape of Kalb's <code>DisplayMoney</code> without pygame: extending a class you did not write.</span></li>
-          <li><a href="code/ch05/fragile_v1.py" download>fragile_v1.py</a> <a href="code/ch05/fragile_v2.py" download>v2</a><span>The fragile base class: a counting subclass reports 4, then 0, for two items.</span></li>
-          <li><a href="code/ch05/inventory_composition.py" download>inventory_composition.py</a><span>The fix by composition: has-a and delegate; correct with either library version.</span></li>
-          <li><a href="code/ch05/enemies.py" download>enemies.py</a><span>Enemies built from a mover and a weapon; a part is swapped while the game runs.</span></li>
-          <li><a href="code/ch05/scores_dip.py" download>scores_dip.py</a><span>Dependency inversion: a <code>Game</code> that takes any score store (memory for tests, a JSON file for real).</span></li>
-          <li><a href="code/ch05/refcount.py" download>refcount.py</a><span>Reference counts, immediate freeing, and a cycle that only <code>gc.collect()</code> frees.</span></li>
-          <li><a href="code/ch05/class_vars.py" download>class_vars.py</a><span>Class vs instance variables, and a list shared by every team.</span></li>
-          <li><a href="code/ch05/slots.py" download>slots.py</a><span><code>__slots__</code>: a typo caught, and the memory of 100,000 points measured.</span></li>
-        </ul>
-        <p class="run">Each file runs on its own (<code>python shapes_abc.py</code>). <code>shapes_if_triangle.py</code> and <code>shapes_protocol.py</code> end with an error on purpose. Optional: <code>pip install mypy</code>.</p>
-      </div>
-      <div class="code-row">
-        <h3><span class="num">CHAPTER 06</span>Class Diagrams &amp; Design Patterns</h3>
-        <ul>
-          <li><a href="code/ch06/rpg.py" download>rpg.py</a><span>A small RPG that uses all six UML relationships: inheritance, realization, composition, aggregation, association, dependency.</span></li>
-          <li><a href="code/ch06/god_game.py" download>god_game.py</a><span>A God class: one <code>Game</code> with a mode string, enemy dicts and scoring side effects, played by a script.</span></li>
-          <li><a href="code/ch06/strategy_naive.py" download>strategy_naive.py</a> <a href="code/ch06/strategy.py" download>strategy.py</a><span>Enemy brains as an <code>if</code> chain, then as Strategy objects swapped while the game runs.</span></li>
-          <li><a href="code/ch06/strategy_functions.py" download>strategy_functions.py</a><span>Strategies as plain functions: <code>sorted(key=…)</code> and an enemy whose brain is a function.</span></li>
-          <li><a href="code/ch06/observer_naive.py" download>observer_naive.py</a> <a href="code/ch06/observer.py" download>observer.py</a><span>A score that calls every listener by name, then an <code>EventBus</code> with subscribe, unsubscribe and publish.</span></li>
-          <li><a href="code/ch06/state_naive.py" download>state_naive.py</a> <a href="code/ch06/state.py" download>state.py</a><span>Game scenes as a mode string, then as State objects; both print the same run.</span></li>
-          <li><a href="code/ch06/command_undo.py" download>command_undo.py</a><span>Command: moves as objects with <code>do</code> and <code>undo</code>, and an undo stack.</span></li>
-        </ul>
-        <p class="run">Each file runs on its own (<code>python state.py</code>). Compare each <code>_naive</code> file with its pattern version: same behaviour, different design.</p>
-      </div>
-      <div class="code-row">
-        <h3><span class="num">CHAPTER 08</span>APIs: Design, Consume, Wrap</h3>
-        <ul>
-          <li><a href="code/ch08/hook_api.py" download>hook_api.py</a><span>Two APIs for the same job: ten positional slots, or three arguments and named options.</span></li>
-          <li><a href="code/ch08/options.py" download>options.py</a><span>Defaults and keyword-only parameters (the <code>*</code>); a call with unexplained numbers is refused.</span></li>
-          <li><a href="code/ch08/errors_contract.py" download>errors_contract.py</a><span>"Not found" as <code>None</code>, as <code>-1</code>, and as a library exception with a base class.</span></li>
-          <li><a href="code/ch08/deprecation.py" download>deprecation.py</a><span>Renaming a method without breaking callers: the old name warns with <code>DeprecationWarning</code>.</span></li>
-          <li><a href="code/ch08/vector.py" download>vector.py</a> <a href="code/ch08/fraction.py" download>fraction.py</a><span>Magic methods: arithmetic, <code>==</code>, <code>abs</code>, <code>len</code>, unpacking, ordering, hashing, <code>sum()</code>.</span></li>
-          <li><a href="code/ch08/first_request.py" download>first_request.py</a> <a href="code/ch08/pages.py" download>pages.py</a> <a href="code/ch08/weather.py" download>weather.py</a><span>One GET and its Response; following <code>next</code> through pages; query parameters and rate-limit headers.</span></li>
-          <li><a href="code/ch08/failures.py" download>failures.py</a><span>A 404, a timeout and a missing host: three failures, three exceptions.</span></li>
-          <li><a href="code/ch08/retry.py" download>retry.py</a><span>Retry with exponential backoff, jitter and <code>Retry-After</code>, tested against a fake server.</span></li>
-          <li><a href="code/ch08/keys.py" download>keys.py</a><span>Reading an API key from the environment or a <code>.env</code> file.</span></li>
-          <li><a href="code/ch08/scattered.py" download>scattered.py</a><span>Before wrapping: URLs, JSON layout and units spread over three files (and a 4 m Pikachu).</span></li>
-          <li><a href="code/ch08/pokeclient.py" download>pokeclient.py</a> <a href="code/ch08/client_demo.py" download>client_demo.py</a> <a href="code/ch08/test_pokeclient.py" download>tests</a><span>The Adapter: a client that returns frozen dataclasses, raises its own errors, and is tested with a fake session.</span></li>
-          <li><a href="code/ch08/weather_client.py" download>weather_client.py</a><span>The same design for Open-Meteo: <code>Weather</code> with an <code>is_rainy</code> property.</span></li>
-          <li><a href="code/ch08/with_urllib.py" download>with_urllib.py</a> <a href="code/ch08/with_requests.py" download>with_requests.py</a><span>The case study: the same function with the standard library and with requests.</span></li>
-        </ul>
-        <p class="run"><code>pip install requests</code>, then run each file on its own (<code>python pages.py</code>); the web scripts need an internet connection. Tests: <code>pytest test_pokeclient.py</code> (no network needed).</p>
-      </div>
-      <div class="code-row">
-        <h3><span class="num">CHAPTER 07</span>Pygame OOP: Event-Driven Programs</h3>
-        <ul>
-          <li><a href="code/ch07/hook_input.py" download>hook_input.py</a><span>The hook: a text game built on <code>input()</code>. The rock only falls when you press Enter.</span></li>
-          <li><a href="code/ch07/loop_minimal.py" download>loop_minimal.py</a><span>The smallest game loop: events → update → draw → tick; a KEYDOWN event vs keys held down.</span></li>
-          <li><a href="code/ch07/dt_demo.py" download>dt_demo.py</a><span>Why speeds are per second: one second of movement at 30, 60 and 144 fps.</span></li>
-          <li><a href="code/ch07/balls_procedural.py" download>balls_procedural.py</a> <a href="code/ch07/balls_oop.py" download>balls_oop.py</a> <a href="code/ch07/ball.py" download>ball.py</a><span>Five bouncing balls in parallel lists, then as <code>Ball</code> objects (click to add one).</span></li>
-          <li><a href="code/ch07/sprites.py" download>sprites.py</a><span><code>pygame.sprite</code>: a player, falling coins and a bouncer in one <code>Group</code>; collisions.</span></li>
-          <li><a href="code/ch07/click_naive.py" download>click_naive.py</a><span>Clicks checked in the main loop: releasing over a button counts as a click.</span></li>
-          <li><a href="code/ch07/button.py" download>button.py</a> <a href="code/ch07/button_demo.py" download>button_demo.py</a><span>A <code>Button</code> with an idle/armed/disarmed state machine and an <code>on_click</code> callback.</span></li>
-          <li><a href="code/ch07/test_button.py" download>test_button.py</a><span>pytest tests for the button with fake mouse events: no window needed.</span></li>
-          <li><a href="code/ch07/scenes.py" download>scenes.py</a><span>State: Menu, Playing, Paused and GameOver scenes, each with <code>handle_event</code>, <code>update</code> and <code>draw</code>.</span></li>
-          <li><a href="code/ch07/coin_bus.py" download>coin_bus.py</a><span>Observer: collecting a coin publishes an event; the HUD, a sound and an achievement listen.</span></li>
-          <li><a href="code/ch07/higher_or_lower/Main_HigherOrLower.py" download>higher_or_lower/</a><span>Kalb's Higher or Lower (with images and sounds), plus the refactor: <a href="code/ch07/higher_or_lower/hol_model.py" download>hol_model.py</a> (the rules, no pygame) and <a href="code/ch07/higher_or_lower/main_v2.py" download>main_v2.py</a> (view and callbacks).</span></li>
-          <li><a href="code/ch07/platform_moving.py" download>platform_moving.py</a><span>The 2025 course's platformer with moving platforms and <code>shift_world</code>, unchanged.</span></li>
-          <li><a href="code/ch07/platformer_v2.py" download>platformer_v2.py</a> <a href="code/ch07/test_platformer.py" download>test_platformer.py</a><span>The refactor: a <code>Camera</code>, levels as data, no <code>isinstance</code>, no back-references; it draws the same frames as the original. Tests for landing, riding and the camera.</span></li>
-          <li><a href="code/ch07/collecting_blocks.py" download>collecting_blocks.py</a><span>Appendix: the 2025 course's collecting-blocks game, unchanged: a <code>Game</code> object, sprite groups, and six things to review.</span></li>
-          <li><a href="code/ch07/blocks_v2.py" download>blocks_v2.py</a> <a href="code/ch07/test_blocks.py" download>test_blocks.py</a><span>The refactor: gold and pink blocks, a 20-second round, speeds × dt, the mouse as events, <code>reset()</code>; and pytest tests of its rules.</span></li>
-          <li><a href="code/ch07/collide_scale.py" download>collide_scale.py</a><span>Times <code>spritecollide</code> and <code>groupcollide</code> for 50 to 1,600 sprites, and a grid that finds the same hits much faster.</span></li>
-        </ul>
-        <p class="run">Needs <code>pip install pygame-ce pygwidgets</code> (uninstall plain <code>pygame</code> first). Put <code>ball.py</code> and <code>button.py</code> next to the files that import them. For the case study, download the whole <code>higher_or_lower</code> folder from the repository and run <code>python Main_HigherOrLower.py</code> inside it. The platformer and the blocks games run on their own (<code>python platformer_v2.py</code>: arrow keys). Tests: <code>pytest test_button.py test_platformer.py test_blocks.py</code>.</p>
-      </div>
-      <div class="code-row">
-        <h3><span class="num">CHAPTER 09</span>Concurrency I: Threads &amp; Processes</h3>
-        <ul>
-          <li><a href="code/ch09/pokeapi_fake.py" download>pokeapi_fake.py</a><span>A stand-in for the PokéAPI: the same kind of answer after 0.2 s, no network. Most scripts import it.</span></li>
-          <li><a href="code/ch09/hook_sequential.py" download>hook_sequential.py</a> <a href="code/ch09/hook_threads.py" download>hook_threads.py</a><span>The hook: 30 requests one after another (6 s, CPU busy 0.001 s), then one thread each (0.2 s).</span></li>
-          <li><a href="code/ch09/pokedex_real.py" download>pokedex_real.py</a><span>The same against the real PokéAPI, sequential and with a thread pool. Needs internet and <code>pip install requests</code>.</span></li>
-          <li><a href="code/ch09/kitchen.py" download>kitchen.py</a> <a href="code/ch09/thread_subclass.py" download>thread_subclass.py</a><span><code>Thread(target=…)</code>, <code>start()</code> and <code>join()</code>; a <code>Thread</code> subclass that overrides <code>run()</code>.</span></li>
-          <li><a href="code/ch09/race_account.py" download>race_account.py</a> <a href="code/ch09/safe_account.py" download>safe_account.py</a><span>A lost update: four threads deposit into one account and money vanishes; the fix with a private <code>Lock</code>.</span></li>
-          <li><a href="code/ch09/atm.py" download>atm.py</a><span>Check-then-act: two ATMs both pay 800 from 1,000; the safe version locks the check and the change together.</span></li>
-          <li><a href="code/ch09/deadlock.py" download>deadlock.py</a><span>Two transfers in opposite directions deadlock; taking locks in a fixed order fixes it.</span></li>
-          <li><a href="code/ch09/producer_consumer.py" download>producer_consumer.py</a><span>Three workers take ids from a <code>Queue</code> and hand results back through another; <code>logging</code> shows which thread did what.</span></li>
-          <li><a href="code/ch09/game_fetch.py" download>game_fetch.py</a><span>A 30-fps loop fetching high scores: in the loop it freezes; in a worker thread with a queue it doesn't.</span></li>
-          <li><a href="code/ch09/pool_io.py" download>pool_io.py</a> <a href="code/ch09/process_rules.py" download>process_rules.py</a><span><code>ThreadPoolExecutor</code> with <code>map</code>, <code>submit</code> and <code>as_completed</code>; three rules of <code>ProcessPoolExecutor</code>.</span></li>
-          <li><a href="code/ch09/pure_style.py" download>pure_style.py</a><span>Counting types with a shared dict and a lock, vs pure functions and a merge.</span></li>
-          <li><a href="code/ch09/case_study.py" download>case_study.py</a><span>The case study: an I/O job and a CPU job, run sequentially, in a thread pool and in a process pool, and timed.</span></li>
-        </ul>
-        <p class="run">Python 3.10+, no extra packages (except <code>requests</code> for <code>pokedex_real.py</code>). Keep <code>pokeapi_fake.py</code> next to the scripts that import it. Run the scripts from a terminal, not a notebook: process pools need a real file.</p>
-      </div>
-      <div class="code-row">
-        <h3><span class="num">CHAPTER 10</span>Concurrency II: asyncio &amp; Async APIs</h3>
-        <ul>
-          <li><a href="code/ch10/pokeapi_fake.py" download>pokeapi_fake.py</a><span>Ch9's fake PokéAPI (0.2 s a request, no network) plus <code>aget_pokemon</code>, its async twin. Every script imports it.</span></li>
-          <li><a href="code/ch10/hook.py" download>hook.py</a><span>30 Pokémon one at a time (6 s), with 30 threads, and with asyncio in one thread (0.2 s each).</span></li>
-          <li><a href="code/ch10/coroutines.py" download>coroutines.py</a> <a href="code/ch10/forgot_await.py" download>forgot_await.py</a><span>A coroutine object runs nothing until awaited; the error and warning you get when you forget <code>await</code>.</span></li>
-          <li><a href="code/ch10/interleave.py" download>interleave.py</a><span>Two coroutines take turns in one thread, with timestamps.</span></li>
-          <li><a href="code/ch10/blocking.py" download>blocking.py</a><span>One blocking call stalls every coroutine (2 s); <code>to_thread</code> and a real async call (0.2 s).</span></li>
-          <li><a href="code/ch10/gather_demo.py" download>gather_demo.py</a><span>Two awaits in a row vs <code>gather</code> vs <code>create_task</code>.</span></li>
-          <li><a href="code/ch10/errors.py" download>errors.py</a><span>A 404 among three requests: <code>gather</code>, <code>return_exceptions=True</code>, and a <code>TaskGroup</code> that cancels the rest.</span></li>
-          <li><a href="code/ch10/timeouts.py" download>timeouts.py</a><span><code>asyncio.timeout</code> on a slow server; cancelling a task, with its <code>finally</code> still running.</span></li>
-          <li><a href="code/ch10/semaphore.py" download>semaphore.py</a><span>A <code>Semaphore</code> keeps at most N requests in flight; limits 1, 5 and 30 timed.</span></li>
-          <li><a href="code/ch10/poke_async.py" download>poke_async.py</a> <a href="code/ch10/test_poke_async.py" download>test_poke_async.py</a><span>Ch8's PokéAPI client, async, with <code>httpx.AsyncClient</code>; pytest tests with <code>httpx.MockTransport</code> (no network) that check the limit.</span></li>
-          <li><a href="code/ch10/async_worker.py" download>async_worker.py</a> <a href="code/ch10/game_async.py" download>game_async.py</a><span>An asyncio loop in a worker thread; a 60-fps loop that loads a Pokédex through it without freezing.</span></li>
-          <li><a href="code/ch10/bg_fetch.py" download>bg_fetch.py</a><span>A slow "fetch the high scores" in a worker thread with a queue, inside a <code>ScoreBoard</code> class; <code>--block</code> shows the frozen version.</span></li>
-          <li><a href="code/ch10/PROJECT-CHECKLIST.md" download>PROJECT-CHECKLIST.md</a><span>The project checklist: copy it into your repository and tick it before your Individual Coding Audit and the presentation.</span></li>
-        </ul>
-        <p class="run">Python 3.11+ (<code>TaskGroup</code>, <code>asyncio.timeout</code>). <code>poke_async.py</code> and its tests need <code>pip install httpx pytest</code>; <code>python poke_async.py pikachu eevee</code> calls the real PokéAPI. Keep <code>pokeapi_fake.py</code> next to the scripts. In Jupyter, use <code>await main()</code> instead of <code>asyncio.run(main())</code>. <code>bg_fetch.py</code> needs <code>pip install pygame-ce</code>.</p>
       </div>
     </div>
   </section>
@@ -359,6 +347,23 @@
   document.querySelectorAll("[data-icon]").forEach(function (el) {
     var p = window.ICONS[el.getAttribute("data-icon")];
     if (p) { el.classList.add("icon"); el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + "</svg>"; }
+  });
+  // Code pill: open or close the file list inside its chapter card
+  document.querySelectorAll(".ch button[aria-controls]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var list = document.getElementById(btn.getAttribute("aria-controls"));
+      var texts = Array.from(document.querySelectorAll(".ch > p"));
+      // keep the text heights while a list is open, so the pills don't jump
+      if (!document.querySelector(".ch-code:not([hidden])")) {
+        var heights = texts.map(function (p) { return p.getBoundingClientRect().height; });
+        texts.forEach(function (p, i) { p.style.minHeight = heights[i] + "px"; });
+      }
+      list.hidden = !list.hidden;
+      btn.setAttribute("aria-expanded", String(!list.hidden));
+      if (!document.querySelector(".ch-code:not([hidden])")) {
+        texts.forEach(function (p) { p.style.minHeight = ""; });
+      }
+    });
   });
 </script>
 </body>

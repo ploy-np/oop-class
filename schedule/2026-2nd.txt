@@ -11,7 +11,7 @@
 #  - Links:  [text](https://...)    Bold:  **text**
 #  - A line starting with # is a comment and is not shown.
 #  - date: "8 Jan", or a range such as "22–26 Feb".
-#  - lesson: ch05  becomes "Ch5: <chapter title>", linked to that
+#  - lesson: ch04  becomes "Ch4: <chapter title>", linked to that
 #    chapter's slides (title and link come from index.html).
 #    Any other lesson text is shown as it is.
 #  - materials: extra lines (e.g. a reading link) under the lesson
@@ -42,35 +42,32 @@ week: 1
 date: 8 Jan
 lesson: ch01
 activities:
-- **Lab 1**: refactor a messy grade script into functions (if, loops, files, lists, dicts)
+- **Lab 1**: refactor a messy script into functions (if, loops, files, lists, dicts)
 - Intro to Jupyter notebooks and the course grader
 
 ---
 week: 2
 date: 15 Jan
 lesson: ch02
-activities:
-- **Lab 2**: implement classes from a precise specification
-- CRC cards in class (ungraded)
 
 ---
 week: 3
 date: 22 Jan
 lesson: ch03
+activities:
+- **Lab 2**: implement classes from a precise specification
 
 ---
 week: 4
 date: 29 Jan
 lesson: ch04
-activities:
-- **Lab 3**: composition and custom exceptions
 
 ---
 week: 5
 date: 5 Feb
 kind: exam
 lesson: Quiz 1
-materials: Ch1–4
+materials: Ch1–3
 activities:
 - Form project groups
 
@@ -78,13 +75,15 @@ activities:
 week: 6
 date: 12 Feb
 lesson: ch05
+activities:
+- **Lab 3 (PIE)**: the core lab, with class diagrams in class
 
 ---
 week: 7
 date: 19 Feb
 lesson: ch06
 activities:
-- **Lab 4 (PIE)**: the core lab, with class diagrams in class
+- **Lab 4**: exceptions
 
 ---
 kind: break
@@ -96,7 +95,7 @@ week: 8
 date: 5 Mar
 kind: exam
 lesson: Quiz 2
-materials: Ch5–6
+materials: Ch4–6
 activities:
 - After the quiz (30 min): a design case study
 

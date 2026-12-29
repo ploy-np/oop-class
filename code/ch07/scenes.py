@@ -1,4 +1,4 @@
-# State from Ch6, now in pygame: each scene handles events, updates and
+# State from Ch5, now in pygame: each scene handles events, updates and
 # draws itself, and returns the scene that comes next.
 from abc import ABC, abstractmethod
 

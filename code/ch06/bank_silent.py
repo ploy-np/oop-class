@@ -1,4 +1,4 @@
-# Ch3 hook: a bare except hides a bug. The transfer says "failed", yet money vanishes.
+# Ch6 hook: a bare except hides a bug. The transfer says "failed", yet money vanishes.
 class Account:
     def __init__(self, owner, balance=0):
         self.owner = owner

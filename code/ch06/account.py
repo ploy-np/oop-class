@@ -25,26 +25,30 @@ class AccountFrozen(BankError):
 class Account:
     def __init__(self, owner: str, balance: int = 0):
         self.owner = owner
-        self.balance = balance
+        self._balance = balance
         self.frozen = False
+
+    @property
+    def balance(self) -> int:
+        return self._balance
 
     def _check(self, amount) -> None:
         if self.frozen:
             raise AccountFrozen(f"{self.owner}'s account is frozen")
-        if not isinstance(amount, (int, float)) or amount <= 0:
+        if isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount <= 0:
             raise InvalidAmount(f"amount must be a positive number, got {amount!r}")
 
     def deposit(self, amount) -> int:
         self._check(amount)
-        self.balance += amount
-        return self.balance
+        self._balance += amount
+        return self._balance
 
     def withdraw(self, amount) -> int:
         self._check(amount)
-        if amount > self.balance:
-            raise InsufficientFunds(self.balance, amount)
-        self.balance -= amount
-        return self.balance
+        if amount > self._balance:
+            raise InsufficientFunds(self._balance, amount)
+        self._balance -= amount
+        return self._balance
 
 
 class Transaction:
@@ -60,7 +64,7 @@ class Transaction:
     def __exit__(self, exc_type, exc, tb):
         if exc_type is not None:
             for account, balance in zip(self.accounts, self.saved, strict=True):
-                account.balance = balance
+                account._balance = balance  # same module, so allowed
         return False  # never swallow: let the exception carry on
 
 

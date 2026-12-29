@@ -1,4 +1,4 @@
-# Ch3 case study: three ways for withdraw to report "not enough money".
+# Ch6 case study: three ways for withdraw to report "not enough money".
 # The caller makes the same everyday mistake each time: it forgets to check the result.
 # Only the ATM's main loop, far away, has an error handler.
 

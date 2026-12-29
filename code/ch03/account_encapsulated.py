@@ -1,8 +1,5 @@
 # Version B: the balance can change only through deposit() and withdraw().
-class InsufficientFunds(Exception):
-    pass
-
-
+# (try/except, in Ch6, lets this script print both errors and carry on.)
 class Account:
     def __init__(self, owner, balance=0):
         self.owner = owner
@@ -14,7 +11,7 @@ class Account:
 
     def withdraw(self, amount):
         if amount > self._balance:
-            raise InsufficientFunds(f"cannot withdraw {amount}: balance is {self._balance}")
+            raise ValueError(f"cannot withdraw {amount}: balance is {self._balance}")
         self._balance -= amount
 
 
@@ -25,6 +22,6 @@ except AttributeError as e:
     print("AttributeError:", e)
 try:
     acct.withdraw(500)
-except InsufficientFunds as e:
-    print("InsufficientFunds:", e)
+except ValueError as e:
+    print("ValueError:", e)
 print(acct.owner, acct.balance)

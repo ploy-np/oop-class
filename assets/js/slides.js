@@ -255,7 +255,7 @@
   wake();
 
   /* ---------- private speaker notes ----------
-     speaker-notes/<deck>.js is git-ignored, so notes exist only in the teacher's own folder.
+     teacher-only/speaker-notes/<deck>.js is git-ignored, so notes exist only in the teacher's own folder.
      Opened from there, the N key and the notes button appear; the public site never asks for the file. */
   var notes = null;
   function showNote() {
@@ -266,7 +266,7 @@
   if (location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
     var deck = location.pathname.split("/").pop().replace(/\.html$/, "");
     var ns = document.createElement("script");
-    ns.src = "speaker-notes/" + deck + ".js";
+    ns.src = "teacher-only/speaker-notes/" + deck + ".js";
     ns.onload = function () {
       notes = window.SPEAKER_NOTES || null;
       if (!notes) return;

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Move inline speaker notes out of the public slides into the private speaker-notes/ folder.
+"""Move inline speaker notes out of the public slides into the private teacher-only/speaker-notes/ folder.
 
 Usage:  python3 tools/split_notes.py                  (every deck in the site folder)
-        python3 tools/split_notes.py ch03-xyz.html    (one or more decks)
+        python3 tools/split_notes.py ch06-xyz.html    (one or more decks)
 
 Draft a slide with <aside class="notes">…</aside>, then run this before committing. Each note moves to
-speaker-notes/<deck>.js (git-ignored) under a key, and its slide gets data-note="key".
+teacher-only/speaker-notes/<deck>.js (git-ignored) under a key, and its slide gets data-note="key".
 Notes already in the private file are kept, so it is safe to run again.
-To change a note later, edit speaker-notes/<deck>.js directly.
+To change a note later, edit teacher-only/speaker-notes/<deck>.js directly.
 """
 import re
 import sys
@@ -33,7 +33,7 @@ def load(path):
 def dump(path, deck, notes):
     esc = lambda s: s.replace("\\", "\\\\").replace("`", "\\`").replace("${", "\\${")
     body = "\n\n".join(f'"{k}": `{esc(v)}`,' for k, v in notes.items())
-    path.parent.mkdir(exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(f"// PRIVATE speaker notes for {deck}. Git-ignored: never publish.\n"
                    f"window.SPEAKER_NOTES = {{\n\n{body}\n\n}};\n", encoding="utf-8")
@@ -42,7 +42,7 @@ def dump(path, deck, notes):
 
 def split(html_path):
     text = html_path.read_text(encoding="utf-8")
-    store = html_path.parent / "speaker-notes" / (html_path.stem + ".js")
+    store = html_path.parent / "teacher-only" / "speaker-notes" / (html_path.stem + ".js")
     if not ASIDE.search(text):
         return 0
     notes = load(store)
@@ -88,7 +88,7 @@ def split(html_path):
 
 def rebuild(html_path):
     """For build scripts that regenerate a whole deck: start its private file afresh, keeping a .bak copy."""
-    store = html_path.parent / "speaker-notes" / (html_path.stem + ".js")
+    store = html_path.parent / "teacher-only" / "speaker-notes" / (html_path.stem + ".js")
     if store.exists():
         store.replace(store.with_suffix(".js.bak"))
     return split(html_path)
@@ -99,4 +99,4 @@ if __name__ == "__main__":
     for deck in decks:
         n = split(deck)
         if n:
-            print(f"{deck.name}: moved {n} notes to speaker-notes/{deck.stem}.js")
+            print(f"{deck.name}: moved {n} notes to teacher-only/speaker-notes/{deck.stem}.js")

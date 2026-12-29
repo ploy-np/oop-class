@@ -177,12 +177,12 @@ average 69.1 {&#x27;A&#x27;: 1, &#x27;B+&#x27;: 1, &#x27;C+&#x27;: 1, &#x27;D&#x
   <div class="content">
     <div class="flow">
       <div class="node white">Procedural<small>functions + data · W1</small></div><div class="arrow"></div>
-      <div class="node blue">Object-oriented<small>classes, PIE, patterns · W2–7</small></div><div class="arrow"></div>
+      <div class="node blue">Object-oriented<small>classes, PIE, patterns · W2–6</small></div><div class="arrow"></div>
       <div class="node yellow">Event-driven<small>pygame, callbacks · W9, W13</small></div><div class="arrow"></div>
       <div class="node green">Concurrent<small>threads, asyncio · W11–12</small></div>
     </div>
     <div class="cols c3 mt-lg">
-      <div class="card"><h3><i data-icon="bug"></i> Errors &amp; tests</h3><p>Exceptions and pytest (W3) so that changes don't break things silently.</p></div>
+      <div class="card"><h3><i data-icon="bug"></i> Errors &amp; tests</h3><p>Exceptions (W7) and pytest (self-study) so that changes don't break things silently.</p></div>
       <div class="card"><h3><i data-icon="link"></i> APIs</h3><p>Designing your own and calling other people's (W10).</p></div>
       <div class="card"><h3><i data-icon="gamepad"></i> The project</h3><p>A pygame game with one concurrency or API feature, defended with a class diagram (W15).</p></div>
     </div>
@@ -442,7 +442,7 @@ total = <span class="f">sum</span>(<span class="f">float</span>(row[part]) * w <
 <span class="f">print</span>(<span class="f">to_grade</span>(<span class="n">46.4</span>), <span class="s">&quot;- all checks passed&quot;</span>)
 <span class="f">to_grade</span>(-<span class="n">1</span>)</pre></div>
       <div>
-        <div class="card"><h3>Why a table?</h3><p>The loop never changes; only the data does. New rules don't touch tested logic (the <b>open/closed</b> idea, Ch5).</p></div>
+        <div class="card"><h3>Why a table?</h3><p>The loop never changes; only the data does. New rules don't touch tested logic (the <b>open/closed</b> idea, Ch4).</p></div>
         <div class="card yellow mt fragment"><h3>Run it</h3><p>Three asserts pass, then <code>to_grade(-1)</code> raises a <code>ValueError</code> with a clear message, instead of silently returning nothing.</p></div>
       </div>
     </div>
@@ -520,25 +520,25 @@ All checks passed!</pre><div class="code-cap">real output, ruff 0.17 with rules 
 </section>
 
 <section class="slide" data-note="n030">
-  <h2>Lab 1: refactor the messy script into functions <span class="sub">About 90 minutes, at your own pace, graded by the course grader</span></h2>
+  <h2>Lab 1: refactor a new messy script into functions <span class="sub">About 90 minutes, at your own pace, graded by the course grader</span></h2>
   <div class="content top">
     <div class="cols wide-right" style="align-items:start">
       <div>
         <ol class="clean small">
-          <li>Open <b>Lab 1</b> on the grader and read the given messy script.</li>
+          <li>Open <b>Lab 1</b> on the grader and read its messy script. It is <b>not</b> the one from today.</li>
           <li>Write each function in its <b>solution cell</b> (replace <code>raise NotImplementedError()</code>).</li>
           <li>Run the <b>test cell</b> below it. Visible asserts must pass; <b>hidden tests</b> run when you submit.</li>
           <li>Keep the exact function names and parameters. Don't edit locked cells.</li>
         </ol>
       </div>
       <table class="dt full">
-        <tr><th>Q</th><th>Function</th><th>Practises</th></tr>
-        <tr><td>Q1</td><td><code>weighted_total(homework, midterm, final)</code></td><td>arithmetic, naming</td></tr>
-        <tr><td>Q2</td><td><code>to_grade(score)</code></td><td>rules as data (8-level scale)</td></tr>
-        <tr><td>Q3</td><td><code>read_scores(path)</code></td><td>files, <code>csv</code>, dict</td></tr>
-        <tr><td>Q4</td><td><code>grade_counts(totals)</code></td><td>counting with a dict</td></tr>
-        <tr><td>Q5</td><td><code>top_students(totals, n)</code></td><td>sorting with a key</td></tr>
-        <tr><td>Q6</td><td><code>report_lines(path)</code></td><td>combining Q1–Q5</td></tr>
+        <tr><th>Q</th><th>You practise</th></tr>
+        <tr><td>Q1</td><td>arithmetic, and prices as data</td></tr>
+        <tr><td>Q2</td><td>loops, and rules as data</td></tr>
+        <tr><td>Q3</td><td>files, strings, a list of dicts</td></tr>
+        <tr><td>Q4</td><td>adding up in a dict</td></tr>
+        <tr><td>Q5</td><td>sorting with a key</td></tr>
+        <tr><td>Q6</td><td>combining your functions</td></tr>
       </table>
     </div>
   </div>

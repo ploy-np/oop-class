@@ -1,4 +1,4 @@
-# A Thread is an object: subclass it and override run() (Ch5), or pass target= (composition).
+# A Thread is an object: subclass it and override run() (Ch4), or pass target= (composition).
 import threading
 
 from pokeapi_fake import get_pokemon

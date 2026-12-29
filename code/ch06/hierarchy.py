@@ -1,4 +1,4 @@
-# Ch3: a small exception hierarchy; catch the specific one first.
+# Ch6: a small exception hierarchy; catch the specific one first.
 class BankError(Exception):
     pass
 

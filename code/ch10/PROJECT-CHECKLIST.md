@@ -9,14 +9,14 @@ Copy this file into your repository and tick the boxes as a group. Tick it befor
 
 ## 2. Object-oriented design
 - [ ] Each kind of thing on screen is a class with `update` and `draw`, or a `pygame.sprite.Sprite` in a `Group` (Ch7).
-- [ ] Inheritance only where "is-a" holds; composition elsewhere (Ch4, Ch5).
-- [ ] No `isinstance` or `if kind == …` chains where polymorphism would do (Ch5).
-- [ ] State is protected: attributes are changed through methods or validated properties (Ch4, Ch5).
-- [ ] At least one pattern, used where it fits: State for scenes, Observer for events, Strategy for behaviour (Ch6, Ch7).
+- [ ] Inheritance only where "is-a" holds; composition elsewhere (Ch3, Ch4).
+- [ ] No `isinstance` or `if kind == …` chains where polymorphism would do (Ch4).
+- [ ] State is protected: attributes are changed through methods or validated properties (Ch3, Ch4).
+- [ ] At least one pattern, used where it fits: State for scenes, Observer for events, Strategy for behaviour (Ch5, Ch7).
 - [ ] The rules (score, levels, win/lose) live in classes that don't draw, so you can test them (Ch7).
 
 ## 3. Diagrams
-- [ ] `docs/class-diagram.png` (or `.svg`) is up to date with the code (Ch6).
+- [ ] `docs/class-diagram.png` (or `.svg`) is up to date with the code (Ch5).
 - [ ] It shows the right arrows: inheritance, composition, aggregation, association, dependency, with multiplicities.
 - [ ] `docs/sequence-diagram.png` (or `.svg`): one scenario of the feature, e.g. the game loop asks for data, a worker calls the API, the loop keeps drawing, the result comes back. The lifelines are your real objects (Ch7, Ch10).
 - [ ] A state diagram of your scenes (menu, playing, paused, game over).
@@ -28,7 +28,7 @@ Copy this file into your repository and tick the boxes as a group. Tick it befor
 - [ ] No API keys or passwords in git (`.env` + `.gitignore`) (Ch8).
 
 ## 5. Tests and tools
-- [ ] `pytest` runs and passes, with tests for the rules and for at least one class of the feature (Ch3, Ch7).
+- [ ] `pytest` runs and passes, with tests for the rules and for at least one class of the feature (Ch6, Ch7).
 - [ ] Code is PEP 8 (`ruff check .` is clean or nearly so) (Ch1).
 - [ ] Every member has commits; work happens on branches with pull requests (W5).
 

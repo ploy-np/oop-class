@@ -1,4 +1,4 @@
-"""The two platformer class diagrams, shared by build_ch06.py (read as designs, no code) and build_ch07.py (with the code).
+"""The two platformer class diagrams, shared by build_ch05.py (read as designs, no code) and build_ch07.py (with the code).
 
 PM_SVG is the 2025 platform_moving.py, PV2_SVG the refactor platformer_v2.py, both in code/ch07/.
 Every method drawn in a box is checked against the class in the source (read with ast, no pygame needed).

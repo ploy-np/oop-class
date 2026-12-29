@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ch 6 · Class Diagrams &amp; Design Patterns · 2147330</title>
+<title>Ch 5 · Class Diagrams &amp; Design Patterns · 2147330</title>
 <link rel="stylesheet" href="assets/css/theme.css">
 </head>
 <body class="deck"
       data-author="Asst Prof Dr Ploy N. Pratanwanich"
-      data-footer="2147330 · Programming Methodology · Ch 6"
-      data-pdf="pdf/ch06-patterns.pdf"
+      data-footer="2147330 · Programming Methodology · Ch 5"
+      data-pdf="pdf/ch05-patterns.pdf"
       data-home="index.html">
 <div class="stage">
 
@@ -17,7 +17,7 @@
 <section class="slide title-slide" data-note="n001">
   <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
   <div class="title-block">
-    <div class="kicker">2147330 Programming Methodology · Chapter 6 · Week 7</div>
+    <div class="kicker">2147330 Programming Methodology · Chapter 5 · Week 6</div>
     <h1>Class Diagrams &amp; Design Patterns</h1>
     <div class="subtitle">Draw the design before you argue about it; reuse designs that already have names</div>
     <div class="rule"></div>
@@ -71,7 +71,7 @@
         <span class="k">return</span> <span class="n">3</span>
 
     <span class="k">def</span> <span class="f">save</span>(self, store: ScoreStore) -&gt; <span class="k">None</span>:
-        store.<span class="f">save</span>(self.name, self.score)</pre><div class="code-cap">code/ch06/rpg.py</div></div>
+        store.<span class="f">save</span>(self.name, self.score)</pre><div class="code-cap">code/ch05/rpg.py</div></div>
       <div><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 334 406"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M170.0,220.0 L170.0,179.5 L170.0,139.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><rect x="20" y="10" width="300" height="129" rx="6" fill="#FFFFFF"/><path d="M20,54 v-38 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v38 z" fill="#EEF4FE"/><rect x="20" y="10" width="300" height="129" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="170.0" y="25" text-anchor="middle" font-size="11.5" fill="#5F6368">«abstract»</text><text x="170.0" y="43" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C" font-style="italic">Character</text><line x1="20" y1="54" x2="320" y2="54" stroke="#B8C2D3" stroke-width="1"/><text x="29" y="74" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ name: str</text><text x="29" y="93" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- _hp: int</text><line x1="20" y1="106" x2="320" y2="106" stroke="#B8C2D3" stroke-width="1"/><text x="29" y="126" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124" font-style="italic">+ attack(): int {abstract}</text><rect x="20" y="220" width="300" height="172" rx="6" fill="#FFFFFF"/><path d="M20,250 v-24 a6,6 0 0 1 6,-6 h288 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="20" y="220" width="300" height="172" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="170.0" y="240" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Player</text><line x1="20" y1="250" x2="320" y2="250" stroke="#B8C2D3" stroke-width="1"/><text x="29" y="270" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ inventory: Inventory</text><text x="29" y="289" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ target: Monster | None</text><text x="29" y="308" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ score: int</text><line x1="20" y1="321" x2="320" y2="321" stroke="#B8C2D3" stroke-width="1"/><text x="29" y="341" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ __init__(name: str)</text><text x="29" y="360" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ attack(): int</text><text x="29" y="379" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ save(store: ScoreStore)</text></svg></div>
       <div>
         <ul class="clean small">
@@ -112,7 +112,7 @@
 <span class="k">class</span> Guild:
     <span class="k">def</span> <span class="f">__init__</span>(self, name, members: list[Player]):
         self.name = name
-        self.members = members</pre><div class="code-cap">code/ch06/rpg.py (trimmed)</div></div>
+        self.members = members</pre><div class="code-cap">code/ch05/rpg.py (trimmed)</div></div>
       <div><svg class="uml" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 998 536"><defs><marker id="u-tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-open" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#1A2B4C" stroke-width="1.6"/></marker><marker id="u-dia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-fdia" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#1A2B4C" stroke="#1A2B4C" stroke-width="1.4"/></marker><marker id="u-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-open-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13" fill="none" stroke="#E0006C" stroke-width="1.6"/></marker><marker id="u-dia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#FFFFFF" stroke="#E0006C" stroke-width="1.4"/></marker><marker id="u-fdia-hot" viewBox="0 0 22 12" refX="1" refY="6" markerWidth="22" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,6 L11,1 L21,6 L11,11 z" fill="#E0006C" stroke="#E0006C" stroke-width="1.4"/></marker></defs><path d="M397.0,200.0 L397.0,167.5 L438.8,167.5 L438.8,135.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><path d="M87.0,200.0 L87.0,167.5 L438.8,167.5 L438.8,135.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-tri)"/><g class="fragment fade-only" data-step="1"><path d="M397.0,315.0 L397.0,367.5 L404.6,367.5 L404.6,420.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-fdia)"/><text x="412.6" y="402.0" font-size="13" font-weight="700" fill="#1A2B4C">1</text></g><g class="fragment fade-only" data-step="1"><path d="M479.2,471.0 L544.6,471.0 L610.0,471.0" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-dia)"/><text x="588.0" y="464.0" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">*</text></g><g class="fragment fade-only" data-step="2"><path d="M75.0,420.0 L75.0,286.2 L330.0,286.2" fill="none" stroke="#1A2B4C" stroke-width="1.5"  marker-start="url(#u-dia)"/><text x="83.0" y="402.0" font-size="13" font-weight="700" fill="#1A2B4C">0..*</text><text x="308.0" y="279.25" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">*</text><rect x="171.6" y="275.25" width="61.800000000000004" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="202.5" y="290.25" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">members</text></g><g class="fragment fade-only" data-step="2"><path d="M330.0,234.5 L242.0,234.5 L242.0,241.5 L154.0,241.5" fill="none" stroke="#1A2B4C" stroke-width="1.5" marker-end="url(#u-open)"/><text x="176.0" y="234.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B4C">0..1</text><rect x="214.8" y="227.0" width="54.400000000000006" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="242.0" y="242.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">target</text></g><g class="fragment fade-only" data-step="3"><path d="M464.0,257.5 L612.0,257.5 L612.0,248.5 L760.0,248.5" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-open)"/><rect x="592.2" y="242.0" width="39.6" height="20" rx="4" fill="#FFFFFF" opacity=".92"/><text x="612.0" y="257.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="12.5" fill="#1A2B4C">uses</text></g><g class="fragment fade-only" data-step="3"><path d="M902.2,420.0 L902.2,358.5 L842.2,358.5 L842.2,297.0" fill="none" stroke="#1A2B4C" stroke-width="1.5" stroke-dasharray="7 5" marker-end="url(#u-tri)"/></g><rect x="330" y="6" width="217.6" height="129" rx="6" fill="#FFFFFF"/><path d="M330,50 v-38 a6,6 0 0 1 6,-6 h205.6 a6,6 0 0 1 6,6 v38 z" fill="#EEF4FE"/><rect x="330" y="6" width="217.6" height="129" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="438.8" y="21" text-anchor="middle" font-size="11.5" fill="#5F6368">«abstract»</text><text x="438.8" y="39" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C" font-style="italic">Character</text><line x1="330" y1="50" x2="547.6" y2="50" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="70" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ name: str</text><text x="339" y="89" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">- _hp: int</text><line x1="330" y1="102" x2="547.6" y2="102" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="122" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124" font-style="italic">+ attack(): int {abstract}</text><rect x="20" y="200" width="134.0" height="83" rx="6" fill="#FFFFFF"/><path d="M20,230 v-24 a6,6 0 0 1 6,-6 h122.0 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="20" y="200" width="134.0" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="87.0" y="220" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Monster</text><line x1="20" y1="230" x2="154.0" y2="230" stroke="#B8C2D3" stroke-width="1"/><line x1="20" y1="250" x2="154.0" y2="250" stroke="#B8C2D3" stroke-width="1"/><text x="29" y="270" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ attack(): int</text><rect x="330" y="200" width="134.0" height="115" rx="6" fill="#FFFFFF"/><path d="M330,230 v-24 a6,6 0 0 1 6,-6 h122.0 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="330" y="200" width="134.0" height="115" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="397.0" y="220" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Player</text><line x1="330" y1="230" x2="464.0" y2="230" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="250" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ score: int</text><line x1="330" y1="263" x2="464.0" y2="263" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="283" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ attack(): int</text><text x="339" y="302" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ save(store)</text><rect x="760" y="200" width="164.4" height="97" rx="6" fill="#FFFFFF"/><path d="M760,244 v-38 a6,6 0 0 1 6,-6 h152.4 a6,6 0 0 1 6,6 v38 z" fill="#FFF7D6"/><rect x="760" y="200" width="164.4" height="97" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="842.2" y="215" text-anchor="middle" font-size="11.5" fill="#5F6368">«protocol»</text><text x="842.2" y="233" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">ScoreStore</text><line x1="760" y1="244" x2="924.4" y2="244" stroke="#B8C2D3" stroke-width="1"/><line x1="760" y1="264" x2="924.4" y2="264" stroke="#B8C2D3" stroke-width="1"/><text x="769" y="284" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ save(name, score)</text><rect x="20" y="420" width="110" height="83" rx="6" fill="#FFFFFF"/><path d="M20,450 v-24 a6,6 0 0 1 6,-6 h98 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="20" y="420" width="110" height="83" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="75.0" y="440" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Guild</text><line x1="20" y1="450" x2="130" y2="450" stroke="#B8C2D3" stroke-width="1"/><text x="29" y="470" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ name: str</text><line x1="20" y1="483" x2="130" y2="483" stroke="#B8C2D3" stroke-width="1"/><rect x="330" y="420" width="149.2" height="102" rx="6" fill="#FFFFFF"/><path d="M330,450 v-24 a6,6 0 0 1 6,-6 h137.2 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="330" y="420" width="149.2" height="102" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="404.6" y="440" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Inventory</text><line x1="330" y1="450" x2="479.2" y2="450" stroke="#B8C2D3" stroke-width="1"/><line x1="330" y1="470" x2="479.2" y2="470" stroke="#B8C2D3" stroke-width="1"/><text x="339" y="490" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ add(item: Item)</text><text x="339" y="509" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ weight(): float</text><rect x="610" y="420" width="134.0" height="102" rx="6" fill="#FFFFFF"/><path d="M610,450 v-24 a6,6 0 0 1 6,-6 h122.0 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="610" y="420" width="134.0" height="102" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="677.0" y="440" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">Item</text><line x1="610" y1="450" x2="744.0" y2="450" stroke="#B8C2D3" stroke-width="1"/><text x="619" y="470" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ name: str</text><text x="619" y="489" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ weight: float</text><line x1="610" y1="502" x2="744.0" y2="502" stroke="#B8C2D3" stroke-width="1"/><rect x="820" y="420" width="164.4" height="96" rx="6" fill="#FFFFFF"/><path d="M820,450 v-24 a6,6 0 0 1 6,-6 h152.4 a6,6 0 0 1 6,6 v24 z" fill="#EEF4FE"/><rect x="820" y="420" width="164.4" height="96" rx="6" fill="none" stroke="#1A2B4C" stroke-width="1.5"/><text x="902.2" y="440" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1A2B4C">MemoryStore</text><line x1="820" y1="450" x2="984.4" y2="450" stroke="#B8C2D3" stroke-width="1"/><text x="829" y="470" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ rows: list</text><line x1="820" y1="483" x2="984.4" y2="483" stroke="#B8C2D3" stroke-width="1"/><text x="829" y="503" font-family="Menlo, Consolas, monospace" font-size="13" fill="#202124">+ save(name, score)</text></svg></div>
     </div>
   </div>
@@ -157,7 +157,7 @@
 </section>
 
 <section class="slide" data-note="n010">
-  <h2>Your turn: last week's enemies <span class="sub">The Ch5 take-home: which arrows are is-a, which are has-a?</span></h2>
+  <h2>Your turn: the enemies from Ch4 <span class="sub">The take-home from week 4: which arrows are is-a, which are has-a?</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:.8fr 1.2fr">
       <div>
@@ -280,7 +280,7 @@ classDiagram
                 self.step = -self.step
             self.x += self.step
         <span class="k">elif</span> self.ai == <span class="s">&quot;flee&quot;</span>:
-            self.x += -<span class="n">1</span> <span class="k">if</span> player_x &gt; self.x <span class="k">else</span> <span class="n">1</span></pre><div class="code-cap">code/ch06/strategy_naive.py</div></div>
+            self.x += -<span class="n">1</span> <span class="k">if</span> player_x &gt; self.x <span class="k">else</span> <span class="n">1</span></pre><div class="code-cap">code/ch05/strategy_naive.py</div></div>
       <div>
         <div class="card"><h3>Look closely</h3><p>Every enemy carries <code>left</code>, <code>right</code>, <code>step</code>, though only patrollers use them.</p></div>
         <div class="card mt fragment"><h3>Change requests</h3><p>A new brain "ambush" = edit <code>take_turn</code> again. A goblin that <b>flees when hurt</b> = code that rewrites the string <code>self.ai</code>.</p></div>
@@ -335,7 +335,7 @@ goblin = <span class="f">Enemy</span>(<span class="s">&quot;goblin&quot;</span>,
         goblin.<span class="f">hit</span>()
     goblin.<span class="f">take_turn</span>(player_x=<span class="n">2</span>)
     brain = <span class="f">type</span>(goblin.brain).__name__
-    <span class="f">print</span>(<span class="s">f&quot;turn {turn}: x={goblin.x} hp={goblin.hp}&quot;</span>, brain)</pre><div class="code-cap">code/ch06/strategy.py</div></div>
+    <span class="f">print</span>(<span class="s">f&quot;turn {turn}: x={goblin.x} hp={goblin.hp}&quot;</span>, brain)</pre><div class="code-cap">code/ch05/strategy.py</div></div>
       <div><div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:12.5px">turn 0: x=5 hp=3 Chase
 turn 1: x=4 hp=3 Chase
 turn 2: x=5 hp=1 Flee
@@ -420,7 +420,7 @@ e.<span class="f">take_turn</span>(<span class="n">0</span>)
         self.points += n
         self.hud.<span class="f">show</span>(self.points)                    <span class="c"># Score must know every listener,</span>
         self.sound.<span class="f">play</span>(<span class="s">&quot;ding&quot;</span>)                       <span class="c"># what each method is called,</span>
-        self.achievements.<span class="f">check</span>(self.points)</pre><div class="code-cap">code/ch06/observer_naive.py</div></div>
+        self.achievements.<span class="f">check</span>(self.points)</pre><div class="code-cap">code/ch05/observer_naive.py</div></div>
       <div>
         <pre class="run-out" style="max-height:none">add(10)
   HUD    score 10
@@ -489,7 +489,7 @@ bus.<span class="f">subscribe</span>(<span class="s">&quot;score&quot;</span>, a
 score.<span class="f">add</span>(<span class="n">10</span>)
 bus.<span class="f">unsubscribe</span>(<span class="s">&quot;score&quot;</span>, ding)                         <span class="c"># the player turns the sound off</span>
 <span class="f">print</span>(<span class="s">&quot;add(10)&quot;</span>)
-score.<span class="f">add</span>(<span class="n">10</span>)</pre><div class="code-cap">code/ch06/observer.py</div>
+score.<span class="f">add</span>(<span class="n">10</span>)</pre><div class="code-cap">code/ch05/observer.py</div>
         <div class="code-title mt">output</div><pre class="run-out" style="max-height:none">add(10)
   HUD    score 10
   Sound  ♪ ding
@@ -511,7 +511,7 @@ add(10)
   <h2>Observer: three pitfalls</h2>
   <div class="content">
     <div class="cols c3 stretch">
-      <div class="card"><h3>Forgetting to unsubscribe</h3><p>The bus keeps a reference, so a "closed" screen keeps reacting and is never freed (Ch5's reference counts).</p></div>
+      <div class="card"><h3>Forgetting to unsubscribe</h3><p>The bus keeps a reference, so a "closed" screen keeps reacting and is never freed (Ch4's reference counts).</p></div>
       <div class="card fragment"><h3>Relying on order</h3><p>Callbacks run in subscription order. If the HUD must update before the save, make that explicit.</p></div>
       <div class="card fragment"><h3>One callback raises</h3><p>The loop stops; later observers never hear the event. Decide: catch and log, or let it crash.</p></div>
     </div>
@@ -568,7 +568,7 @@ add(10)
         <span class="k">elif</span> self.mode == <span class="s">&quot;paused&quot;</span>:
             <span class="k">return</span> <span class="s">&quot;PAUSED&quot;</span>
         <span class="k">elif</span> self.mode == <span class="s">&quot;over&quot;</span>:
-            <span class="k">return</span> <span class="s">f&quot;GAME OVER  score {self.score}&quot;</span></pre><div class="code-cap">code/ch06/state_naive.py</div></div>
+            <span class="k">return</span> <span class="s">f&quot;GAME OVER  score {self.score}&quot;</span></pre><div class="code-cap">code/ch05/state_naive.py</div></div>
       <div>
         <div class="card"><h3>Count</h3><p><code>if self.mode ==</code> appears 8 times, in two methods. Add <code>update()</code> and it's 12.</p></div>
         <div class="card mt fragment"><h3>Change request</h3><p>A "settings" screen: a new branch in <b>every</b> method. Miss one, and that method silently does nothing.</p></div>
@@ -634,7 +634,7 @@ add(10)
         self.scene: Scene = <span class="f">Menu</span>()
 
     <span class="k">def</span> <span class="f">press</span>(self, key):                              <span class="c"># the only switch</span>
-        self.scene = self.scene.<span class="f">handle</span>(key)</pre><div class="code-cap">code/ch06/state.py</div></div>
+        self.scene = self.scene.<span class="f">handle</span>(key)</pre><div class="code-cap">code/ch05/state.py</div></div>
       <div><div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:12.5px">enter  PLAYING  score 0
 space  PLAYING  score 10
 p      PAUSED
@@ -697,7 +697,7 @@ enter  MENU  press enter</pre>
   <h2>A short pattern zoo <span class="sub">Three more you will meet this term</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.8fr)">
-      <div class="card"><h3>Factory</h3><p class="small">One place turns data into the right object (Ch5's shapes from a file).</p><pre class="code xxs">KINDS = {<span class="s">&quot;circle&quot;</span>: Circle, <span class="s">&quot;square&quot;</span>: Square}
+      <div class="card"><h3>Factory</h3><p class="small">One place turns data into the right object (Ch4's shapes from a file).</p><pre class="code xxs">KINDS = {<span class="s">&quot;circle&quot;</span>: Circle, <span class="s">&quot;square&quot;</span>: Square}
 
 <span class="k">def</span> <span class="f">make_shape</span>(spec):
     fields = {k: v <span class="k">for</span> k, v <span class="k">in</span> spec.<span class="f">items</span>() <span class="k">if</span> k != <span class="s">&quot;kind&quot;</span>}
@@ -769,40 +769,41 @@ done.<span class="f">pop</span>().<span class="f">undo</span>()
 </section>
 
 <section class="slide" data-note="n036">
-  <h2>Lab 4: PIE, the core lab <span class="sub">About 90 minutes, at your own pace, graded by the course grader</span></h2>
+  <h2>Lab 3: PIE, the core lab <span class="sub">About 90 minutes, at your own pace, graded by the course grader</span></h2>
   <div class="content top">
     <div class="cols wide-right" style="align-items:start">
       <div>
-        <p class="small">A payroll program written with <code>if kind ==</code> chains and raw dicts. You rebuild it with <b>P</b>olymorphism, <b>I</b>nheritance and <b>E</b>ncapsulation, and give the sales staff a commission <b>Strategy</b>.</p>
+        <p class="small">A payroll program written with <code>if kind ==</code> chains and raw dicts. You rebuild it with <b>P</b>olymorphism, <b>I</b>nheritance and <b>E</b>ncapsulation, and use one <b>pattern</b> from today.</p>
         <ul class="clean small">
-          <li>Your classes must pay exactly what the old code paid.</li>
-          <li>All state is private (<code>_name</code>); read it through properties.</li>
-          <li>A bad value raises <code>ValueError</code> and changes nothing.</li>
-          <li>Draw the class diagram first (in class, not graded).</li>
+          <li>Read the old code first: it has the pay rules, and your classes must pay the same.</li>
+          <li>The new rules are in a short specification.</li>
+          <li>Draw the class diagram before you code (in class, not graded).</li>
+          <li>Keep the exact class, method and property names.</li>
+          <li>Today's Strategy used a <code>Protocol</code>. The lab asks for an <b>abstract class</b>, so an object that only looks right is refused.</li>
         </ul>
       </div>
       <table class="dt full">
-        <tr><th>Q</th><th>You write</th><th>Practises</th></tr>
-        <tr><td>Q1</td><td>abstract <code>Employee</code></td><td>ABC, read-only properties, validation</td></tr>
-        <tr><td>Q2</td><td><code>HourlyEmployee</code></td><td>inheritance, a validated setter, overtime</td></tr>
-        <tr><td>Q3</td><td><code>SalariedEmployee</code></td><td>overriding, <code>give_raise</code></td></tr>
-        <tr><td>Q4</td><td><code>CommissionPlan</code>, <code>FlatRate</code>, <code>Tiered</code>, <code>SalesEmployee</code></td><td>Strategy, <code>super()</code>, swapping a plan</td></tr>
-        <tr><td>Q5</td><td><code>Payroll</code></td><td>polymorphism: no type checks, open to new kinds</td></tr>
+        <tr><th>Q</th><th>You practise</th></tr>
+        <tr><td>Q1</td><td>an abstract base class with private data</td></tr>
+        <tr><td>Q2</td><td>inheritance, and properties that check their values</td></tr>
+        <tr><td>Q3</td><td>a second subclass with its own rules</td></tr>
+        <tr><td>Q4</td><td>the Strategy pattern: behaviour you can swap</td></tr>
+        <tr><td>Q5</td><td>polymorphism: code that is open to new kinds of object</td></tr>
       </table>
     </div>
   </div>
 </section>
 
 <section class="slide" data-note="n037">
-  <h2>Next: midterm week, then Quiz 2</h2>
+  <h2>Next week: exceptions</h2>
   <div class="content">
     <div class="cols">
       <div class="think"><div class="label"><i data-icon="chat"></i> TAKE HOME</div>
         <p>Pick a game you might build for the project. Draw its <b>state diagram</b> (screens) and a first <b>class diagram</b>. Where would a Strategy or an Observer fit?</p>
         <div class="hint">Week 9: pygame. These diagrams become your game's scenes, sprites and event handlers.</div></div>
-      <div class="card"><h3><i data-icon="code"></i> Code from today</h3><p><code>code/ch06/</code>: <code>rpg.py</code> (six arrows), <code>god_game.py</code>, the naive and pattern versions of Strategy, Observer and State, <code>strategy_functions.py</code> and <code>command_undo.py</code>.</p></div>
+      <div class="card"><h3><i data-icon="code"></i> Code from today</h3><p><code>code/ch05/</code>: <code>rpg.py</code> (six arrows), <code>god_game.py</code>, the naive and pattern versions of Strategy, Observer and State, <code>strategy_functions.py</code> and <code>command_undo.py</code>.</p></div>
     </div>
-    <div class="block info mt"><div class="block-title">Quiz 2 · week 8 · Ch5–6</div><div class="block-body">Polymorphism, inheritance, encapsulation, SOLID, class diagrams, the three patterns. Expect code to read, a diagram to draw, and Code Review Cards to fill in.</div></div>
+    <div class="block info mt"><div class="block-title">Next week and after</div><div class="block-body">Week 7: how errors travel, your own exception classes, and Lab 4. Then the midterm week, and <b>Quiz 2</b> in week 8 on Ch4–6: inheritance, this chapter and exceptions.</div></div>
   </div>
 </section>
 

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ch 5 · Inheritance, Polymorphism &amp; Design Principles · 2147330</title>
+<title>Ch 4 · Inheritance, Polymorphism &amp; Design Principles · 2147330</title>
 <link rel="stylesheet" href="assets/css/theme.css">
 </head>
 <body class="deck"
       data-author="Asst Prof Dr Ploy N. Pratanwanich"
-      data-footer="2147330 · Programming Methodology · Ch 5"
-      data-pdf="pdf/ch05-inheritance.pdf"
+      data-footer="2147330 · Programming Methodology · Ch 4"
+      data-pdf="pdf/ch04-inheritance.pdf"
       data-home="index.html">
 <div class="stage">
 
@@ -17,7 +17,7 @@
 <section class="slide title-slide" data-note="n001">
   <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
   <div class="title-block">
-    <div class="kicker">2147330 Programming Methodology · Chapter 5 · Week 6</div>
+    <div class="kicker">2147330 Programming Methodology · Chapter 4 · Week 4</div>
     <h1>Inheritance, Polymorphism &amp; Design Principles</h1>
     <div class="subtitle">Stop asking objects what they are: ask them to act</div>
     <div class="rule"></div>
@@ -82,7 +82,7 @@ shapes = [
         <span class="k">return</span> <span class="s">f&quot;square {s[&#x27;side&#x27;]}&quot;</span>
 
 <span class="k">for</span> s <span class="k">in</span> shapes:
-    <span class="f">print</span>(<span class="s">f&quot;{label(s):&lt;14} area {area(s):6.2f}  perimeter {perimeter(s):6.2f}&quot;</span>)</pre><div class="code-cap">code/ch05/shapes_if.py</div></div>
+    <span class="f">print</span>(<span class="s">f&quot;{label(s):&lt;14} area {area(s):6.2f}  perimeter {perimeter(s):6.2f}&quot;</span>)</pre><div class="code-cap">code/ch04/shapes_if.py</div></div>
     </div>
     <div class="block alert mt fragment"><div class="block-title">The same <code>if</code> chain, three times</div><div class="block-body small">The list of kinds (<code>"circle"</code>, <code>"rectangle"</code>, <code>"square"</code>) is written in <b>every</b> function. Knowledge about circles is spread over three places.</div></div>
   </div>
@@ -132,7 +132,7 @@ shapes = [
     <div class="mt"><pre class="code xs">shapes = [<span class="f">Circle</span>(<span class="n">1</span>), <span class="f">Rectangle</span>(<span class="n">3</span>, <span class="n">2</span>), <span class="f">Square</span>(<span class="n">2</span>)]
 <span class="k">for</span> s <span class="k">in</span> shapes:
     <span class="f">print</span>(<span class="s">f&quot;{s.label():&lt;14} area {s.area():6.2f}  perimeter {s.perimeter():6.2f}&quot;</span>)</pre></div>
-    <div class="code-cap">code/ch05/shapes_poly.py</div>
+    <div class="code-cap">code/ch04/shapes_poly.py</div>
   </div>
 </section>
 
@@ -204,7 +204,7 @@ tri 3-4-5      area   6.00  perimeter  12.00</pre>
       <li><span>state a contract with an <b>abstract base class</b> or a <b>Protocol</b>;</span></li>
       <li><span>explain the <b>fragile base class</b> problem and choose <b>composition</b> when it fits better;</span></li>
       <li><span>apply three SOLID principles: <b>single responsibility</b>, <b>open/closed</b>, <b>dependency inversion</b>;</span></li>
-      <li><span>explain reference counts, class variables and <code>__slots__</code>.</span></li>
+      <li><span>explain reference counts, and class variables vs instance variables.</span></li>
     </ol>
   </div>
 </section>
@@ -280,7 +280,15 @@ tri 3-4-5      area   6.00  perimeter  12.00</pre>
 <span class="f">print</span>(<span class="f">str</span>(<span class="n">3.5</span>) + <span class="f">str</span>([<span class="n">1</span>]) + <span class="f">str</span>(<span class="k">None</span>))</pre></div>
       <div>
         <div class="card"><h3>Predict first</h3><p>What does <code>"ab" * 2</code> give? And <code>[1, 2] * 2</code>?</p></div>
-        <div class="card blue mt fragment"><h3>Same idea</h3><p><code>len</code>, <code>*</code>, <code>sorted</code> and <code>str</code> work on many types because each type supplies its own version. In Ch8 your own classes join in (<code>__len__</code>, <code>__add__</code>, …).</p></div>
+        <div class="card blue mt fragment"><h3>Same idea</h3><p><code>len</code>, <code>*</code>, <code>sorted</code> and <code>str</code> work on many types because each type supplies its own version.</p></div>
+        <div class="fragment"><div class="code-title mt">Your class can join in (Ch8): prints 2</div><pre class="code xs"><span class="k">class</span> Playlist:
+    <span class="k">def</span> <span class="f">__init__</span>(self, songs):
+        self.songs = <span class="f">list</span>(songs)
+
+    <span class="k">def</span> <span class="f">__len__</span>(self):
+        <span class="k">return</span> <span class="f">len</span>(self.songs)
+
+<span class="f">print</span>(<span class="f">len</span>(<span class="f">Playlist</span>([<span class="s">&quot;Yesterday&quot;</span>, <span class="s">&quot;Imagine&quot;</span>])))</pre></div>
       </div>
     </div>
   </div>
@@ -330,7 +338,7 @@ shapes = [<span class="f">make_shape</span>(row) <span class="k">for</span> row 
       <div>
         <div class="card"><h3>One lookup, at the edge</h3><p>Shapes read from a file are still dicts. A table maps each kind to its class, <b>once</b>.</p></div>
         <div class="card mt fragment"><h3>After that, no more type checks</h3><p>Everything that uses <code>shapes</code> calls methods. A new kind = a new class + one row in <code>KINDS</code>.</p></div>
-        <div class="card blue mt fragment"><h3>Next week</h3><p>This is the <b>Factory</b> idea from the pattern zoo (Ch6).</p></div>
+        <div class="card blue mt fragment"><h3>It has a name</h3><p>This is the <b>Factory</b> idea from the pattern zoo (Ch5).</p></div>
       </div>
     </div>
   </div>
@@ -409,7 +417,7 @@ shapes = [<span class="f">make_shape</span>(row) <span class="k">for</span> row 
         <span class="f">super</span>().<span class="f">__init__</span>(side, side)
 
     <span class="k">def</span> <span class="f">label</span>(self) -&gt; str:       <span class="c"># area, perimeter: inherited</span>
-        <span class="k">return</span> <span class="s">f&quot;square {self.w}&quot;</span></pre><div class="code-cap">code/ch05/shapes_abc.py</div></div>
+        <span class="k">return</span> <span class="s">f&quot;square {self.w}&quot;</span></pre><div class="code-cap">code/ch04/shapes_abc.py</div></div>
     </div>
   </div>
 </section>
@@ -489,6 +497,37 @@ staff = [joe, chris, <span class="f">Manager</span>(<span class="s">&quot;Sue&qu
 </section>
 
 <section class="slide" data-note="n023">
+  <h2>Two base classes <span class="sub">Predict the three lines, then press ▶ Run</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xs" data-run><span class="k">class</span> Walker:
+    <span class="k">def</span> <span class="f">move</span>(self):
+        <span class="k">return</span> <span class="s">&quot;walks&quot;</span>
+
+<span class="k">class</span> Swimmer:
+    <span class="k">def</span> <span class="f">move</span>(self):
+        <span class="k">return</span> <span class="s">&quot;swims&quot;</span>
+
+    <span class="k">def</span> <span class="f">dive</span>(self):
+        <span class="k">return</span> <span class="s">&quot;dives&quot;</span>
+
+<span class="k">class</span> <span class="f">Duck</span>(Walker, Swimmer):
+    <span class="k">pass</span>
+
+d = <span class="f">Duck</span>()
+<span class="f">print</span>(d.<span class="f">move</span>(), <span class="s">&quot;and&quot;</span>, d.<span class="f">dive</span>())
+<span class="f">print</span>([c.__name__ <span class="k">for</span> c <span class="k">in</span> Duck.__mro__])
+<span class="f">print</span>(<span class="f">isinstance</span>(d, Walker), <span class="f">isinstance</span>(d, Swimmer))</pre></div>
+      <div>
+        <div class="card"><h3>Which <code>move</code>?</h3><p>Both bases have one. Python searches <b>left to right</b>: <code>Duck</code>, <code>Walker</code>, <code>Swimmer</code>, <code>object</code>, and stops at the first match.</p></div>
+        <div class="card green mt fragment"><h3>A duck is both</h3><p><code>isinstance</code> is <code>True</code> for each base. In Ch6 one error class will be a "bank error" <b>and</b> a <code>ValueError</code>.</p></div>
+        <div class="card yellow mt fragment"><h3>Use it rarely</h3><p>Clashing names are hard to follow. Keep the bases small.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-note="n024">
   <h2>Extending a class you did not write <span class="sub">Kalb's <code>DisplayMoney</code> extends pygwidgets' <code>DisplayText</code></span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -532,7 +571,7 @@ price.<span class="f">draw</span>()</pre></div>
   </div>
 </section>
 
-<section class="slide" data-note="n024">
+<section class="slide" data-note="n025">
   <h2>Quick check: what does this print?</h2>
   <div class="content">
     <div class="cols" style="align-items:start">
@@ -561,7 +600,7 @@ price.<span class="f">draw</span>()</pre></div>
   </div>
 </section>
 
-<section class="slide" data-note="n025">
+<section class="slide" data-note="n026">
   <h2>Pitfall: forgetting <code>super().__init__</code></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -589,11 +628,11 @@ sue = <span class="f">Manager</span>(<span class="s">&quot;Sue&quot;</span>, 55_
 </section>
 
 <!-- ============================== PART 3 ============================== -->
-<section class="slide divider" data-title="Contracts: abstract base classes and protocols" data-note="n026">
+<section class="slide divider" data-title="Contracts: abstract base classes and protocols" data-note="n027">
   <p class="tagline">Say what every shape must be able to do, and let a tool check it</p>
 </section>
 
-<section class="slide" data-note="n027">
+<section class="slide" data-note="n028">
   <h2>Abstract base classes: refuse incomplete objects <span class="sub"><code>abc.ABC</code> + <code>@abstractmethod</code></span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -621,13 +660,13 @@ sue = <span class="f">Manager</span>(<span class="s">&quot;Sue&quot;</span>, 55_
       <div>
         <div class="card"><h3>Two refusals</h3><p><code>Shape()</code>: a shape with no formula makes no sense. <code>Hexagon(1)</code>: it forgot <code>perimeter</code>.</p></div>
         <div class="block example mt fragment"><div class="block-title">Early, and at the right line</div><div class="block-body small">The error names the class and the missing method <b>when the object is created</b>. Compare Version A, which crashed later, in a <code>print</code>.</div></div>
-        <div class="card yellow mt fragment"><h3>Lab 4</h3><p>The tests check that instantiating your base class raises <code>TypeError</code>.</p></div>
+        <div class="card yellow mt fragment"><h3>Lab 3</h3><p>The tests check that instantiating your base class raises <code>TypeError</code>.</p></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="slide" data-note="n028">
+<section class="slide" data-note="n029">
   <h2>Protocols: duck typing that a tool can check <span class="sub"><code>typing.Protocol</code>: "anything with <code>area()</code>"</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -651,7 +690,7 @@ sue = <span class="f">Manager</span>(<span class="s">&quot;Sue&quot;</span>, 55_
 
 
 <span class="f">print</span>(<span class="f">total_area</span>([<span class="f">Tile</span>(<span class="n">4</span>), <span class="f">Tile</span>(<span class="n">8</span>)]))
-<span class="f">print</span>(<span class="f">total_area</span>([<span class="f">Tile</span>(<span class="n">4</span>), <span class="s">&quot;floor&quot;</span>]))    <span class="c"># a type checker flags this</span></pre><div class="code-cap">code/ch05/shapes_protocol.py</div></div>
+<span class="f">print</span>(<span class="f">total_area</span>([<span class="f">Tile</span>(<span class="n">4</span>), <span class="s">&quot;floor&quot;</span>]))    <span class="c"># a type checker flags this</span></pre><div class="code-cap">code/ch04/shapes_protocol.py</div></div>
       <div>
         <div class="code-title">python</div><pre class="run-out" style="max-height:none">3.0
 Traceback (most recent call last):
@@ -667,7 +706,7 @@ Found 1 error in 1 file (checked 1 source file)</pre>
   </div>
 </section>
 
-<section class="slide" data-note="n029">
+<section class="slide" data-note="n030">
   <h2>Which one when?</h2>
   <div class="content">
     <table class="dt full compare">
@@ -677,11 +716,11 @@ Found 1 error in 1 file (checked 1 source file)</pre>
       <tr><td>Shares code?</td><td>no</td><td>yes (<code>describe</code>)</td><td>no</td></tr>
       <tr><td>Good for</td><td>small scripts, quick experiments</td><td>a family you design: shapes, enemies, employees</td><td>accepting other people's classes you can't change</td></tr>
     </table>
-    <div class="block info mt fragment"><div class="block-title">In this course</div><div class="block-body">Lab 4 and your game's class families use ABCs. Part 5 uses a <code>Protocol</code> for "anything that stores scores".</div></div>
+    <div class="block info mt fragment"><div class="block-title">In this course</div><div class="block-body">Lab 3 and your game's class families use ABCs. Part 5 uses a <code>Protocol</code> for "anything that stores scores".</div></div>
   </div>
 </section>
 
-<section class="slide" data-note="n030">
+<section class="slide" data-note="n031">
   <h2>Break · 10 minutes</h2>
   <div class="content">
     <div class="think"><div class="label"><i data-icon="chat"></i> WHILE YOU STRETCH</div>
@@ -691,11 +730,11 @@ Found 1 error in 1 file (checked 1 source file)</pre>
 </section>
 
 <!-- ============================== PART 4 ============================== -->
-<section class="slide divider" data-title="Composition over inheritance" data-note="n031">
+<section class="slide divider" data-title="Composition over inheritance" data-note="n032">
   <p class="tagline">Inheritance couples you to how the base class works inside</p>
 </section>
 
-<section class="slide" data-note="n032">
+<section class="slide" data-note="n033">
   <h2>The fragile base class, part 1 <span class="sub">We want to count every item ever added to an inventory</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -727,7 +766,7 @@ Found 1 error in 1 file (checked 1 source file)</pre>
 
 bag = <span class="f">CountingInventory</span>()
 bag.<span class="f">add_many</span>([<span class="s">&quot;sword&quot;</span>, <span class="s">&quot;shield&quot;</span>])
-<span class="f">print</span>(<span class="s">&quot;added:&quot;</span>, bag.added)               <span class="c"># we expect 2</span></pre><div class="code-cap">code/ch05/fragile_v1.py</div></div>
+<span class="f">print</span>(<span class="s">&quot;added:&quot;</span>, bag.added)               <span class="c"># we expect 2</span></pre><div class="code-cap">code/ch04/fragile_v1.py</div></div>
       <div>
         <div class="code-title">output</div><pre class="run-out" style="max-height:none">added: 4</pre>
         <div class="think mt fragment"><div class="label"><i data-icon="chat"></i> WHY 4?</div><p>Follow <code>add_many</code> step by step.</p></div>
@@ -737,7 +776,7 @@ bag.<span class="f">add_many</span>([<span class="s">&quot;sword&quot;</span>, <
   </div>
 </section>
 
-<section class="slide" data-note="n033">
+<section class="slide" data-note="n034">
   <h2>The fragile base class, part 2 <span class="sub">We "fix" it by trusting that detail. Then the library changes.</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -764,7 +803,7 @@ bag.<span class="f">add_many</span>([<span class="s">&quot;sword&quot;</span>, <
   </div>
 </section>
 
-<section class="slide" data-note="n034">
+<section class="slide" data-note="n035">
   <h2>The fix: has-a instead of is-a <span class="sub">Wrap an Inventory, use only its public methods</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -805,7 +844,7 @@ bag.<span class="f">add</span>(<span class="s">&quot;potion&quot;</span>)
   </div>
 </section>
 
-<section class="slide" data-note="n035">
+<section class="slide" data-note="n036">
   <h2>Another reason: combinations <span class="sub">Enemies that walk or fly, and bite or shoot</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -845,7 +884,7 @@ bat.mover = <span class="f">Walk</span>()                       <span class="c">
   </div>
 </section>
 
-<section class="slide" data-note="n036">
+<section class="slide" data-note="n037">
   <h2>Inherit or compose? <span class="sub">The fragile base class on one card</span></h2>
   <div class="content">
     <div class="review-card">
@@ -863,11 +902,11 @@ bat.mover = <span class="f">Walk</span>()                       <span class="c">
 </section>
 
 <!-- ============================== PART 5 ============================== -->
-<section class="slide divider" data-title="Three SOLID principles" data-note="n037">
+<section class="slide divider" data-title="Three SOLID principles" data-note="n038">
   <p class="tagline">Single responsibility · Open/closed · Dependency inversion</p>
 </section>
 
-<section class="slide" data-note="n038">
+<section class="slide" data-note="n039">
   <h2>S · Single responsibility <span class="sub">A class should have one reason to change: one person who can ask for the change</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start">
@@ -896,7 +935,7 @@ bat.mover = <span class="f">Walk</span>()                       <span class="c">
   </div>
 </section>
 
-<section class="slide" data-note="n039">
+<section class="slide" data-note="n040">
   <h2>O · Open/closed <span class="sub">Open for extension, closed for modification</span></h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -909,7 +948,7 @@ bat.mover = <span class="f">Walk</span>()                       <span class="c">
   </div>
 </section>
 
-<section class="slide" data-note="n040">
+<section class="slide" data-note="n041">
   <h2>D · Dependency inversion <span class="sub">High-level code should depend on an abstraction, not on a concrete detail</span></h2>
   <div class="content top">
     <div class="cols wide-right" style="align-items:start">
@@ -957,7 +996,7 @@ game = <span class="f">Game</span>(<span class="f">MemoryStore</span>())        
   </div>
 </section>
 
-<section class="slide" data-note="n041">
+<section class="slide" data-note="n042">
   <h2>Quick check: name the principle</h2>
   <div class="content">
     <div class="cols c3 stretch">
@@ -973,25 +1012,25 @@ game = <span class="f">Game</span>(<span class="f">MemoryStore</span>())        
 </section>
 
 <!-- ============================== PART 6 ============================== -->
-<section class="slide divider" data-title="Memory: references, class variables, slots" data-note="n042">
+<section class="slide divider" data-title="Memory: references and class variables" data-note="n043">
   <p class="tagline">What happens to objects nobody refers to any more</p>
 </section>
 
-<section class="slide" data-note="n043">
+<section class="slide" data-note="n044">
   <h2>Live demo: reference counts <span class="sub">CPython counts the references to each object</span></h2>
   <div class="content top">
     <div class="demo" data-demo="names" data-preset="refcount"></div>
   </div>
 </section>
 
-<section class="slide" data-note="n044">
+<section class="slide" data-note="n045">
   <h2>Live demo: class variables vs instance variables</h2>
   <div class="content top">
     <div class="demo" data-demo="names" data-preset="classvar"></div>
   </div>
 </section>
 
-<section class="slide" data-note="n045">
+<section class="slide" data-note="n046">
   <h2>Pitfall: a mutable class variable <span class="sub">Ch1's mutable default argument, in a class</span></h2>
   <div class="content top">
     <div class="cols wide-left" style="align-items:start">
@@ -1019,47 +1058,6 @@ red.<span class="f">join</span>(<span class="s">&quot;Ann&quot;</span>)
         <div class="card"><h3>Predict</h3><p>Ann joined the red team. What is in <code>blue.members</code>?</p></div>
         <div class="block alert mt fragment"><div class="block-title"><code>['Ann']</code></div><div class="block-body small"><code>self.members.append</code> finds the <b>class's</b> list (there is no instance attribute) and mutates it. Every team shares it.</div></div>
         <div class="card green mt fragment"><h3>Rule</h3><p>Class variables for constants and shared counters; per-object state in <code>__init__</code>.</p></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="slide" data-note="n046">
-  <h2><code>__slots__</code>: a fixed set of attributes <span class="sub">No per-object <code>__dict__</code>: less memory, and typos are caught</span></h2>
-  <div class="content top">
-    <div class="cols wide-left" style="align-items:start">
-      <div><pre class="code xxs"><span class="k">import</span> tracemalloc
-
-
-<span class="k">class</span> Point:
-    <span class="k">def</span> <span class="f">__init__</span>(self, x, y):
-        self.x, self.y = x, y
-
-
-<span class="k">class</span> SlotPoint:
-    __slots__ = (<span class="s">&quot;x&quot;</span>, <span class="s">&quot;y&quot;</span>)
-
-    <span class="k">def</span> <span class="f">__init__</span>(self, x, y):
-        self.x, self.y = x, y
-
-
-p = <span class="f">SlotPoint</span>(<span class="n">1</span>, <span class="n">2</span>)
-<span class="k">try</span>:
-    p.colour = <span class="s">&quot;red&quot;</span>
-<span class="k">except</span> AttributeError <span class="k">as</span> e:
-    <span class="f">print</span>(<span class="s">&quot;AttributeError:&quot;</span>, e)
-
-<span class="k">for</span> cls <span class="k">in</span> (Point, SlotPoint):
-    tracemalloc.<span class="f">start</span>()
-    points = [<span class="f">cls</span>(i, i) <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(100_000)]
-    size, _ = tracemalloc.<span class="f">get_traced_memory</span>()
-    tracemalloc.<span class="f">stop</span>()
-    <span class="f">print</span>(<span class="s">f&quot;{cls.__name__:&lt;9} {size / 1e6:4.1f} MB for 100,000 points&quot;</span>)</pre><div class="code-cap">code/ch05/slots.py</div></div>
-      <div>
-        <div class="code-title">output, Python 3.12</div><pre class="run-out" style="max-height:none">AttributeError: &#x27;SlotPoint&#x27; object has no attribute &#x27;colour&#x27;
-Point     12.0 MB for 100,000 points
-SlotPoint  8.8 MB for 100,000 points</pre>
-        <div class="card mt fragment"><h3>When?</h3><p>Many small objects (particles, tiles, points). Not by default: no new attributes at run time, and inheritance with slots needs care.</p></div>
       </div>
     </div>
   </div>
@@ -1096,15 +1094,56 @@ SlotPoint  8.8 MB for 100,000 points</pre>
 </section>
 
 <section class="slide" data-note="n049">
-  <h2>Next week: class diagrams, design patterns and Lab 4 (PIE)</h2>
+  <h2>Next week: Quiz 1, then git for teams</h2>
   <div class="content">
     <div class="cols">
       <div class="think"><div class="label"><i data-icon="chat"></i> TAKE HOME</div>
         <p>Sketch the enemies on paper: <code>Enemy</code>, <code>Walk</code>, <code>Fly</code>, <code>Bite</code>, <code>Shoot</code>. Which arrows are "is-a", which are "has-a"?</p>
-        <div class="hint">Next week we draw this properly in UML, and name it: the Strategy pattern.</div></div>
-      <div class="card"><h3><i data-icon="code"></i> Code from today</h3><p><code>code/ch05/</code>: shapes in four versions, pets, payroll, fragile base class, enemies, score stores, and the memory scripts. Run them and break them.</p></div>
+        <div class="hint">Week 6 draws this properly in UML, and names it: the Strategy pattern.</div></div>
+      <div class="card"><h3><i data-icon="code"></i> Code from today</h3><p><code>code/ch04/</code>: shapes in four versions, pets, payroll, fragile base class, enemies, score stores, and the memory scripts. Run them and break them.</p></div>
     </div>
-    <div class="block info mt"><div class="block-title">Lab 4 (week 7) is the core lab</div><div class="block-body">You refactor type-branching code into an abstract base class and subclasses, with <code>@property</code> validation: <b>P</b>olymorphism, <b>I</b>nheritance, <b>E</b>ncapsulation.</div></div>
+    <div class="block info mt"><div class="block-title">Quiz 1 · week 5 · Ch1–3</div><div class="block-body">Clean functions, objects, composition and encapsulation. Today's chapter is in Quiz 2. Expect code to read, code to write, and a Code Review Card. After the quiz: 30 minutes of <b>git</b>, and you form project groups.</div></div>
+  </div>
+</section>
+
+<section class="slide" data-note="n050">
+  <h2>Self-study: <code>__slots__</code>, a fixed set of attributes <span class="sub">No per-object <code>__dict__</code>: less memory, and typos are caught</span></h2>
+  <div class="content top">
+    <div class="cols wide-left" style="align-items:start">
+      <div><pre class="code xxs"><span class="k">import</span> tracemalloc
+
+
+<span class="k">class</span> Point:
+    <span class="k">def</span> <span class="f">__init__</span>(self, x, y):
+        self.x, self.y = x, y
+
+
+<span class="k">class</span> SlotPoint:
+    __slots__ = (<span class="s">&quot;x&quot;</span>, <span class="s">&quot;y&quot;</span>)
+
+    <span class="k">def</span> <span class="f">__init__</span>(self, x, y):
+        self.x, self.y = x, y
+
+
+p = <span class="f">SlotPoint</span>(<span class="n">1</span>, <span class="n">2</span>)
+<span class="k">try</span>:
+    p.colour = <span class="s">&quot;red&quot;</span>
+<span class="k">except</span> AttributeError <span class="k">as</span> e:
+    <span class="f">print</span>(<span class="s">&quot;AttributeError:&quot;</span>, e)
+
+<span class="k">for</span> cls <span class="k">in</span> (Point, SlotPoint):
+    tracemalloc.<span class="f">start</span>()
+    points = [<span class="f">cls</span>(i, i) <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(100_000)]
+    size, _ = tracemalloc.<span class="f">get_traced_memory</span>()
+    tracemalloc.<span class="f">stop</span>()
+    <span class="f">print</span>(<span class="s">f&quot;{cls.__name__:&lt;9} {size / 1e6:4.1f} MB for 100,000 points&quot;</span>)</pre><div class="code-cap">code/ch04/slots.py</div></div>
+      <div>
+        <div class="code-title">output, Python 3.12</div><pre class="run-out" style="max-height:none">AttributeError: &#x27;SlotPoint&#x27; object has no attribute &#x27;colour&#x27;
+Point     12.0 MB for 100,000 points
+SlotPoint  8.8 MB for 100,000 points</pre>
+        <div class="card mt fragment"><h3>When?</h3><p>Many small objects (particles, tiles, points). Not by default: no new attributes at run time, and inheritance with slots needs care.</p></div>
+      </div>
+    </div>
   </div>
 </section>
 

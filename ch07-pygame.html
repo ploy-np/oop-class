@@ -320,7 +320,7 @@ running = <span class="k">True</span>
         pygame.draw.<span class="f">circle</span>(surface, self.color, center, self.radius)</pre><div class="code-cap">code/ch07/ball.py</div>
         <ul class="clean small mt">
           <li class="fragment"><b>Encapsulation:</b> the loop says <code>ball.update(dt, w, h)</code>; how a ball bounces is the ball's business.</li>
-          <li class="fragment"><b>Model / view</b> (Ch6's MVC): the rules in <code>update</code>, the pixels in <code>draw</code>.</li>
+          <li class="fragment"><b>Model / view</b> (Ch5's MVC): the rules in <code>update</code>, the pixels in <code>draw</code>.</li>
         </ul></div>
       <div><div class="code-title">Test the rules without a window</div>
         <script type="text/plain" id="ball-class">COLORS = [(224, 0, 108)]
@@ -551,7 +551,7 @@ buttons = [
         <figure class="fig"><img class="shot" src="assets/img/ch07/button.png?v=1797611913" alt="Two buttons, +1 pressed down and pink; count = 1" style="width:360px"></figure>
         <ul class="clean small mt">
           <li class="fragment"><code>on_click=counter.add_one</code>, no brackets: a <b>bound method</b>, called later by the button.</li>
-          <li class="fragment">It is Ch6's <b>Observer</b> with one subscriber: the button doesn't know what a counter is.</li>
+          <li class="fragment">It is Ch5's <b>Observer</b> with one subscriber: the button doesn't know what a counter is.</li>
           <li class="fragment">The same <code>Button</code> class works in any game.</li>
         </ul>
       </div>
@@ -560,7 +560,7 @@ buttons = [
 </section>
 
 <section class="slide" data-note="n023">
-  <h2>A widget you can test <span class="sub">Fake events, no window: Ch3's pytest, again</span></h2>
+  <h2>A widget you can test <span class="sub">Fake events, no window, and pytest (self-study slides at the end of Ch6)</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)">
       <div><pre class="code xxs">DOWN, UP = pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP
@@ -602,7 +602,7 @@ test_click_sequences[events3-1] PASSED
 test_keyboard_events_are_ignored PASSED
 5 passed</pre>
         <div class="think mt"><div class="label"><i data-icon="chat"></i> THINK</div>
-          <p>Ch6 called <code>if self.state == …</code> chains a smell and fixed them with State. Why is it fine inside <code>Button</code>?</p></div>
+          <p>Ch5 called <code>if self.state == …</code> chains a smell and fixed them with State. Why is it fine inside <code>Button</code>?</p></div>
         <p class="answer fragment small">Three states, one method, all hidden in one small class, and it won't grow. A pattern pays only where change happens.</p></div>
     </div>
   </div>
@@ -630,7 +630,7 @@ test_keyboard_events_are_ignored PASSED
 
 <!-- ============================== PART 4 ============================== -->
 <section class="slide divider" data-title="Patterns in a game" data-note="n025">
-  <p class="tagline">Ch6's State and Observer, now with a window</p>
+  <p class="tagline">Ch5's State and Observer, now with a window</p>
 </section>
 
 <section class="slide" data-note="n026">
@@ -764,7 +764,7 @@ test_keyboard_events_are_ignored PASSED
       <table class="dt full compare" style="font-size:15px">
         <tr><th>In the game</th><th>Use</th><th>Seen in</th></tr>
         <tr><td>menu, playing, paused, game over</td><td><b>State</b>: one <code>Scene</code> per screen</td><td>scenes.py</td></tr>
-        <tr><td>enemies that chase, patrol or flee</td><td><b>Strategy</b>: a swappable brain</td><td>Ch6 strategy.py</td></tr>
+        <tr><td>enemies that chase, patrol or flee</td><td><b>Strategy</b>: a swappable brain</td><td>Ch5 strategy.py</td></tr>
         <tr><td>HUD, sound, save react to the score</td><td><b>Observer</b>: an event bus</td><td>coin_bus.py</td></tr>
         <tr><td>a button does something</td><td><b>callback</b>: Observer with one listener</td><td>button_demo.py</td></tr>
         <tr><td>many things that move and draw</td><td><b>polymorphism</b>: Sprites in a Group</td><td>sprites.py</td></tr>
@@ -924,7 +924,7 @@ test_keyboard_events_are_ignored PASSED
         <ul class="clean small mt">
           <li class="fragment">One <code>guess(choice)</code> for both buttons: no copied branch.</li>
           <li class="fragment">It <b>publishes</b> what happened; whoever draws or plays sounds subscribes.</li>
-          <li class="fragment">The deck and the shuffle are <b>injected</b> (Ch5's dependency inversion), so a test can fix the order.</li>
+          <li class="fragment">The deck and the shuffle are <b>injected</b> (Ch4's dependency inversion), so a test can fix the order.</li>
         </ul></div>
     </div>
   </div>
@@ -1078,7 +1078,7 @@ game.<span class="f">subscribe</span>(<span class="s">&quot;guess&quot;</span>, 
       <div>
         <div class="think"><div class="label"><i data-icon="chat"></i> THIS WEEK · AS A GROUP</div>
           <p>Choose your game. Keep it small enough to finish in five weeks, with room for one feature that fetches, computes or loads <b>without freezing</b> the loop.</p></div>
-        <div class="block info mt"><div class="block-title">Week 10: hand in</div><div class="block-body">The game's features, its <b>state diagram</b> (scenes) and a first <b>class diagram</b> (Ch6).</div></div>
+        <div class="block info mt"><div class="block-title">Week 10: hand in</div><div class="block-body">The game's features, its <b>state diagram</b> (scenes) and a first <b>class diagram</b> (Ch5). New to <b>pytest</b>? Work through the self-study slides at the end of Ch6.</div></div>
       </div>
       <div>
         <div class="code-title">A layout that grows well</div>
@@ -1412,7 +1412,7 @@ test_same_speed_at_any_frame_rate PASSED
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
       <div><div class="demo smells" data-demo="smells"><pre class="code xxs"><span class="k">class</span> <span class="f">MovingPlatform</span>(Platform):
-<span class="sm" data-smell="Class attributes used as instance defaults (Ch5)">    change_x = <span class="n">0</span></span>
+<span class="sm" data-smell="Class attributes used as instance defaults (Ch4)">    change_x = <span class="n">0</span></span>
     change_y = <span class="n">0</span>
     boundary_top = <span class="n">0</span>
     boundary_bottom = <span class="n">0</span>

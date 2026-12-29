@@ -1,4 +1,4 @@
-# Ch3: a context manager that undoes a half-finished transfer.
+# Ch6: a context manager that undoes a half-finished transfer.
 from account import Account, AccountFrozen, Transaction
 
 ann, ben = Account("Ann", 1000), Account("Ben", 200)

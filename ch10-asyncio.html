@@ -590,7 +590,7 @@ test_errors_are_ours[None-PokemonNotFound] PASSED
 test_errors_are_ours[503-PokeError] PASSED
 test_never_more_than_limit_in_flight PASSED
 4 passed</pre>
-        <p class="small mt fragment">The client was given its <code>http</code> object (dependency injection, Ch5), so a test can hand it a fake server that counts the load.</p>
+        <p class="small mt fragment">The client was given its <code>http</code> object (dependency injection, Ch4), so a test can hand it a fake server that counts the load.</p>
       </div>
     </div>
   </div>
@@ -897,7 +897,7 @@ asyncio.<span class="f">run</span>(<span class="f">main</span>())        <span c
             <span class="f">getattr</span>(e, <span class="s">&quot;message&quot;</span>, <span class="k">None</span>),
         )
         <span class="k">return</span> found
-<span class="sm" data-smell="Every bug becomes “no links” (Ch3)">    <span class="k">except</span> Exception <span class="k">as</span> e:</span>
+<span class="sm" data-smell="Every bug becomes “no links” (Ch6)">    <span class="k">except</span> Exception <span class="k">as</span> e:</span>
         logger.<span class="f">exception</span>(
             <span class="s">&quot;Non-aiohttp exception occured:  %s&quot;</span>, <span class="f">getattr</span>(e, <span class="s">&quot;__dict__&quot;</span>, {})
         )
@@ -931,7 +931,7 @@ asyncio.<span class="f">run</span>(<span class="f">main</span>())        <span c
     <div class="review-card">
       <div><h4>Smell</h4>No limit on requests; no timeout; <code>except Exception</code> that returns an empty set; logging set up at import; one file appended by many tasks.</div>
       <div><h4>Why it hurts</h4>1,000 URLs means 1,000 connections at once (bans, 429s). A dead server hangs a task. A bug in <code>parse</code> looks like "a page with no links".</div>
-      <div><h4>Principle</h4>Be polite (rate limits); fail loudly (Ch3); a library doesn't configure the program; one owner per resource.</div>
+      <div><h4>Principle</h4>Be polite (rate limits); fail loudly (Ch6); a library doesn't configure the program; one owner per resource.</div>
       <div><h4>Refactor</h4>A <code>Semaphore</code>; <code>ClientTimeout</code>; catch only network errors; return results from tasks and write the file once, in <code>main</code>.</div>
       <div><h4>Trade-off</h4>A little more code; results are written at the end instead of as they arrive (use a queue if you need streaming).</div>
     </div>

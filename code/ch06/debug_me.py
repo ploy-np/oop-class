@@ -1,4 +1,4 @@
-# Ch3 debugger demo: the crash is in average_balance, but the bug is somewhere else.
+# Ch6 debugger demo: the crash is in average_balance, but the bug is somewhere else.
 # In VS Code: Run and Debug (F5), tick "Raised Exceptions", then walk up the CALL STACK.
 from account import Account
 

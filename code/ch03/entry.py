@@ -1,5 +1,5 @@
 # @dataclass writes __init__, __repr__ and __eq__ for you.
-# An Entry is one line of an account's history. (Ch3's Transaction was a context manager: a different idea.)
+# An Entry is one line of an account's history. (The Transaction class in Ch6 is a different idea.)
 from dataclasses import dataclass, field
 
 

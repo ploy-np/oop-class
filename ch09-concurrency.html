@@ -240,7 +240,7 @@ main: dinner after 0.3 s, not 0.5 s</pre>
 </section>
 
 <section class="slide" data-note="n011">
-  <h2>A Thread is an object <span class="sub">Subclass it (Ch5), or hand it a function (composition)</span></h2>
+  <h2>A Thread is an object <span class="sub">Subclass it (Ch4), or hand it a function (composition)</span></h2>
   <div class="content top">
     <div class="cols" style="align-items:start;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)">
       <div><pre class="code xs"><span class="k">import</span> threading
@@ -266,7 +266,7 @@ fetchers = [<span class="f">Fetcher</span>(i) <span class="k">for</span> i <span
 <span class="f">print</span>([(f.name, f.result) <span class="k">for</span> f <span class="k">in</span> fetchers])</pre><div class="code-cap">code/ch09/thread_subclass.py</div></div>
       <div>
         <div class="code-title">output</div><pre class="run-out" style="max-height:none;font-size:12px">[(&#x27;fetch-1&#x27;, &#x27;bulbasaur&#x27;), (&#x27;fetch-4&#x27;, &#x27;charmander&#x27;), (&#x27;fetch-7&#x27;, &#x27;squirtle&#x27;)]</pre>
-        <div class="card mt"><h3>Template method</h3><p><code>Thread.start()</code> sets up a new thread and then calls <b>your</b> <code>run()</code>: the same hook-method idea as Ch5's base classes.</p></div>
+        <div class="card mt"><h3>Template method</h3><p><code>Thread.start()</code> sets up a new thread and then calls <b>your</b> <code>run()</code>: the same hook-method idea as Ch4's base classes.</p></div>
         <div class="card mt fragment"><h3>Prefer <code>target=</code></h3><p>Subclassing ties "what to do" to "how to run it". A plain function can run in a thread, a pool or a process, unchanged. Pools (Part 5) also hand back results for you.</p></div>
       </div>
     </div>
@@ -380,8 +380,8 @@ STORE_ATTR               0 (balance)</pre></div>
 run 2: balance = 400,000   in 0.08 s
 run 3: balance = 400,000   in 0.08 s</pre>
         <ul class="clean small mt">
-          <li class="fragment"><code>with self._lock:</code> is a <b>context manager</b> (Ch3): the lock is released even if <code>_checked</code> raises.</li>
-          <li class="fragment">The lock is <b>private</b>, next to the data it protects. Because <code>_balance</code> is encapsulated (Ch4), no caller can touch it without the lock.</li>
+          <li class="fragment"><code>with self._lock:</code> is a <b>context manager</b> (Ch6): the lock is released even if <code>_checked</code> raises.</li>
+          <li class="fragment">The lock is <b>private</b>, next to the data it protects. Because <code>_balance</code> is encapsulated (Ch3), no caller can touch it without the lock.</li>
           <li class="fragment">Cost: deposits now run one at a time. Keep the locked part short.</li>
         </ul>
       </div>
@@ -414,7 +414,7 @@ SafeAccount:
   ATM-1: paid 800
   ATM-2: refused (balance 200)
   balance = 200</pre></div>
-      <div class="block info fragment"><div class="block-title">Lock the whole invariant</div><div class="block-body">Ch4's rule "balance ≥ 0" needs the <b>check and the change in one locked step</b>. A lock around only the subtraction would still pay twice. The slow fraud check stays <b>outside</b> the lock, so other withdrawals don't queue behind it.</div></div>
+      <div class="block info fragment"><div class="block-title">Lock the whole invariant</div><div class="block-body">Ch3's rule "balance ≥ 0" needs the <b>check and the change in one locked step</b>. A lock around only the subtraction would still pay twice. The slow fraud check stays <b>outside</b> the lock, so other withdrawals don't queue behind it.</div></div>
     </div>
   </div>
 </section>
@@ -604,7 +604,7 @@ submit: #25 → pikachu
 submit: #999 failed: 404 Not Found: pokemon/999</pre>
         <ul class="clean small mt">
           <li class="fragment"><code>map</code>: results in <b>input</b> order. <code>submit</code> returns a <b>Future</b>, a result that will exist later.</li>
-          <li class="fragment">An exception in a worker comes back when you call <code>result()</code> (Ch3: errors are not lost).</li>
+          <li class="fragment">An exception in a worker comes back when you call <code>result()</code> (Ch6: errors are not lost).</li>
           <li class="fragment"><code>max_workers</code> also protects the server: 1,000 ids should not mean 1,000 requests at once (Ch8's rate limits).</li>
         </ul>
       </div>
@@ -650,7 +650,7 @@ main&#x27;s hits = 0</pre>
           <li class="fragment"><span><b>Top-level functions only.</b> The job and its arguments are <b>pickled</b> (turned into bytes) and sent; a lambda can't be.</span></li>
           <li class="fragment"><span><b>Nothing is shared.</b> Each worker changed its own <code>hits</code>; main's is still 0. Return results instead.</span></li>
         </ol>
-        <p class="small mt fragment"><b>One interface, two implementations:</b> swapping <code>ThreadPoolExecutor</code> for <code>ProcessPoolExecutor</code> is one word (Ch5's programming to an interface).</p>
+        <p class="small mt fragment"><b>One interface, two implementations:</b> swapping <code>ThreadPoolExecutor</code> for <code>ProcessPoolExecutor</code> is one word (Ch4's programming to an interface).</p>
       </div>
     </div>
   </div>

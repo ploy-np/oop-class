@@ -1,16 +1,4 @@
-# CU Bank, Chapter 4: a Bank HAS Accounts (composition) and protects their rules (encapsulation).
-class BankError(Exception):
-    """Base class for every error this module raises."""
-
-
-class InsufficientFunds(BankError):
-    pass
-
-
-class AccountNotFound(BankError):
-    pass
-
-
+# CU Bank, Chapter 3: a Bank HAS Accounts (composition) and protects their rules (encapsulation).
 class Account:
     def __init__(self, owner, balance=0):
         if balance < 0:
@@ -32,7 +20,7 @@ class Account:
         if amount <= 0:
             raise ValueError(f"amount must be positive, got {amount}")
         if amount > self._balance:
-            raise InsufficientFunds(f"cannot withdraw {amount}: balance is {self._balance}")
+            raise ValueError(f"cannot withdraw {amount}: balance is {self._balance}")
         self._balance -= amount
 
 
@@ -49,10 +37,9 @@ class Bank:
         return number
 
     def _get(self, number):
-        try:
-            return self._accounts[number]
-        except KeyError:
-            raise AccountNotFound(f"no account number {number}") from None
+        if number not in self._accounts:
+            raise KeyError(f"no account number {number}")
+        return self._accounts[number]
 
     def balance(self, number):
         return self._get(number).balance
@@ -78,9 +65,5 @@ if __name__ == "__main__":
     ben = cu.open_account("Ben", 50)
     cu.transfer(ann, ben, 30)
     print(cu.balance(ann), cu.balance(ben), cu.total_deposits())
-    for bad in [(ann, ben, 500), (ann, 99, 10)]:
-        try:
-            cu.transfer(*bad)
-        except BankError as e:
-            print(type(e).__name__ + ":", e)
-    print(cu.balance(ann), cu.balance(ben), cu.total_deposits())
+    # cu.transfer(ann, 99, 10)     # KeyError: 'no account number 99'
+    cu.transfer(ann, ben, 500)     # refused: Ann has only 70

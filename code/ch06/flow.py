@@ -1,4 +1,4 @@
-# Ch3: the order in which try / except / else / finally run.
+# Ch6: the order in which try / except / else / finally run.
 def parse_amount(text):
     try:
         amount = int(text)

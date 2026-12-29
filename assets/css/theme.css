@@ -524,11 +524,23 @@ body.site { background: var(--bg); }
 .ch h3 { margin: 0; font-size: 23px; line-height: 1.25; }
 .ch p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.5; flex: 1; }
 .ch .meta { font-size: 14px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.ch .actions { display: flex; gap: 10px; margin-top: 10px; }
+.ch .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 15px;
   background: var(--chula-pink); color: #fff; }
 .btn:hover { text-decoration: none; filter: brightness(1.06); }
 .btn.ghost { background: transparent; color: var(--chula-pink); border: 1.5px solid var(--chula-pink); }
+.ch .actions { gap: 6px; }
+.ch .actions .btn { padding: 7px 11px; gap: 6px; font-size: 14px; white-space: nowrap; }
+button.btn { font-family: inherit; line-height: inherit; cursor: pointer; }
+.btn.ghost[aria-expanded="true"] { background: var(--chula-pink); color: #fff; }
+/* a chapter's code files, opened by the Code pill in its card */
+.chapters:has(.ch-code:not([hidden])) { align-items: start; }
+.ch-code { margin-top: 8px; padding: 14px 6px 0 0; border-top: 1px solid var(--line); max-height: 360px; overflow-y: auto; }
+.ch-code ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ch-code li { font-size: 15px; overflow-wrap: anywhere; }
+.ch-code li a { font-family: var(--mono); font-size: 14px; font-weight: 600; }
+.ch-code li > a { margin-right: 6px; }
+.ch-code li > span { display: block; margin-top: 2px; color: var(--muted); line-height: 1.45; }
 .ch.soon { background: #FBFBFC; box-shadow: none; }
 .ch.soon:hover { transform: none; }
 .ch.soon h3 { color: var(--muted); }
@@ -811,7 +823,7 @@ pre.run-out .err { color: #FFB4A9; }
 .crc-card .crc-body b { display: block; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
 .crc-card ul { margin: 0; padding-left: 1.1em; }
 
-/* ---------- Chapter 4: representation swap demo (data-demo="swap") ---------- */
+/* ---------- Chapter 3: representation swap demo (data-demo="swap") ---------- */
 .swap { display: grid; grid-template-columns: 370px 1fr; gap: 20px; align-items: start; }
 .swap .impl pre.code { margin: 0; font-size: 10.5px; }
 .swap .note { font-size: 17px; line-height: 1.4; min-height: 48px; }
@@ -882,7 +894,7 @@ pre.tb .f { color: #9CC3FF; }
 pre.tb .x { color: #FFB4A9; font-weight: 700; }
 pre.tb .m { color: #8A94A6; }
 
-/* ---------- Chapter 6: UML figures, Strategy swapper, Observer bus ---------- */
+/* ---------- Chapter 5: UML figures, Strategy swapper, Observer bus ---------- */
 .uml { display: block; width: 100%; height: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
 .uml.bare { border: 0; box-shadow: none; background: none; }
 table.arrows td svg { display: block; }

@@ -12,18 +12,18 @@
 
    2. Names → objects      <div class="demo" data-demo="names" data-preset="alias"></div>
       Steps through a short program and draws which name refers to which object.
-      presets: alias | rebind | func | default   (Ch1)   self | two | shared   (Ch2)   leak   (Ch4)
+      presets: alias | rebind | func | default   (Ch1)   self | two | shared   (Ch2)   leak   (Ch3)
       An object's text may hold "\n": the first line is a header, the rest are attributes.
 
    3. Code-smell spotter   <div class="demo smells" data-demo="smells"><pre class="code">…
                              <span class="sm" data-smell="Magic number">line</span>…</pre></div>
       Click a line to reveal its smell; a counter and a "Reveal all" button are added.
 
-   4. Representation swap  <div class="demo" data-demo="swap"><script type="application/json">…</script></div>   (Ch4)
+   4. Representation swap  <div class="demo" data-demo="swap"><script type="application/json">…</script></div>   (Ch3)
       Swaps a class's internal representation and shows, per line of client code,
       which lines survive. The JSON (versions, clients, real results) comes from the build script.
 
-   Ch3 adds two demos (search "Exception flow" and "Test runner" further down):
+   Ch6 adds two demos (search "Exception flow" and "Test runner" further down):
       <div class="demo" data-demo="raise" data-preset="bills"></div>
          the call stack while an exception travels up it, with finally and the catching except.
       <div class="demo" data-demo="pytest" data-module="fees">
@@ -33,11 +33,11 @@
          ▶ Run tests runs the tests in Pyodide with a small pytest stand-in
          (fixture, mark.parametrize, raises) and shows red/green rows.
 
-   Ch5 also adds: names presets refcount | classvar (reference counts, class vs instance
+   Ch4 also adds: names presets refcount | classvar (reference counts, class vs instance
    variables), and a method-dispatch stepper (search near the end of this file):
       <div class="demo" data-demo="dispatch" data-preset="pets|shapes"></div>
 
-   Ch6 adds a Strategy swapper and an Observer event bus (search near the end):
+   Ch5 adds a Strategy swapper and an Observer event bus (search near the end):
       <div class="demo" data-demo="strategy"></div>
       <div class="demo" data-demo="observer"></div>
 
@@ -314,7 +314,7 @@
     }
   };
 
-  /* ---- Chapter 4: a property that returns the internal list leaks it ---- */
+  /* ---- Chapter 3: a property that returns the internal list leaks it ---- */
   PRESETS.leak = {
     code: ["club = Club(\"Chess\", max_members=2)", "club.add_member(\"Ann\")", "names = club.members", "names.append(\"Mallory\")", "names.append(\"Eve\")", "print(club.members)", "print(len(club.members))"],
     steps: [
@@ -339,7 +339,7 @@
     ]
   };
 
-  /* ---- Chapter 5: reference counts, and class vs instance variables ----
+  /* ---- Chapter 4: reference counts, and class vs instance variables ----
      Extra step fields used here: refs = ids that get a "refs N" label (N = arrows in),
      dim = ids drawn faded although something refers to them, tags = {id: label}. */
   PRESETS.refcount = {
@@ -437,7 +437,7 @@
         });
         html += "</g>";
       }
-      // label to the right: a custom tag (Ch5), a reference count (Ch5), or "garbage"
+      // label to the right: a custom tag (Ch4), a reference count (Ch4), or "garbage"
       var nrefs = 0;
       varPos.forEach(function (v) { if (v.obj === id) nrefs++; });
       var tag = step.tags && step.tags[id], counted = false;
@@ -853,7 +853,7 @@
   });
 
   /* -----------------------------------------------------------------------
-     Method dispatch (Ch5): <div class="demo" data-demo="dispatch" data-preset="pets|shapes"></div>
+     Method dispatch (Ch4): <div class="demo" data-demo="dispatch" data-preset="pets|shapes"></div>
      For obj.m(), Python searches type(obj), then its base classes in order (the MRO),
      and runs the first m it finds. Each "Next" shows one class being searched.
      Preset: code lines; classes {name: {base, methods ("m*" = abstract), x, y}};
@@ -1015,7 +1015,7 @@
     show();
   });
   /* -----------------------------------------------------------------------
-     Strategy swap (Ch6): <div class="demo" data-demo="strategy"></div>
+     Strategy swap (Ch5): <div class="demo" data-demo="strategy"></div>
      A goblin in a corridor of 12 cells has a "brain" object. The buttons run
      goblin.brain = Chase() / Patrol(3, 8) / Flee(); "Next turn" runs take_turn,
      whose code never changes. The active strategy class is highlighted.
@@ -1131,7 +1131,7 @@
   });
 
   /* -----------------------------------------------------------------------
-     Observer (Ch6): <div class="demo" data-demo="observer"></div>
+     Observer (Ch5): <div class="demo" data-demo="observer"></div>
      Score publishes "score" on an EventBus; each subscriber can be ticked
      (subscribe) or unticked (unsubscribe). score.add(10) calls the subscribed
      callbacks one after another, in the order they subscribed.

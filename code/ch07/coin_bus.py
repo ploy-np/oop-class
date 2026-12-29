@@ -1,4 +1,4 @@
-# Observer from Ch6 in a game: collecting a coin publishes an event;
+# Observer from Ch5 in a game: collecting a coin publishes an event;
 # the HUD, the sound and the achievements subscribe.
 # The Player knows only the bus.
 from collections import defaultdict
@@ -9,7 +9,7 @@ WIDTH, HEIGHT, FPS = 640, 360, 60
 NAVY, GOLD, BG = (26, 43, 76), (255, 179, 0), (245, 247, 250)
 
 
-class EventBus:                      # the same class as in Ch6
+class EventBus:                      # the same class as in Ch5
     def __init__(self):
         self._subs = defaultdict(list)
 
