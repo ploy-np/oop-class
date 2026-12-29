@@ -102,7 +102,7 @@
   function readIndex(html) {
     var doc = new DOMParser().parseFromString(html, "text/html");
     doc.querySelectorAll("article.ch").forEach(function (card) {
-      var n = parseInt((((card.querySelector(".num") || {}).textContent || "").match(/\d+/) || [""])[0], 10);
+      var n = parseInt((((card.querySelector(".num") || {}).textContent || "").match(/chapter\s*(\d+)/i) || [])[1], 10);
       var link = card.querySelector('.actions a.btn[href$=".html"]');
       var title = card.querySelector("h3");
       if (!n || !link || !title) return;

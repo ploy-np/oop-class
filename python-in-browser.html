@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python in your browser · 2147330</title>
+<link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body class="deck"
+      data-author="Asst Prof Dr Ploy N. Pratanwanich"
+      data-footer="2147330 · Programming Methodology · Before week 1"
+      data-pdf="pdf/python-in-browser.pdf"
+      data-home="index.html">
+<div class="stage">
+
+<section class="slide title-slide" data-note="n001">
+  <div class="logos"><img src="assets/img/chula-emblem.png" alt="Chulalongkorn University"><span class="sep"></span><img src="assets/img/mathcom-chula.png" alt="Department of Mathematics and Computer Science"></div>
+  <div class="title-block">
+    <div class="kicker">2147330 Programming Methodology · Before week 1</div>
+    <h1>Python in your browser</h1>
+    <div class="subtitle">What happens when you press ▶ Run?</div>
+    <div class="rule"></div>
+    <div class="author">Asst Prof Dr Ploy N. Pratanwanich</div>
+    <div class="institute">Department of Mathematics and Computer Science, Faculty of Science, Chulalongkorn University</div>
+  </div>
+</section>
+
+<section class="slide" data-note="n002">
+  <h2>The real Python, inside a web page <span class="sub">Python is itself a program, so it can run in more than one place</span></h2>
+  <div class="content top">
+    <div class="cols stretch">
+      <div class="card"><h3>On your computer</h3>
+        <div class="flow vertical" style="gap:6px;margin-top:10px">
+          <div class="node white">your code</div><div class="arrow"></div>
+          <div class="node blue">Python<small>a program written in C</small></div><div class="arrow"></div>
+          <div class="node white">macOS, Windows or Linux</div>
+        </div></div>
+      <div class="card"><h3>On these slides</h3>
+        <div class="flow vertical" style="gap:6px;margin-top:10px">
+          <div class="node white">your code</div><div class="arrow"></div>
+          <div class="node hero">Pyodide<small>the same Python, compiled to WebAssembly</small></div><div class="arrow"></div>
+          <div class="node white">your browser</div>
+        </div></div>
+    </div>
+    <div class="cols mt">
+      <div class="block info fragment"><div class="block-title">WebAssembly</div><div class="block-body small">A compact code format that every modern browser can run. C programs can be compiled to it.</div></div>
+      <div class="block example fragment"><div class="block-title">Not a translation</div><div class="block-body small">The real Python reads your code: same results, same errors. It isn't turned into JavaScript.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-note="n003">
+  <h2>When you press ▶ Run <span class="sub">Try it here, then run the same code in VS Code. Which lines change?</span></h2>
+  <div class="content top">
+    <div class="cols" style="align-items:start">
+      <ol class="steps">
+        <li><span><b>Load.</b> The page downloads Python. Only the first time: about 10 seconds.</span></li>
+        <li><span><b>Read.</b> It takes the code in the box, with your changes.</span></li>
+        <li><span><b>Run.</b> Python runs it with fresh variables, so one box can't affect another.</span></li>
+        <li><span><b>Show.</b> What you <code>print</code> appears under the box, and so does an error.</span></li>
+      </ol>
+      <div><pre class="code sm" data-run><span class="k">import</span> platform
+<span class="k">import</span> sys
+
+<span class="f">print</span>(<span class="s">&quot;Python&quot;</span>, platform.<span class="f">python_version</span>())
+<span class="f">print</span>(<span class="s">&quot;running on&quot;</span>, sys.platform)</pre>
+        <div class="fragment"><div class="code-title mt">Output in the browser</div><pre class="run-out" style="max-height:none">Python 3.12.7
+running on emscripten</pre>
+          <p class="small muted">Your own computer says <code>darwin</code> (macOS), <code>win32</code> (Windows) or <code>linux</code>.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-note="n004">
+  <h2>What works here, and what doesn't</h2>
+  <div class="content top">
+    <table class="dt full">
+      <tr><th>In a ▶ Run box</th><th></th><th>Why</th></tr>
+      <tr><td>Functions, classes, exceptions, most of the standard library</td><td class="good">yes</td><td>it is the real Python</td></tr>
+      <tr><td>Extra packages: NumPy, pandas, <code>requests</code></td><td class="bad">no</td><td>our boxes don't load them, to start faster</td></tr>
+      <tr><td>Files on your computer, such as <code>scores.csv</code></td><td class="bad">no</td><td>the browser keeps web pages away from your files</td></tr>
+      <tr><td>Threads and processes (Ch9)</td><td class="bad">no</td><td>a page can't start them this way</td></tr>
+      <tr><td>A pygame window (Ch7)</td><td class="bad">no</td><td>pygame needs your own computer</td></tr>
+    </table>
+    <div class="cols mt">
+      <div class="card green"><h3>Your code stays with you</h3><p>It runs on your computer and isn't sent to a server. Reload the page and your changes are gone, so copy what you want to keep.</p></div>
+      <div class="card yellow"><h3>Page frozen?</h3><p>An endless loop, such as <code>while True: pass</code>, blocks the whole page. Close the tab or reload it. Ch7 explains why.</p></div>
+    </div>
+    <p class="mt"><a href="ch01-methodology.html"><b>Next: Chapter 1</b></a></p>
+  </div>
+</section>
+
+</div>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/demos-oop.js"></script>
+<script src="assets/js/slides.js"></script>
+</body>
+</html>

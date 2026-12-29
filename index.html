@@ -40,6 +40,23 @@
     <div class="chapters">
 
       <article class="ch">
+        <div class="num">BEFORE WEEK 1</div>
+        <h3>Python in your browser</h3>
+        <p>What happens when you press ▶ Run on the slides: the real Python inside a web page, what works there, and what needs your own computer. A short read before the first class.</p>
+        <div class="meta"><span class="pill green">1 runnable box</span></div>
+        <div class="actions">
+          <a class="btn" href="python-in-browser.html"><i data-icon="right"></i>Open slides</a>
+          <a class="btn ghost" href="pdf/python-in-browser.pdf" download><i data-icon="pdf"></i>PDF</a>
+          <button class="btn ghost" type="button" aria-expanded="false" aria-controls="code-start"><i data-icon="code"></i>Code</button>
+        </div>
+        <div class="ch-code" id="code-start" hidden>
+          <ul>
+            <li><a href="code/start/where_am_i.py" download>where_am_i.py</a><span>Prints which Python is running, and where.</span></li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="ch">
         <div class="num">CHAPTER 01 · WEEK 1</div>
         <h3>Programming Methodology &amp; Python through Code Reading</h3>
         <p>Two programs with the same output and one change request; correct, readable, changeable, testable; names and objects (aliasing, mutation, the mutable default); list, dict and file patterns; refactoring a script in four steps; the Code Review Card.</p>
@@ -83,7 +100,6 @@
       </article>
 
       <article class="ch">
-        <di      <article class="ch">
         <div class="num">CHAPTER 03 · WEEK 3</div>
         <h3>Composition &amp; Encapsulation</h3>
         <p>One line of client code that skips the rules; a bank that owns its accounts and delegates to them; refusing bad values with <code>raise</code>, and why <code>True</code> is a whole number; invariants, underscores and <code>@property</code>; a property that leaks its list; Kalb's Club and Inventory: why direct access breaks when the representation changes; <code>@dataclass</code>.</p>
@@ -196,7 +212,8 @@
         </div>
       </article>
 
-v class="num">CHAPTER 07 · WEEK 9</div>
+      <article class="ch">
+        <div class="num">CHAPTER 07 · WEEK 9</div>
         <h3>Pygame OOP: Event-Driven Programs</h3>
         <p>Why <code>input()</code> can't drive a game; the event loop (events → update → draw → tick) and frame-rate independence with <code>dt</code>; balls and sprites as objects in a <code>Group</code>; a button as a click state machine with a callback, and its tests; State for scenes and Observer for game events; Higher or Lower reviewed and refactored into a testable model, with a first sequence diagram (one click on Higher); A self-study appendix: a platformer scrolled with a camera instead of <code>shift_world</code>, collecting blocks, collision checks and what n × n pairs cost.</p>
         <div class="meta"><span class="pill blue">3 live demos</span><span class="pill green">2 runnable boxes</span></div>
@@ -313,23 +330,6 @@ v class="num">CHAPTER 07 · WEEK 9</div>
         </div>
       </article>
 
-    </div>
-  </section>
-
-  <section class="section" id="labs">
-    <h2>Labs</h2>
-    <p class="lede">Lab notebooks are released on the course grader. Each question asks for a function or class with an exact name; visible tests help you check your work, and hidden tests are run when you submit.</p>
-    <div class="code-list">
-      <div class="code-row">
-        <h3>Five notebooks</h3>
-        <ul>
-          <li><b>Lab 1 · Week 1</b><span>Refactor a messy script into functions: if, loops, files, lists and dicts.</span></li>
-          <li><b>Lab 2 · Week 3</b><span>Implement classes from a precise specification: objects that own and manage other objects.</span></li>
-          <li><b>Lab 3 · Week 6</b><span>PIE, the core lab: read a payroll program full of <code>if kind ==</code> branches, then rebuild it with an abstract base class, inheritance, properties that check their values, and a design pattern.</span></li>
-          <li><b>Lab 4 · Week 7</b><span>Exceptions: errors that carry data, classes that refuse bad requests and stay unchanged, and catching only what you expect.</span></li>
-          <li><b>Lab 5 · Week 12</b><span>API + concurrency on a given example: a client class, a thread pool, a lock, asyncio with a concurrency limit, and a game loop that never freezes.</span></li>
-        </ul>
-      </div>
     </div>
   </section>
 
