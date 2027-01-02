@@ -81,7 +81,7 @@ To open a given slide, add `#12` to the URL. While you type inside a ▶ Run box
 2. In `schedule.html`, change `data-semester="..."` on `<body>` to the new name.
 3. Commit. Old semesters stay online at `schedule.html?s=2026-2nd`.
 
-The current week is highlighted automatically. To preview another date, add `?today=2027-01-13` to the URL. To view the page locally, run `python3 -m http.server` in this folder and open `http://localhost:8000/schedule.html`: opened as a file, the browser blocks loading the `.txt`. Keep student names, scores and private links out of the `.txt`: the site is public.
+Past weeks are greyed out automatically. To preview another date, add `?today=2027-01-13` to the URL. To view the page locally, run `python3 -m http.server` in this folder and open `http://localhost:8000/schedule.html`: opened as a file, the browser blocks loading the `.txt`. Keep student names, scores and private links out of the `.txt`: the site is public.
 
 ## Building blocks
 These are the same as in applied-dl-class: `cols`, `card`, `block` (`alert`, `example`, `info`), `think`, `poll` with `options`, `steps`, `timer`, `flow`, `node`, `xline`/`cline`, `table.dt`, and `fragment` with `data-step`. This site adds:

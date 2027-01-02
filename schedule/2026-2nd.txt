@@ -97,8 +97,6 @@ date: 5 Mar
 kind: exam
 lesson: Quiz 2
 materials: Ch4–6
-activities:
-- After the quiz (30 min): a design case study
 
 ---
 week: 9

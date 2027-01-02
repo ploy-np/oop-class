@@ -131,13 +131,12 @@
     if (KINDS.indexOf(kind) < 0) { warn(b.fields.kind[0].line, 'kind should be exam, audit, project, break or guest: "' + kind + '"'); kind = ""; }
     var week = esc(first(b, "week")), date = esc(first(b, "date"));
     var cls = ["k-" + (kind || "class")];
-    if (b.isNow) cls.push("now");
     if (b.isPast) cls.push("past");
-    var head = '<td class="c-week" data-label="Week">' + week + (b.isNow ? '<span class="now-tag">this week</span>' : "") + "</td>" +
+    var head = '<td class="c-week" data-label="Week">' + week + "</td>" +
                '<td class="c-date" data-label="Date">' + date + "</td>";
     if (kind === "break") {
       var title = first(b, "title") || "No class";
-      return '<tr class="' + cls.join(" ") + '"' + (b.isNow ? ' id="now"' : "") + ">" + head +
+      return '<tr class="' + cls.join(" ") + '">' + head +
         '<td class="c-break" colspan="2">' + inline(title, (b.fields.title || [{ line: b.line }])[0].line) + "</td></tr>";
     }
     var lesson = list(b.fields.lesson, lessonHTML);
@@ -150,7 +149,7 @@
     var acts = list(b.fields.activities, inl);
     (b.fields.present || []).forEach(function (e) { acts += '<div><span class="pill pink">' + inl(e) + "</span></div>"; });
     (b.fields.due || []).forEach(function (e) { acts += '<div><span class="pill yellow">Due: ' + inl(e) + "</span></div>"; });
-    return '<tr class="' + cls.join(" ") + '"' + (b.isNow ? ' id="now"' : "") + ">" + head +
+    return '<tr class="' + cls.join(" ") + '">' + head +
       '<td class="c-lesson" data-label="Lesson">' + lesson + "</td>" +
       '<td class="c-act" data-label="Activities">' + acts + "</td></tr>";
   }
@@ -158,22 +157,14 @@
   function render(text) {
     var data = parse(text), h = data.header;
     assignDates(data.weeks, h.year);
-    var t = today(), next = null;
-    data.weeks.forEach(function (b) {
-      if (!b.when) return;
-      if (b.when < t) b.isPast = true;
-      else if (!next) next = b;
-    });
-    // highlight the next class (today included) if it is at most 6 days away
-    if (next && (next.when - t) / 864e5 <= 6) next.isNow = true;
+    var t = today();
+    data.weeks.forEach(function (b) { if (b.when && b.when < t) b.isPast = true; });
 
     if (h.semester) document.title = "Weekly schedule " + h.semester + " · 2147330 Programming Methodology";
     $("sched-when").textContent = [h.time, h.room].filter(Boolean).join(" at ");
     if (h.announcement) { var a = $("sched-announce"); a.innerHTML = inline(h.announcement, 0); a.hidden = false; }
 
     $("sched-body").innerHTML = data.weeks.map(rowHTML).join("");
-    var jump = $("sched-jump");
-    if (document.getElementById("now")) { jump.hidden = false; }
     showWarnings();
   }
 
